@@ -1,6 +1,7 @@
 import { apiFetch, ApiError } from "@/src/lib/api";
 import { getAccessToken } from "@/src/lib/session";
 import { getApiUrl } from "@/src/lib/api-url";
+import { backendFetch } from "@/src/lib/backend-fetch";
 import { sameOrigin } from "@/src/lib/same-origin";
 import type { OrganizacionActual } from "@/src/modules/settings/types";
 
@@ -22,7 +23,7 @@ export async function GET(request: Request): Promise<Response> {
   if (!token) return new Response(null, { status: 401 });
   const version = new URL(request.url).searchParams.get("v");
   try {
-    const response = await fetch(
+    const response = await backendFetch(
       `${getApiUrl()}/organizations/current/logo${version ? `?v=${encodeURIComponent(version)}` : ""}`,
       {
         headers: { Authorization: `Bearer ${token}` },

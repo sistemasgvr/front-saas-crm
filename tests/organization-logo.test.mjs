@@ -51,6 +51,12 @@ function fixture({ token = "token-prueba", fail } = {}) {
         });
       },
       require: (name) => {
+        if (name.endsWith("/backend-fetch")) return {
+          backendFetch: async (url, options) => {
+            calls.push({ url, options });
+            return new Response(new Uint8Array([1, 2, 3]), { headers: { "Content-Type": "image/webp" } });
+          },
+        };
         if (name.endsWith("/same-origin")) return originExports;
         if (name.endsWith("/session"))
           return { getAccessToken: async () => token };

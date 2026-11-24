@@ -7,6 +7,7 @@ import {
   sessionCookies,
 } from "@/src/lib/session-cookies";
 import { getApiUrl } from "@/src/lib/api-url";
+import { signedClientIpHeaders } from "@/src/lib/client-ip";
 
 function withUpdatedCookies(
   request: NextRequest,
@@ -62,7 +63,7 @@ export async function proxy(request: NextRequest) {
   try {
     const res = await fetch(`${getApiUrl()}/auth/refresh`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...signedClientIpHeaders(request.headers, "POST", `${getApiUrl()}/auth/refresh`) },
       body: JSON.stringify({ refreshToken }),
       cache: "no-store",
       signal: AbortSignal.timeout(TIMEOUT_REFRESH_MS),

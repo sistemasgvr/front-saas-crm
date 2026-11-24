@@ -1,5 +1,6 @@
 import { getAccessToken } from "@/src/lib/session";
 import { getApiUrl } from "@/src/lib/api-url";
+import { backendFetch } from "@/src/lib/backend-fetch";
 
 /**
  * Proxy server-side para bytes de WhatsApp — un <img>/<video>/<audio>/<a>
@@ -7,8 +8,8 @@ import { getApiUrl } from "@/src/lib/api-url";
  * el access token de la cookie httpOnly (invisible para el JS del cliente)
  * y reenvía la descarga al backend, streameando la respuesta tal cual.
  *
- * Cache: el navegador guarda private/immutable 24h. Upstream al Nest usa
- * revalidate corto para no martillar Postgres con el mismo mediaId.
+ * Cache: el navegador guarda private/immutable 24h. Las llamadas que sí llegan
+ * al backend conservan el contexto del visitante y no comparten caché entre IP.
  */
 export async function GET(
   _req: Request,
@@ -22,12 +23,11 @@ export async function GET(
 
   let res: Response;
   try {
-    res = await fetch(
+    res = await backendFetch(
       `${getApiUrl()}/whatsapp/chats/${conversacionId}/messages/${mensajeId}/media`,
       {
         headers: { Authorization: `Bearer ${accessToken}` },
-        // Media es inmutable por mensajeId — revalidar 1h reduce hits a Prisma.
-        next: { revalidate: 3600, tags: [`wa-media-${mensajeId}`] },
+        cache: "no-store",
         signal: AbortSignal.timeout(30_000),
       },
     );

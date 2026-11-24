@@ -1,5 +1,6 @@
 import { getAccessToken } from './session';
 import { getApiUrl } from './api-url';
+import { backendFetch } from './backend-fetch';
 
 export class ApiError extends Error {
   constructor(
@@ -63,7 +64,7 @@ export interface FetchOptions extends RequestInit {
 export async function publicFetch(path: string, init?: FetchOptions): Promise<Response> {
   const { timeoutMs = TIMEOUT_DEFAULT_MS, signal, ...rest } = init ?? {};
   try {
-    return await fetch(`${getApiUrl()}${path}`, {
+    return await backendFetch(`${getApiUrl()}${path}`, {
       ...rest,
       headers: { 'Content-Type': 'application/json', ...rest.headers },
       cache: 'no-store',
@@ -93,7 +94,7 @@ export async function apiFetch<T>(path: string, init?: FetchOptions): Promise<T>
   const esFormData = rest.body instanceof FormData;
   let res: Response;
   try {
-    res = await fetch(`${getApiUrl()}${path}`, {
+    res = await backendFetch(`${getApiUrl()}${path}`, {
       ...rest,
       headers: {
         ...(esFormData ? {} : { 'Content-Type': 'application/json' }),

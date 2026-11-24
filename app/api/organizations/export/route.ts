@@ -1,5 +1,6 @@
 import { getAccessToken } from "@/src/lib/session";
 import { getApiUrl } from "@/src/lib/api-url";
+import { backendFetch } from "@/src/lib/backend-fetch";
 
 /**
  * Proxy de descarga del ZIP de exportación. La descarga es una navegación
@@ -18,7 +19,7 @@ export async function GET(request: Request): Promise<Response> {
 
   let res: Response;
   try {
-    res = await fetch(`${getApiUrl()}/organizations/current/export?${params}`, {
+    res = await backendFetch(`${getApiUrl()}/organizations/current/export?${params}`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
       signal: request.signal,
