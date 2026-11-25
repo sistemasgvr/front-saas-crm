@@ -10,6 +10,14 @@ export interface PipelineConfigOverride {
   OTRO: EmbudoPipelineConfig;
 }
 
+/** Leads de `tipoLead` en `desde` que retroceden a `hacia` si se guarda. */
+export interface ImpactoPipelineEstado {
+  tipoLead: "COMPRA" | "VENTA" | "OTRO";
+  desde: string;
+  hacia: string;
+  cantidad: number;
+}
+
 export interface PipelineConfigResponse {
   config: PipelineConfigOverride | null;
   defaults: PipelineConfigOverride;

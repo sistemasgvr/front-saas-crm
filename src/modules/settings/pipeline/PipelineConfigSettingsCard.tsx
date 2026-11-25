@@ -13,10 +13,15 @@ import { PageLoader, QueryError } from "@/src/components/ui/PageLoader";
 import { useAppMutation } from "@/src/lib/query/use-app-mutation";
 import { queryKeys } from "@/src/lib/query/keys";
 import { getPipelineConfig } from "./queries";
-import { updatePipelineConfigAction as updatePipelineConfigActionResult } from "./actions";
+import ConfirmModal from "@/src/components/ui/modal/ConfirmModal";
+import {
+  impactoPipelineConfigAction as impactoPipelineConfigActionResult,
+  updatePipelineConfigAction as updatePipelineConfigActionResult,
+} from "./actions";
 import type { EmbudoPipelineConfig, PipelineConfigOverride } from "./types";
 import { unwrapServerAction } from "@/src/lib/action-result";
 const updatePipelineConfigAction = unwrapServerAction(updatePipelineConfigActionResult);
+const impactoPipelineConfigAction = unwrapServerAction(impactoPipelineConfigActionResult);
 
 
 const TIPOS = ["COMPRA", "VENTA", "OTRO"] as const;
@@ -70,6 +75,9 @@ function validarConfig(config: PipelineConfigOverride): string | null {
       if ((TERMINALES as readonly string[]).includes(estado) && destinos.length > 0) {
         return `${ETIQUETA_TIPO[tipo]}: ${estado} es terminal y no puede tener salidas`;
       }
+      if (!(TERMINALES as readonly string[]).includes(estado) && destinos.length === 0) {
+        return `${ETIQUETA_TIPO[tipo]}: «${etiquetaDe(embudo, estado)}» no tiene a qué etapa pasar. Márcale al menos una salida.`;
+      }
     }
   }
   return null;
@@ -79,10 +87,13 @@ function EmbudoEditor({
   tipo,
   embudo,
   onChange,
+  onQuitar,
 }: {
   tipo: TipoEmbudo;
   embudo: EmbudoPipelineConfig;
   onChange: (next: EmbudoPipelineConfig) => void;
+  /** Quitar una etapa: el padre avisa si hay leads que retroceden. */
+  onQuitar: (next: EmbudoPipelineConfig, codigo: string) => void;
 }) {
   const [nuevoCodigo, setNuevoCodigo] = useState("");
   const [nuevaEtiqueta, setNuevaEtiqueta] = useState("");
@@ -118,15 +129,28 @@ function EmbudoEditor({
     const estados = embudo.estados.filter((e) => e !== codigo);
     const etiquetas = { ...(embudo.etiquetas ?? {}) };
     delete etiquetas[codigo];
+    // Reconecta el flujo: quien llegaba a la etapa quitada pasa a apuntar a los
+    // destinos de esa etapa, para no dejar leads sin salida.
+    const destinosQuitada = embudo.transiciones[codigo] ?? [];
     const transiciones: Record<string, string[]> = {};
     for (const e of estados) {
-      transiciones[e] = (embudo.transiciones[e] ?? []).filter((d) => d !== codigo);
+      const actuales = embudo.transiciones[e] ?? [];
+      const next = actuales.filter((d) => d !== codigo);
+      if (actuales.includes(codigo)) {
+        for (const d of destinosQuitada) {
+          if (d !== e && d !== codigo && estados.includes(d) && !next.includes(d)) next.push(d);
+        }
+      }
+      transiciones[e] = next;
     }
-    onChange({
-      estados,
-      transiciones,
-      etiquetas: Object.keys(etiquetas).length ? etiquetas : undefined,
-    });
+    onQuitar(
+      {
+        estados,
+        transiciones,
+        etiquetas: Object.keys(etiquetas).length ? etiquetas : undefined,
+      },
+      codigo,
+    );
   };
 
   const agregarEstado = () => {
@@ -370,6 +394,47 @@ export default function PipelineConfigSettingsCard() {
     setErrorLocal(validarConfig(next));
   };
 
+  const [quitarPendiente, setQuitarPendiente] = useState<{
+    tipo: TipoEmbudo;
+    embudo: EmbudoPipelineConfig;
+    descripcion: string;
+  } | null>(null);
+  const [verificandoQuitar, setVerificandoQuitar] = useState(false);
+
+  // Antes de quitar una etapa, consulta cuántos leads hay en ella: si hay,
+  // avisa que retroceden a la etapa anterior y pide confirmación.
+  const solicitarQuitar = async (
+    tipo: TipoEmbudo,
+    siguiente: EmbudoPipelineConfig,
+    codigo: string,
+  ) => {
+    if (!draft || verificandoQuitar) return;
+    const embudoActual = draft[tipo];
+    setVerificandoQuitar(true);
+    try {
+      const { impactos } = await impactoPipelineConfigAction({ ...draft, [tipo]: siguiente });
+      const afectado = impactos.find((i) => i.tipoLead === tipo && i.desde === codigo);
+      if (!afectado) {
+        actualizarEmbudo(tipo, siguiente);
+        return;
+      }
+      const plural = afectado.cantidad === 1;
+      setQuitarPendiente({
+        tipo,
+        embudo: siguiente,
+        descripcion:
+          `Hay ${afectado.cantidad} ${plural ? "lead" : "leads"} en «${etiquetaDe(embudoActual, codigo)}». ` +
+          `Al guardar, ${plural ? "volverá" : "volverán"} a «${etiquetaDe(embudoActual, afectado.hacia)}», ` +
+          `la etapa anterior.` +
+          (codigo === "VISITA_AGENDADA" ? " Sus visitas programadas se cancelarán." : ""),
+      });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "No se pudo verificar los leads de la etapa");
+    } finally {
+      setVerificandoQuitar(false);
+    }
+  };
+
   if (configQuery.isLoading) {
     return (
       <CollapsibleSection title="Pipeline de leads" icon={ICONO_PIPELINE} defaultOpen={false}>
@@ -431,6 +496,20 @@ export default function PipelineConfigSettingsCard() {
           tipo={tipoActivo}
           embudo={draft[tipoActivo]}
           onChange={(embudo) => actualizarEmbudo(tipoActivo, embudo)}
+          onQuitar={(siguiente, codigo) => void solicitarQuitar(tipoActivo, siguiente, codigo)}
+        />
+
+        <ConfirmModal
+          open={quitarPendiente !== null}
+          variant="danger"
+          title="¿Quitar esta etapa?"
+          description={quitarPendiente?.descripcion ?? ""}
+          confirmLabel="Quitar etapa"
+          onClose={() => setQuitarPendiente(null)}
+          onConfirm={() => {
+            if (quitarPendiente) actualizarEmbudo(quitarPendiente.tipo, quitarPendiente.embudo);
+            setQuitarPendiente(null);
+          }}
         />
 
         {(errorLocal || errorValidacion) && (
