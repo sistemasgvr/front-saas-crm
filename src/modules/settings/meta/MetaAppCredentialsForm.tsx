@@ -52,11 +52,11 @@ export default function MetaAppCredentialsForm({ appIdActual }: MetaAppCredentia
       <form onSubmit={handleSubmit((values) => mutation.mutate(values))} className="space-y-4" noValidate>
         <fieldset disabled={mutation.isPending} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <Label htmlFor="appId">App ID *</Label>
+            <Label htmlFor="appId" required>App ID</Label>
             <Input id="appId" error={Boolean(errors.appId)} hint={errors.appId?.message} {...register("appId")} />
           </div>
           <div>
-            <Label htmlFor="appSecret">App Secret *</Label>
+            <Label htmlFor="appSecret" required>App Secret</Label>
             <PasswordInput
               id="appSecret"
               error={Boolean(errors.appSecret)}

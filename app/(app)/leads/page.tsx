@@ -15,5 +15,10 @@ export default async function LeadsPage() {
     redirect(getDefaultClientRoute(me));
   }
 
-  return <LeadsView usuarioId={me.usuario.id} />;
+  return (
+    <LeadsView
+      usuarioId={me.usuario.id}
+      inmueblesHabilitado={isModuloHabilitado(me.modulos, "INMUEBLES")}
+    />
+  );
 }

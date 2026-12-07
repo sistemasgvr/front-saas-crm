@@ -85,8 +85,8 @@ export default function LoginForm() {
             ) : null}
             <fieldset disabled={!hydrated || login.isPending} className="space-y-6">
               <div>
-                <Label htmlFor="email">
-                  Email <span className="text-error-500">*</span>
+                <Label htmlFor="email" required>
+                  Email
                 </Label>
                 <Input
                   id="email"
@@ -100,8 +100,8 @@ export default function LoginForm() {
               </div>
 
               <div>
-                <Label htmlFor="password">
-                  Contraseña <span className="text-error-500">*</span>
+                <Label htmlFor="password" required>
+                  Contraseña
                 </Label>
                 <PasswordInput
                   id="password"

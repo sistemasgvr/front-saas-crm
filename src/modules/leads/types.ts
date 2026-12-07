@@ -246,6 +246,27 @@ export interface ActualizarVisitaAgendaInput {
   nota?: string;
 }
 
+/** Detalle de cómo llegó un lead cargado a mano (el canal queda MANUAL). Igual que el back. */
+export const FUENTES_LEAD_MANUAL = [
+  { value: "LLAMADA", label: "Llamada" },
+  { value: "OFICINA", label: "Visita a oficina" },
+  { value: "REFERIDO", label: "Referido" },
+  { value: "REDES", label: "Redes sociales" },
+  { value: "PORTAL", label: "Portal inmobiliario" },
+  { value: "OTRO", label: "Otro" },
+] as const;
+export type FuenteLeadManual = (typeof FUENTES_LEAD_MANUAL)[number]["value"];
+
+export interface CrearLeadManualInput {
+  nombre: string;
+  telefono?: string;
+  email?: string;
+  fuente?: FuenteLeadManual;
+  tipoLead?: TipoLeadInmobiliaria;
+  asignadoUsuarioId?: string;
+  inmuebleInteresId?: string;
+}
+
 export interface GestionarLeadInput {
   tipoLead?: string;
   estadoGestion?: string;

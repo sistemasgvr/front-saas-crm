@@ -54,7 +54,7 @@ export default function CreateUserForm({ organizaciones }: { organizaciones: Org
         <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
-              <Label htmlFor="nombre">Nombre *</Label>
+              <Label htmlFor="nombre" required>Nombre</Label>
               <Input id="nombre" error={Boolean(errors.nombre)} hint={errors.nombre?.message} {...register("nombre")} />
             </div>
             <div>
@@ -67,7 +67,7 @@ export default function CreateUserForm({ organizaciones }: { organizaciones: Org
               />
             </div>
             <div>
-              <Label htmlFor="email">Email *</Label>
+              <Label htmlFor="email" required>Email</Label>
               <Input
                 id="email"
                 type="email"
@@ -77,7 +77,7 @@ export default function CreateUserForm({ organizaciones }: { organizaciones: Org
               />
             </div>
             <div>
-              <Label htmlFor="password">Contraseña *</Label>
+              <Label htmlFor="password" required>Contraseña</Label>
               <PasswordInput
                 id="password"
                 autoComplete="new-password"

@@ -20,6 +20,8 @@ import TableCard, { tdClass, tdPrimaryClass, thClass, thClassEnd } from "@/src/c
 import { queryKeys } from "@/src/lib/query/keys";
 import { aplicarCascadaFiltros, CASCADA_META_LEADS } from "@/src/components/ui/filters/cascadeFilters";
 import LeadAssignmentActions from "./LeadAssignmentActions";
+import NuevoLeadModal from "./NuevoLeadModal";
+import Button from "@/src/components/ui/button/Button";
 import {
   getAnunciosFiltro,
   getAsignables,
@@ -155,10 +157,19 @@ function CeldaConIcono({
   );
 }
 
-export default function LeadsView({ usuarioId }: { usuarioId: string }) {
+export default function LeadsView({
+  usuarioId,
+  inmueblesHabilitado,
+}: {
+  usuarioId: string;
+  inmueblesHabilitado: boolean;
+}) {
   const searchParams = useSearchParams();
   const puede = usePermisos();
   const esAdmin = puede("leads.ver_todos");
+  const puedeCrear = puede("leads.editar");
+  /** Cada apertura monta el modal con una key nueva: formulario limpio. */
+  const [nuevoLead, setNuevoLead] = useState({ abierto: false, key: 0 });
   const [values, setValues] = useState<DynamicFilterValues>(() => {
     const init: DynamicFilterValues = {};
     const metaPaginaId = searchParams.get("metaPaginaId");
@@ -352,7 +363,27 @@ export default function LeadsView({ usuarioId }: { usuarioId: string }) {
             setPage(1);
           }}
         />
+        {puedeCrear ? (
+          <Button
+            size="sm"
+            startIcon={<Icon name="mdi:account-plus-outline" size={18} />}
+            onClick={() => setNuevoLead((prev) => ({ abierto: true, key: prev.key + 1 }))}
+          >
+            Nuevo lead
+          </Button>
+        ) : null}
       </PageHeader>
+
+      {puedeCrear ? (
+        <NuevoLeadModal
+          key={nuevoLead.key}
+          open={nuevoLead.abierto}
+          onClose={() => setNuevoLead((prev) => ({ ...prev, abierto: false }))}
+          usuarioId={usuarioId}
+          puedeAsignar={puede("leads.asignar")}
+          inmueblesHabilitado={inmueblesHabilitado}
+        />
+      ) : null}
 
       {(campanasQuery.isError ||
         anunciosQuery.isError ||

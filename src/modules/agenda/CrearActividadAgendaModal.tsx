@@ -1,5 +1,6 @@
 "use client";
 
+import Label from "@/src/components/form/Label";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Button from "@/src/components/ui/button/Button";
@@ -249,15 +250,15 @@ export default function CrearActividadAgendaModal({
     >
       <fieldset disabled={loading} className="grid min-w-0 grid-cols-1 gap-3 p-5 pt-4 sm:grid-cols-2 sm:p-6 sm:pt-4">
         <div>
-          <label className="mb-1.5 block text-theme-xs font-medium text-gray-600 dark:text-gray-300">
-            Tipo <span className="text-error-500">*</span>
-          </label>
+          <Label className="text-theme-xs text-gray-600 dark:text-gray-300" required>
+            Tipo
+          </Label>
           <Select options={TIPOS} value={tipo} onChange={setTipo} />
         </div>
         <div>
-          <label className="mb-1.5 block text-theme-xs font-medium text-gray-600 dark:text-gray-300">
+          <Label className="text-theme-xs text-gray-600 dark:text-gray-300">
             Título (opcional)
-          </label>
+          </Label>
           <Input
             type="text"
             placeholder={
@@ -277,9 +278,9 @@ export default function CrearActividadAgendaModal({
         ) : (
           <>
             <div>
-              <label className="mb-1.5 block text-theme-xs font-medium text-gray-600 dark:text-gray-300">
+              <Label className="text-theme-xs text-gray-600 dark:text-gray-300">
                 Buscar lead
-              </label>
+              </Label>
               <Input
                 type="search"
                 placeholder="Nombre, teléfono o correo…"
@@ -288,9 +289,9 @@ export default function CrearActividadAgendaModal({
               />
             </div>
             <div>
-              <label htmlFor="agenda-lead" className="mb-1.5 block text-theme-xs font-medium text-gray-600 dark:text-gray-300">
-                Lead <span className="text-error-500">*</span>
-              </label>
+              <Label htmlFor="agenda-lead" className="text-theme-xs text-gray-600 dark:text-gray-300" required>
+                Lead
+              </Label>
               <Select
                 id="agenda-lead"
                 options={opcionesLead}
@@ -302,9 +303,9 @@ export default function CrearActividadAgendaModal({
           </>
         )}
         <div>
-          <label htmlFor="agenda-fecha" className="mb-1.5 block text-theme-xs font-medium text-gray-600 dark:text-gray-300">
-            Fecha y hora <span className="text-error-500">*</span>
-          </label>
+          <Label htmlFor="agenda-fecha" className="text-theme-xs text-gray-600 dark:text-gray-300" required>
+            Fecha y hora
+          </Label>
           <Input
             id="agenda-fecha"
             type="datetime-local"
@@ -314,24 +315,24 @@ export default function CrearActividadAgendaModal({
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-theme-xs font-medium text-gray-600 dark:text-gray-300">
+          <Label className="text-theme-xs text-gray-600 dark:text-gray-300">
             Duración
-          </label>
+          </Label>
           <Select options={DURACIONES} value={duracionMinutos} onChange={setDuracionMinutos} />
         </div>
         {esVisita ? (
           <div>
-            <label className="mb-1.5 block text-theme-xs font-medium text-gray-600 dark:text-gray-300">
+            <Label className="text-theme-xs text-gray-600 dark:text-gray-300">
               Modalidad
-            </label>
+            </Label>
             <Select options={MODALIDADES} value={modalidad} onChange={setModalidad} />
           </div>
         ) : null}
         {esAdmin ? (
           <div className={esVisita ? undefined : "sm:col-span-1"}>
-            <label className="mb-1.5 block text-theme-xs font-medium text-gray-600 dark:text-gray-300">
+            <Label className="text-theme-xs text-gray-600 dark:text-gray-300">
               Asesor
-            </label>
+            </Label>
             <Select
               options={opcionesAsignado}
               value={asignadoUsuarioId}
@@ -345,9 +346,9 @@ export default function CrearActividadAgendaModal({
         ) : null}
         {esVisita ? (
           <div className="sm:col-span-2">
-            <label className="mb-1.5 block text-theme-xs font-medium text-gray-600 dark:text-gray-300">
-              Inmueble o proyecto <span className="text-error-500">*</span>
-            </label>
+            <Label className="text-theme-xs text-gray-600 dark:text-gray-300" required>
+              Inmueble o proyecto
+            </Label>
             <InmuebleSelect
               inmuebleId={inmuebleId}
               referencia={referenciaInmueble}
@@ -360,9 +361,9 @@ export default function CrearActividadAgendaModal({
           </div>
         ) : null}
         <div className="sm:col-span-2">
-          <label className="mb-1.5 block text-theme-xs font-medium text-gray-600 dark:text-gray-300">
+          <Label className="text-theme-xs text-gray-600 dark:text-gray-300">
             Nota (opcional)
-          </label>
+          </Label>
           <TextArea
             rows={2}
             placeholder="Detalle, acuerdos, recordatorio…"

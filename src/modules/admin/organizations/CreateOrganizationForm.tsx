@@ -54,11 +54,11 @@ export default function CreateOrganizationForm() {
           <h2 className="mb-5 text-lg font-semibold text-gray-800 dark:text-white/90">Empresa</h2>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
-              <Label htmlFor="nombre">Nombre *</Label>
+              <Label htmlFor="nombre" required>Nombre</Label>
               <Input id="nombre" error={Boolean(errors.nombre)} hint={errors.nombre?.message} {...register("nombre")} />
             </div>
             <div>
-              <Label htmlFor="slug">Slug *</Label>
+              <Label htmlFor="slug" required>Slug</Label>
               <Input
                 id="slug"
                 placeholder="mi-empresa"

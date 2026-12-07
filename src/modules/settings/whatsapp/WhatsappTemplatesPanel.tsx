@@ -268,7 +268,7 @@ export default function WhatsappTemplatesPanel() {
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <Label htmlFor="nombre">Nombre interno *</Label>
+              <Label htmlFor="nombre" required>Nombre interno</Label>
               <Input
                 id="nombre"
                 placeholder="primer_contacto_lead"
@@ -335,7 +335,7 @@ export default function WhatsappTemplatesPanel() {
             </div>
           </div>
           <div>
-            <Label htmlFor="cuerpo">Mensaje *</Label>
+            <Label htmlFor="cuerpo" required>Mensaje</Label>
             <TextArea
               ref={cuerpoRef}
               id="cuerpo"

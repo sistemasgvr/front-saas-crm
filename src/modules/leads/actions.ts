@@ -7,10 +7,25 @@ import type {
   ActualizarVisitaAgendaInput,
   AgendaItemRow,
   CrearActividadAgendaInput,
+  CrearLeadManualInput,
   CrearVisitaAgendaInput,
   GestionarLeadInput,
   VisitaAgendaRow,
 } from "./types";
+
+export async function crearLeadManualAction(
+  input: CrearLeadManualInput,
+): Promise<ActionResult<{ id: string }>> {
+  try {
+    const data = await apiFetch<{ id: string }>("/leads", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+    return actionOk(data);
+  } catch (error) {
+    return actionErr(error, "No se pudo crear el lead");
+  }
+}
 
 export async function tomarLeadAction(id: string): Promise<ActionResult> {
   try {

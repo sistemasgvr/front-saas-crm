@@ -101,7 +101,7 @@ export default function InmuebleForm({
   return (
     <form data-tour="property-form"
       method="post"
-      onSubmit={handleSubmit(save)}
+      onSubmit={(event) => void handleSubmit(save)(event)}
       className="space-y-6"
       noValidate
     >
@@ -109,7 +109,7 @@ export default function InmuebleForm({
         <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
-              <Label htmlFor="codigo">Código *</Label>
+              <Label htmlFor="codigo" required>Código</Label>
               <Input
                 id="codigo"
                 placeholder="Ej. DOM-101"
@@ -119,7 +119,7 @@ export default function InmuebleForm({
               />
             </div>
             <div>
-              <Label htmlFor="titulo">Título *</Label>
+              <Label htmlFor="titulo" required>Título</Label>
               <Input
                 id="titulo"
                 placeholder="Ej. Departamento Torre A 101"
@@ -129,7 +129,7 @@ export default function InmuebleForm({
               />
             </div>
             <div>
-              <Label>Tipo *</Label>
+              <Label required>Tipo</Label>
               <Controller
                 name="tipo"
                 control={control}
@@ -144,7 +144,7 @@ export default function InmuebleForm({
               />
             </div>
             <div>
-              <Label>Operación *</Label>
+              <Label required>Operación</Label>
               <Controller
                 name="operacion"
                 control={control}
@@ -202,7 +202,7 @@ export default function InmuebleForm({
               />
             </div>
             <div>
-              <Label>Estado del inmueble *</Label>
+              <Label required>Estado del inmueble</Label>
               <Controller
                 name="estadoInmueble"
                 control={control}

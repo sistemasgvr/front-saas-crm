@@ -222,7 +222,7 @@ export function ModuleFormModal({
       >
         <fieldset disabled={mutation.isPending} className="contents">
           <div>
-            <Label htmlFor="modulo-grupo">Grupo *</Label>
+            <Label htmlFor="modulo-grupo" required>Grupo</Label>
             <Controller
               name="grupoId"
               control={control}
@@ -242,7 +242,7 @@ export function ModuleFormModal({
             />
           </div>
           <div>
-            <Label htmlFor="modulo-codigo">Código *</Label>
+            <Label htmlFor="modulo-codigo" required>Código</Label>
             <Input
               id="modulo-codigo"
               placeholder="LEADS"
@@ -253,7 +253,7 @@ export function ModuleFormModal({
             />
           </div>
           <div className="sm:col-span-2">
-            <Label htmlFor="modulo-nombre">Nombre *</Label>
+            <Label htmlFor="modulo-nombre" required>Nombre</Label>
             <Input
               id="modulo-nombre"
               placeholder="Leads"
@@ -416,7 +416,7 @@ export function GroupFormModal({
       >
         <fieldset disabled={mutation.isPending} className="contents">
           <div>
-            <Label htmlFor="grupo-codigo">Código *</Label>
+            <Label htmlFor="grupo-codigo" required>Código</Label>
             <Input
               id="grupo-codigo"
               placeholder="CRM"
@@ -427,7 +427,7 @@ export function GroupFormModal({
             />
           </div>
           <div>
-            <Label htmlFor="grupo-nombre">Nombre *</Label>
+            <Label htmlFor="grupo-nombre" required>Nombre</Label>
             <Input
               id="grupo-nombre"
               placeholder="CRM"
