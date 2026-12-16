@@ -103,3 +103,53 @@ export interface ListaUsuariosResultado {
   pageSize: number;
   totalPages: number;
 }
+
+export type CategoriaBitacora =
+  | "configuracion"
+  | "usuarios"
+  | "integraciones"
+  | "leads"
+  | "inmuebles"
+  | "chats"
+  | "sesion"
+  | "admin"
+  | "otros";
+
+export interface RegistroBitacora {
+  id: string;
+  fecha: string;
+  accion: string;
+  categoria: CategoriaBitacora;
+  metodo: string;
+  ruta: string;
+  /** Ruta con ids de usuario cambiados por su nombre. */
+  rutaLegible: string;
+  /** Lo enviado en la solicitud (saneado, con nombres); null si no se guardó. */
+  detalle: unknown;
+  estadoHttp: number;
+  exito: boolean;
+  duracionMs: number;
+  ip: string | null;
+  userAgent: string | null;
+  errorMensaje: string | null;
+  usuario: { id: string; nombre: string; email: string | null; esAdminPlataforma: boolean } | null;
+}
+
+export interface FiltroBitacora {
+  page: number;
+  pageSize: number;
+  categoria?: CategoriaBitacora;
+  usuarioId?: string;
+  resultado?: "exito" | "error";
+  desde?: string;
+  hasta?: string;
+}
+
+export interface BitacoraResultado {
+  data: RegistroBitacora[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  usuarios: { id: string; nombre: string; email: string }[];
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import Label from "@/src/components/form/Label";
@@ -75,6 +75,30 @@ export default function LeadAutoAssignmentSettingsCard() {
   };
   const [usuarioPendiente, setUsuarioPendiente] = useState("");
 
+  // Lo guardado en el servidor: el encabezado nunca debe mostrar un borrador como si ya rigiera.
+  const guardado = useMemo(
+    () => (configQuery.data ? formFromConfig(configQuery.data) : null),
+    [configQuery.data],
+  );
+  const hayCambios = useMemo(() => {
+    if (!draft || !guardado) return false;
+    const normalizar = (f: FormState) => ({
+      habilitado: f.habilitado,
+      usuarioIds: f.usuarioIds,
+      limites: f.usuarioIds.map((id) => f.limitesDiarios[id] ?? ""),
+    });
+    return JSON.stringify(normalizar(draft)) !== JSON.stringify(normalizar(guardado));
+  }, [draft, guardado]);
+
+  useEffect(() => {
+    if (!hayCambios) return;
+    const avisar = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener("beforeunload", avisar);
+    return () => window.removeEventListener("beforeunload", avisar);
+  }, [hayCambios]);
+
   const asignablesById = useMemo(() => {
     const map = new Map<string, string>();
     for (const u of asignablesQuery.data ?? []) {
@@ -104,11 +128,11 @@ export default function LeadAutoAssignmentSettingsCard() {
   }, [configQuery.data, form]);
 
   const preview = useMemo(() => {
-    if (!form.habilitado) return "Deshabilitada";
-    const nombres = form.usuarioIds.map((id) => asignablesById.get(id)).filter(Boolean);
+    if (!guardado?.habilitado) return "Deshabilitada";
+    const nombres = guardado.usuarioIds.map((id) => asignablesById.get(id)).filter(Boolean);
     if (nombres.length === 0) return "Sin usuarios";
     return nombres.join(" → ");
-  }, [asignablesById, form.habilitado, form.usuarioIds]);
+  }, [asignablesById, guardado]);
 
   const limitesValidos = form.usuarioIds.every((id) => {
     const valor = form.limitesDiarios[id];
@@ -169,8 +193,8 @@ export default function LeadAutoAssignmentSettingsCard() {
       icon="mdi:account-switch-outline"
       help="Cuando llega un lead NUEVO, se asigna en ese orden (1, 2, 3…) y vuelve al primero. El aviso de “Nuevo lead” llega solo al responsable asignado."
       preview={preview}
-      badge={form.habilitado ? "Activa" : "Inactiva"}
-      badgeColor={form.habilitado ? "success" : "light"}
+      badge={hayCambios ? "Cambios sin guardar" : guardado?.habilitado ? "Activa" : "Inactiva"}
+      badgeColor={hayCambios ? "warning" : guardado?.habilitado ? "success" : "light"}
       defaultOpen={false}
     >
       <div className="flex flex-col gap-5">
@@ -282,7 +306,18 @@ export default function LeadAutoAssignmentSettingsCard() {
           si nadie tiene cupo, los leads quedan sin asignar para gestión manual.
         </p>
         {!limitesValidos && <p role="alert" className="text-theme-xs text-error-600">Los máximos deben ser números enteros mayores que cero.</p>}
-        <div className="flex justify-end">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {hayCambios ? (
+            <p role="status" className="mr-auto flex items-center gap-1.5 text-theme-xs font-medium text-warning-600 dark:text-warning-400">
+              <Icon name="mdi:alert-circle-outline" size={16} />
+              Cambios sin guardar: el reparto sigue con la configuración anterior hasta que guardes.
+            </p>
+          ) : null}
+          {hayCambios ? (
+            <Button type="button" size="sm" variant="outline" disabled={mutation.isPending} onClick={() => setDraft(null)}>
+              Descartar
+            </Button>
+          ) : null}
           <Button
             type="button"
             size="sm"

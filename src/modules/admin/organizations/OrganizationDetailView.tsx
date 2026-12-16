@@ -10,6 +10,7 @@ import { PageLoader, QueryError } from "@/src/components/ui/PageLoader";
 import { queryKeys } from "@/src/lib/query/keys";
 import EditOrganizationForm from "./EditOrganizationForm";
 import ModulesMatrix from "./ModulesMatrix";
+import OrganizationAuditLog from "./OrganizationAuditLog";
 import { deactivateOrganizationAction as deactivateOrganizationActionResult } from "./actions";
 import { getAdminOrganization, getAdminOrganizationModules } from "./queries";
 import { unwrapServerAction } from "@/src/lib/action-result";
@@ -69,6 +70,8 @@ export default function OrganizationDetailView({ id }: { id: string }) {
         <h2 className="mb-5 text-lg font-semibold text-gray-800 dark:text-white/90">Módulos</h2>
         <ModulesMatrix organizacionId={org.id} activa={org.estado === 1} modulos={modulesQuery.data ?? []} />
       </div>
+
+      <OrganizationAuditLog organizacionId={org.id} />
     </div>
   );
 }

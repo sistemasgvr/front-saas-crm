@@ -3,6 +3,8 @@ import { apiFetchCollection } from "@/src/lib/api-collection";
 
 import { apiFetch } from "@/src/lib/api";
 import type {
+  BitacoraResultado,
+  FiltroBitacora,
   FiltroAdminOrganizaciones,
   ListaOrganizacionesResultado,
   GrupoMatriz,
@@ -28,6 +30,14 @@ export async function getAdminOrganizations(
 
 export async function getAdminOrganization(id: string) {
   return apiFetch<OrganizacionAdmin>(`/admin/organizations/${id}`);
+}
+
+export async function getAdminOrganizationBitacora(id: string, filtro: FiltroBitacora) {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(filtro)) {
+    if (value !== undefined && value !== "") search.set(key, String(value));
+  }
+  return apiFetch<BitacoraResultado>(`/admin/organizations/${id}/bitacora?${search.toString()}`);
 }
 
 export async function getAdminOrganizationModules(id: string) {

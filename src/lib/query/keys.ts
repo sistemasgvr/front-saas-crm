@@ -9,6 +9,7 @@ export const queryKeys = {
   adminOrganizationsAll: ["admin", "organizations"] as const,
   adminOrganization: (id: string) => ["admin", "organizations", id] as const,
   adminOrganizationModules: (id: string) => ["admin", "organizations", id, "modules"] as const,
+  adminOrganizationBitacora: (id: string, params: object) => ["admin", "organizations", id, "bitacora", params] as const,
   adminUsers: (params?: {
     page?: number;
     pageSize?: number;
