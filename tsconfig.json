@@ -42,6 +42,6 @@
   ],
   "exclude": [
     "node_modules",
-    "free-nextjs-admin-dashboard-main"
+    "tailadmin-nextjs-2.5.2"
   ]
 }

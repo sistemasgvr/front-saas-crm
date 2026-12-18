@@ -13,4 +13,4 @@ build
 *.log
 .DS_Store
 coverage
-free-nextjs-admin-dashboard-main
+tailadmin-nextjs-2.5.2

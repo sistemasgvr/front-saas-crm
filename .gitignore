@@ -41,3 +41,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Plantilla TailAdmin de referencia (clon con su propio git)
+/tailadmin-nextjs-2.5.2/

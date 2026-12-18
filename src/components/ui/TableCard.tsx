@@ -7,7 +7,7 @@ interface TableCardProps {
 
 /**
  * Contenedor de tabla de página completa — patrón `BasicTableOne` del template
- * TailAdmin (free-nextjs-admin-dashboard-main/src/components/tables). Para una
+ * TailAdmin (tailadmin-nextjs-2.5.2/src/components/main/tables). Para una
  * tabla dentro de una sección con título y botones usa `TableSectionCard`.
  */
 export default function TableCard({ children, footer }: TableCardProps) {
