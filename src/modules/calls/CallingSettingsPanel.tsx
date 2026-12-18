@@ -1,5 +1,6 @@
 "use client";
 
+import Label from "@/src/components/form/Label";
 import { useQuery } from "@tanstack/react-query";
 import Badge from "@/src/components/ui/badge/Badge";
 import Button from "@/src/components/ui/button/Button";
@@ -106,9 +107,9 @@ export default function CallingSettingsPanel({ conexion }: CallingSettingsPanelP
       </div>
 
       <div className="max-w-xs">
-        <label className="mb-1.5 block text-theme-xs font-medium text-gray-500">
+        <Label>
           Rol de la línea
-        </label>
+        </Label>
         <Select
           options={ROL_OPTS}
           value={rol}
@@ -118,11 +119,11 @@ export default function CallingSettingsPanel({ conexion }: CallingSettingsPanelP
       </div>
 
       {callingRole ? (
-        <div className="space-y-3 rounded-xl bg-gray-50 p-4 dark:bg-white/[0.03]">
-          <p className="text-theme-sm font-medium text-gray-800 dark:text-white/90">
+        <div className="space-y-3 rounded-xl bg-gray-50 p-4 dark:bg-white/3">
+          <p className="text-sm font-medium text-gray-800 dark:text-white/90">
             Ajustes de llamadas
           </p>
-          <div className="flex flex-wrap gap-2 text-theme-xs text-gray-600 dark:text-gray-300">
+          <div className="flex flex-wrap gap-2 text-xs text-gray-600 dark:text-gray-300">
             <span>Estado Meta: {statusMeta}</span>
             {settings?.settings?.call_icon_visibility ? (
               <span>· Icono: {settings.settings.call_icon_visibility}</span>
@@ -132,12 +133,12 @@ export default function CallingSettingsPanel({ conexion }: CallingSettingsPanelP
             ) : null}
           </div>
           {capacidad?.unhealthyReason ? (
-            <p className="text-theme-xs text-warning-600 dark:text-warning-400">
+            <p className="text-xs text-amber-600 dark:text-amber-400">
               {capacidad.unhealthyReason}
             </p>
           ) : null}
           {conexion.callingUltimoError ? (
-            <p className="text-theme-xs text-error-500">{conexion.callingUltimoError}</p>
+            <p className="text-xs text-red-500">{conexion.callingUltimoError}</p>
           ) : null}
 
           <div className="flex flex-wrap gap-2">
@@ -172,7 +173,7 @@ export default function CallingSettingsPanel({ conexion }: CallingSettingsPanelP
             </Button>
           </div>
 
-          <p className="text-theme-xs leading-relaxed text-gray-500 dark:text-gray-400">
+          <p className="text-xs leading-relaxed text-gray-500 dark:text-gray-400">
             Requisitos ops: solo Cloud API, límite de mensajería ≥ 2000 conversaciones,
             método de pago activo para BIC, variables TURN/STUN en el servidor, y el
             campo de webhook <code className="text-gray-700 dark:text-gray-200">calls</code>{" "}

@@ -19,7 +19,7 @@ import EmptyState from "@/src/components/ui/EmptyState";
 import PageHeader from "@/src/components/ui/PageHeader";
 import { PageLoader, QueryError } from "@/src/components/ui/PageLoader";
 import TableAction from "@/src/components/ui/TableAction";
-import MobileCard from "@/src/components/ui/MobileCard";
+import MobileCard, { desktopTableClass, mobileCardsClass } from "@/src/components/ui/MobileCard";
 import TableCard, {
   tdClass,
   tdPrimaryClass,
@@ -201,7 +201,7 @@ export default function UsuariosEmpresaView({
           ]}
         />
         {destinos.isError && (
-          <p role="alert" className="text-sm text-error-600">
+          <p role="alert" className="text-sm text-red-600">
             No se pudo cargar la lista de asesores activos.
           </p>
         )}
@@ -265,14 +265,14 @@ export default function UsuariosEmpresaView({
     </Badge>
   );
   const detalle = (u: UsuarioEmpresa) => (
-    <p className="mt-2 text-theme-xs text-gray-500">
+    <p className="mt-2 text-xs text-gray-500">
       {u.leadsAsignados} leads asignados
       {u.debeCambiarPassword === 1 ? " · Cambio de contraseña pendiente" : ""}
     </p>
   );
   const acciones = (u: UsuarioEmpresa) =>
     u.rol === "PROPIETARIO" ? (
-      <p className="text-theme-xs text-gray-500">Gestionado por plataforma</p>
+      <p className="text-xs text-gray-500">Gestionado por plataforma</p>
     ) : (
       <div className="flex shrink-0 items-center justify-end gap-1">
         <TableAction
@@ -351,7 +351,7 @@ export default function UsuariosEmpresaView({
           Nuevo usuario
         </Button>
       </PageHeader>
-      <div className="space-y-2 rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+      <div className="space-y-2 rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3">
         <Badge
           size="md"
           color={superado ? "error" : lleno ? "warning" : "primary"}
@@ -362,13 +362,13 @@ export default function UsuariosEmpresaView({
             : `de ${limite} usuarios`}
           {superado ? " · Límite superado" : ""}
         </Badge>
-        <p className="text-theme-sm text-gray-500">
+        <p className="text-sm text-gray-500">
           {lleno
             ? "Contacta a soporte para ampliar el plan. Puedes editar o desactivar usuarios."
             : "El propietario también cuenta. Las cuentas suspendidas y de plataforma no consumen cupo."}
         </p>
       </div>
-      <div className="space-y-3 md:hidden">
+      <div className={mobileCardsClass}>
         {filtrados.length === 0 ? (
           <TableCard>
             <EmptyState
@@ -387,7 +387,7 @@ export default function UsuariosEmpresaView({
                 { label: "Estado", value: estadoUsuario(u) },
                 { label: "Leads asignados", value: u.leadsAsignados },
                 ...(u.debeCambiarPassword === 1
-                  ? [{ label: "Contraseña", value: <span className="text-warning-500">Cambio pendiente</span> }]
+                  ? [{ label: "Contraseña", value: <span className="text-amber-500">Cambio pendiente</span> }]
                   : []),
               ]}
               actions={acciones(u)}
@@ -395,10 +395,10 @@ export default function UsuariosEmpresaView({
           ))
         )}
       </div>
-      <div className="hidden md:block">
+      <div className={desktopTableClass}>
         <TableCard>
           <Table>
-            <TableHeader className="border-b border-gray-100 dark:border-gray-800">
+            <TableHeader className="border-b border-gray-100 dark:border-white/5">
               <TableRow>
                 <TableCell isHeader className={thClass}>
                   Usuario
@@ -414,7 +414,7 @@ export default function UsuariosEmpresaView({
                 </TableCell>
               </TableRow>
             </TableHeader>
-            <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
+            <TableBody className="divide-y divide-gray-100 dark:divide-white/5">
               {filtrados.length === 0 && (
                 <EmptyState
                   colSpan={4}
@@ -433,7 +433,7 @@ export default function UsuariosEmpresaView({
                   </TableCell>
                   <TableCell className={tdClass}>{rolUsuario(u)}</TableCell>
                   <TableCell className={tdClass}>{estadoUsuario(u)}</TableCell>
-                  <TableCell className="px-5 py-4">{acciones(u)}</TableCell>
+                  <TableCell className="px-5 py-4 sm:px-6">{acciones(u)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -482,7 +482,7 @@ export default function UsuariosEmpresaView({
           id="usuario-form"
           key={actual?.id ?? "nuevo"}
           onSubmit={submit}
-          className="space-y-4 p-5"
+          className="space-y-4 px-6 py-2"
         >
           <fieldset disabled={guardar.isPending} className="space-y-4">
             <div>
@@ -609,7 +609,7 @@ export default function UsuariosEmpresaView({
         }
       >
         {estado && (
-          <div className="space-y-4 p-5">
+          <div className="space-y-4 px-6 py-2">
             <p className="text-sm text-gray-500">
               {estado.nombre} perderá el acceso a la empresa y se liberará el
               control de sus chats. Actualmente tiene {estado.leadsAsignados}{" "}
@@ -655,7 +655,7 @@ export default function UsuariosEmpresaView({
         <form
           id="reset-password-form"
           key={password?.id ?? "password"}
-          className="space-y-4 p-5"
+          className="space-y-4 px-6 py-2"
           onSubmit={(e) => {
             e.preventDefault();
             reset.mutate(String(new FormData(e.currentTarget).get("password")));
@@ -712,7 +712,7 @@ export default function UsuariosEmpresaView({
       >
         <form
           id="reasignar-form"
-          className="space-y-4 p-5"
+          className="space-y-4 px-6 py-2"
           onSubmit={(e) => {
             e.preventDefault();
             if (!mover.isPending) mover.mutate();

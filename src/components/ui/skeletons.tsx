@@ -31,7 +31,7 @@ export function KpiCardsSkeleton({ count = 4, className = "mb-4" }: { count?: nu
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-3.5 py-3 dark:border-gray-800 dark:bg-white/[0.03]"
+          className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-3.5 py-3 dark:border-gray-800 dark:bg-white/3"
         >
           <Skeleton className="h-9 w-9 shrink-0 rounded-lg" />
           <div className="min-w-0 flex-1 space-y-2">
@@ -54,7 +54,7 @@ export function ChartPanelSkeleton({
 }) {
   return (
     <div
-      className="rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-white/[0.03]"
+      className="rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-white/3"
       role="status"
       aria-label="Cargando gráfico"
     >
@@ -88,7 +88,7 @@ export function TableRowsSkeleton({
 }) {
   return (
     <div
-      className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]"
+      className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3"
       role="status"
       aria-label="Cargando tabla"
     >
@@ -125,7 +125,7 @@ export function CardListSkeleton({ count = 4 }: { count?: number }) {
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03]"
+          className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/3"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -161,11 +161,11 @@ export function TablePageSkeleton({
   return (
     <>
       {showMobileCards ? (
-        <div className="md:hidden">
+        <div className="lg:hidden">
           <CardListSkeleton count={4} />
         </div>
       ) : null}
-      <div className={showMobileCards ? "hidden md:block" : undefined}>
+      <div className={showMobileCards ? "hidden lg:block" : undefined}>
         <TableRowsSkeleton rows={rows} cols={cols} />
       </div>
     </>
@@ -183,7 +183,7 @@ export function KanbanBoardSkeleton({ columns = 5 }: { columns?: number }) {
       {Array.from({ length: columns }).map((_, col) => (
         <div
           key={col}
-          className="flex w-72 shrink-0 flex-col rounded-xl border border-gray-200 bg-gray-50/80 p-2 dark:border-gray-800 dark:bg-white/[0.02]"
+          className="flex w-72 shrink-0 flex-col rounded-xl border border-gray-200 bg-gray-50/80 p-2 dark:border-gray-800 dark:bg-white/2"
         >
           <div className="mb-2 flex items-center justify-between px-1 py-1.5">
             <Skeleton className="h-3.5 w-24" />
@@ -193,7 +193,7 @@ export function KanbanBoardSkeleton({ columns = 5 }: { columns?: number }) {
             {Array.from({ length: 3 }).map((_, card) => (
               <div
                 key={card}
-                className="rounded-lg border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-white/[0.03]"
+                className="rounded-lg border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-white/3"
               >
                 <Skeleton className="mb-2 h-3.5 w-36" />
                 <Skeleton className="mb-2 h-3 w-24" />
@@ -227,7 +227,7 @@ export function DetailPageSkeleton() {
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
-          <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03]">
+          <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/3">
             <Skeleton className="mb-3 h-4 w-28" />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {Array.from({ length: 6 }).map((_, i) => (
@@ -238,7 +238,7 @@ export function DetailPageSkeleton() {
               ))}
             </div>
           </div>
-          <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03]">
+          <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/3">
             <Skeleton className="mb-3 h-4 w-32" />
             <div className="space-y-2">
               <Skeleton className="h-10 w-full rounded-lg" />
@@ -248,7 +248,7 @@ export function DetailPageSkeleton() {
           </div>
         </div>
         <div className="space-y-4">
-          <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03]">
+          <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/3">
             <Skeleton className="mb-3 h-4 w-24" />
             <div className="space-y-2">
               <Skeleton className="h-16 w-full rounded-lg" />

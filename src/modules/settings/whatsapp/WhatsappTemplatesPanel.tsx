@@ -1,5 +1,6 @@
 "use client";
 
+import TableAction from "@/src/components/ui/TableAction";
 import Pagination from "@/src/components/ui/Pagination";
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -143,13 +144,13 @@ function SelectorDeVariables({
           key={nombre}
           type="button"
           onClick={() => onInsertar(nombre)}
-          className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 text-theme-xs text-brand-600 transition hover:bg-brand-100 dark:border-brand-800 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20"
+          className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 text-xs text-brand-600 transition hover:bg-brand-100 dark:border-brand-800 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20"
         >
           {`{{${nombre}}}`}
         </button>
       ))}
       <div className="flex items-center gap-1">
-        <input
+        <Input compact aria-label="Otra variable"
           type="text"
           value={personalizada}
           onChange={(e) => setPersonalizada(e.target.value.toLowerCase().replace(/\s+/g, "_"))}
@@ -160,17 +161,9 @@ function SelectorDeVariables({
             }
           }}
           placeholder="otra_variable"
-          className="h-7 w-32 rounded-full border border-gray-300 bg-transparent px-2.5 text-theme-xs text-gray-700 outline-none focus:border-brand-300 dark:border-gray-700 dark:text-white/80"
+            className="w-36"
         />
-        <button
-          type="button"
-          onClick={agregarPersonalizada}
-          disabled={!personalizada || !personalizadaValida}
-          className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-300 text-gray-500 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-white/5"
-          title={soloUna ? "Agregar variable" : "Agregar otra variable"}
-        >
-          <Icon name="mdi:plus" size={14} />
-        </button>
+        <TableAction icon="mdi:plus" label={soloUna ? "Agregar variable" : "Agregar otra variable"} onClick={agregarPersonalizada} disabled={!personalizada || !personalizadaValida} />
       </div>
     </div>
   );
@@ -231,13 +224,13 @@ export default function WhatsappTemplatesPanel() {
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
       <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-5 py-4 dark:border-gray-800">
         <div>
-          <h2 className="text-theme-sm font-medium text-gray-800 dark:text-white/90">
+          <h2 className="text-sm font-medium text-gray-800 dark:text-white/90">
             Plantillas de mensajes
           </h2>
-          <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+          <p className="text-xs text-gray-500 dark:text-gray-400">
             Necesarias para escribirle primero a un lead o reabrir un chat después de 24h.
           </p>
         </div>
@@ -406,10 +399,10 @@ export default function WhatsappTemplatesPanel() {
                 className="flex items-center justify-between gap-3 rounded-xl border border-gray-100 px-4 py-3 dark:border-gray-800"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-theme-sm font-medium text-gray-800 dark:text-white/90">
+                  <p className="truncate text-sm font-medium text-gray-800 dark:text-white/90">
                     {plantilla.nombre}
                   </p>
-                  <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                     {plantilla.categoria} · {plantilla.idioma}
                   </p>
                 </div>

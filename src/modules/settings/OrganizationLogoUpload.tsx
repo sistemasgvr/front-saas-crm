@@ -77,7 +77,7 @@ export default function OrganizationLogoUpload({
   return (
     <div
       data-tour="organization-logo"
-      className="rounded-xl border border-gray-200 bg-gray-50/60 p-4 dark:border-gray-800 dark:bg-white/[0.02]"
+      className="rounded-xl border border-gray-200 bg-gray-50/60 p-4 dark:border-gray-800 dark:bg-white/2"
     >
       <div className="mb-1.5 flex items-center gap-1">
         <Label htmlFor="organization-logo" className="mb-0">
@@ -89,7 +89,7 @@ export default function OrganizationLogoUpload({
           placement="bottom"
         />
       </div>
-      <p className="mb-4 text-theme-xs text-gray-500 dark:text-gray-400">
+      <p className="mb-4 text-xs text-gray-500 dark:text-gray-400">
         Personaliza el logo del menú lateral y la cabecera móvil. Si no subes
         uno, se mostrará el logo del sistema.
       </p>
@@ -148,7 +148,7 @@ export default function OrganizationLogoUpload({
           />
           <p
             id="organization-logo-help"
-            className="text-theme-xs text-gray-500 dark:text-gray-400"
+            className="text-xs text-gray-500 dark:text-gray-400"
           >
             PNG, JPG o WebP · Máximo 2 MB. Se conserva la proporción y la
             transparencia. Recomendado: fondo transparente y buena legibilidad.
@@ -157,7 +157,7 @@ export default function OrganizationLogoUpload({
             <p
               role="alert"
               id="organization-logo-error"
-              className="text-theme-xs text-error-600 dark:text-error-400"
+              className="text-xs text-red-600 dark:text-red-400"
             >
               {error}
             </p>

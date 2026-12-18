@@ -10,10 +10,11 @@ import DynamicFilters from "@/src/components/ui/filters/DynamicFilters";
 import type { DynamicFilterFieldDef, DynamicFilterValues } from "@/src/components/ui/filters/types";
 import PageHeader from "@/src/components/ui/PageHeader";
 import Pagination from "@/src/components/ui/Pagination";
+import { usePageSize } from "@/src/components/ui/use-page-size";
 import { QueryError } from "@/src/components/ui/PageLoader";
 import { TablePageSkeleton } from "@/src/components/ui/skeletons";
 import TableAction from "@/src/components/ui/TableAction";
-import MobileCard from "@/src/components/ui/MobileCard";
+import MobileCard, { desktopTableClass, mobileCardsClass } from "@/src/components/ui/MobileCard";
 import TableCard, { tdClass, tdPrimaryClass, thClass, thClassEnd } from "@/src/components/ui/TableCard";
 import { queryKeys } from "@/src/lib/query/keys";
 import { getInmuebles } from "./queries";
@@ -28,8 +29,6 @@ import {
   type InmuebleRow,
 } from "./types";
 import { usePermisos } from "@/src/context/PermisosContext";
-
-const PAGE_SIZE = 20;
 
 const FIELDS: DynamicFilterFieldDef[] = [
   { key: "q", label: "Buscar", type: "text", placeholder: "Código, título, zona…" },
@@ -80,7 +79,7 @@ function InmuebleMobileCard({ row }: { row: InmuebleRow }) {
           >
             {row.codigo}
           </Link>
-          <p className="mt-0.5 truncate text-theme-xs text-gray-500">
+          <p className="mt-0.5 truncate text-xs text-gray-500">
             {row.titulo}
             {row.zona ? ` · ${row.zona}` : ""}
           </p>
@@ -113,11 +112,16 @@ export default function InmueblesView() {
   const puedeEditar = puede("inmuebles.crear");
   const [values, setValues] = useState<DynamicFilterValues>({});
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = usePageSize();
+  const cambiarPageSize = (next: number) => {
+    setPageSize(next);
+    setPage(1);
+  };
   const deferredQ = useDeferredValue(values.q ?? "");
 
   const filtro = {
     page,
-    pageSize: PAGE_SIZE,
+    pageSize,
     q: deferredQ.trim() || undefined,
     tipo: values.tipo || undefined,
     operacion: values.operacion || undefined,
@@ -161,9 +165,9 @@ export default function InmueblesView() {
         <QueryError error={error} />
       ) : (
         <>
-          <div className="space-y-3 md:hidden">
+          <div className={mobileCardsClass}>
             {rows.length === 0 ? (
-              <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+              <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
                 <EmptyState
                   icon="mdi:home-city-outline"
                   title="No hay inmuebles con estos filtros."
@@ -179,7 +183,7 @@ export default function InmueblesView() {
             )}
           </div>
 
-          <div className="hidden md:block">
+          <div className={desktopTableClass}>
             <TableCard
               footer={
                 data ? (
@@ -189,13 +193,14 @@ export default function InmueblesView() {
                     total={data.total}
                     totalPages={data.totalPages}
                     onPageChange={setPage}
+                    onPageSizeChange={cambiarPageSize}
                     itemLabel="inmuebles"
                   />
                 ) : null
               }
             >
               <Table className="table-fixed">
-                <TableHeader className="border-b border-gray-100 dark:border-gray-800">
+                <TableHeader className="border-b border-gray-100 dark:border-white/5">
                   <TableRow>
                     <TableCell isHeader className={`${thClass} w-[32%]`}>
                       Inmueble
@@ -214,7 +219,7 @@ export default function InmueblesView() {
                     </TableCell>
                   </TableRow>
                 </TableHeader>
-                <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
+                <TableBody className="divide-y divide-gray-100 dark:divide-white/5">
                   {rows.length === 0 && (
                     <EmptyState
                       colSpan={5}
@@ -236,16 +241,16 @@ export default function InmueblesView() {
                         >
                           {row.codigo}
                         </Link>
-                        <p className="mt-0.5 truncate text-theme-xs text-gray-500">
+                        <p className="mt-0.5 truncate text-xs text-gray-500">
                           {row.titulo}
                           {row.zona ? ` · ${row.zona}` : ""}
                         </p>
                       </TableCell>
                       <TableCell className={tdClass}>
-                        <span className="text-theme-sm text-gray-700 dark:text-gray-300">
+                        <span className="text-sm text-gray-700 dark:text-gray-300">
                           {etiquetaTipoInmueble(row.tipo)}
                         </span>
-                        <p className="text-theme-xs text-gray-500">
+                        <p className="text-xs text-gray-500">
                           {etiquetaOperacionInmueble(row.operacion)}
                         </p>
                       </TableCell>
@@ -257,7 +262,7 @@ export default function InmueblesView() {
                           {etiquetaEstadoInmueble(row.estadoInmueble)}
                         </Badge>
                       </TableCell>
-                      <TableCell className="px-5 py-4">
+                      <TableCell className="px-5 py-4 sm:px-6">
                         <div className="flex justify-end">
                           <TableAction
                             href={`/inmuebles/${row.id}`}
@@ -274,13 +279,14 @@ export default function InmueblesView() {
           </div>
 
           {data ? (
-            <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50/70 px-5 py-5 dark:border-gray-800 dark:bg-white/[0.02] md:hidden">
+            <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50/70 px-5 py-5 dark:border-gray-800 dark:bg-white/2 lg:hidden">
               <Pagination
                 page={data.page}
                 pageSize={data.pageSize}
                 total={data.total}
                 totalPages={data.totalPages}
                 onPageChange={setPage}
+                onPageSizeChange={cambiarPageSize}
                 itemLabel="inmuebles"
               />
             </div>

@@ -1,71 +1,18 @@
-import { forwardRef, type ChangeEvent, type FocusEvent } from "react";
-import { cn } from "@/src/lib/cn";
+import type { ComponentProps } from "react";
+import { Textarea } from "@/src/components/tailadmin/textarea";
+import FieldHint from "@/src/components/form/FieldHint";
 
-interface TextareaProps {
-  id?: string;
-  name?: string;
-  placeholder?: string;
-  rows?: number;
-  value?: string;
-  defaultValue?: string;
-  onChange?: (event: ChangeEvent<HTMLTextAreaElement>) => void;
-  onBlur?: (event: FocusEvent<HTMLTextAreaElement>) => void;
-  className?: string;
-  disabled?: boolean;
-  required?: boolean;
+interface TextareaProps extends ComponentProps<"textarea"> {
   error?: boolean;
   hint?: string;
 }
 
-const TextArea = forwardRef<HTMLTextAreaElement, TextareaProps>(function TextArea(
-  {
-    id,
-    name,
-    placeholder,
-    rows = 3,
-    value,
-    defaultValue,
-    onChange,
-    onBlur,
-    className = "",
-    disabled = false,
-    required = false,
-    error = false,
-    hint = "",
-  },
-  ref,
-) {
-  const textareaClasses = cn(
-    "w-full rounded-lg border px-4 py-2.5 text-sm shadow-theme-xs focus:outline-hidden",
-    disabled
-      ? "bg-gray-100 opacity-50 text-gray-500 border-gray-300 cursor-not-allowed dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700"
-      : error
-        ? "bg-transparent text-gray-800 border-error-300 focus:border-error-300 focus:ring-3 focus:ring-error-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:focus:border-error-800"
-        : "bg-transparent text-gray-800 border-gray-300 focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:focus:border-brand-800",
-    className,
-  );
-
+/** Área de texto de TailAdmin. */
+export default function TextArea({ rows = 3, error = false, hint, ...props }: TextareaProps) {
   return (
-    <div className="relative">
-      <textarea
-        ref={ref}
-        id={id}
-        name={name}
-        placeholder={placeholder}
-        rows={rows}
-        value={value}
-        defaultValue={defaultValue}
-        onChange={onChange}
-        onBlur={onBlur}
-        disabled={disabled}
-        required={required}
-        className={textareaClasses}
-      />
-      {hint ? (
-        <p className={`mt-2 text-sm ${error ? "text-error-500" : "text-gray-500 dark:text-gray-400"}`}>{hint}</p>
-      ) : null}
+    <div>
+      <Textarea {...props} rows={rows} aria-invalid={error || undefined} />
+      <FieldHint error={error}>{hint}</FieldHint>
     </div>
   );
-});
-
-export default TextArea;
+}

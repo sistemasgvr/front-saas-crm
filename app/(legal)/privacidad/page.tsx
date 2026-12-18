@@ -11,10 +11,10 @@ const CONTACTO = "sistemas.gvrpe@gmail.com";
 
 export default function PrivacidadPage() {
   return (
-    <article className="prose-legal space-y-6 text-theme-sm leading-relaxed text-gray-700 dark:text-gray-300">
+    <article className="prose-legal space-y-6 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
       <div>
         <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">Política de privacidad</h1>
-        <p className="mt-2 text-theme-xs text-gray-500">Última actualización: 11 de septiembre de 2026</p>
+        <p className="mt-2 text-xs text-gray-500">Última actualización: 11 de septiembre de 2026</p>
       </div>
 
       <section className="space-y-2">
@@ -41,7 +41,7 @@ export default function PrivacidadPage() {
 
       <section className="space-y-2">
         <h2 className="text-base font-semibold text-gray-900 dark:text-white">3. Datos que tratamos</h2>
-        <ul className="list-disc space-y-1 pl-5">
+        <ul className="list-disc space-y-1 ps-5">
           <li>
             <strong>Cuenta CRM:</strong> nombre, correo, contraseña (hash), rol y organización.
           </li>
@@ -63,7 +63,7 @@ export default function PrivacidadPage() {
 
       <section className="space-y-2">
         <h2 className="text-base font-semibold text-gray-900 dark:text-white">4. Finalidades</h2>
-        <ul className="list-disc space-y-1 pl-5">
+        <ul className="list-disc space-y-1 ps-5">
           <li>Autenticar usuarios y administrar organizaciones del SaaS.</li>
           <li>Recibir y gestionar leads y mensajes provenientes de Meta / WhatsApp.</li>
           <li>Mostrar campañas, anuncios, insights y estado de conexión con Meta.</li>

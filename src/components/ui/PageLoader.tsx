@@ -1,5 +1,6 @@
 "use client";
 
+import Button from "@/src/components/ui/button/Button";
 import { Spinner } from "@/src/components/ui/Spinner";
 import { ModuleForbidden } from "@/src/components/ui/ModuleForbidden";
 import { Icon } from "@/src/components/ui/Icon";
@@ -38,9 +39,9 @@ export function mensajeErrorConsulta(error: unknown): string {
 
 export function PageLoader({ label = "Cargando…" }: { label?: string }) {
   return (
-    <div className="flex min-h-[240px] flex-col items-center justify-center gap-3" role="status">
+    <div className="flex min-h-60 flex-col items-center justify-center gap-3" role="status">
       <Spinner size={32} className="text-brand-500" />
-      <p className="text-theme-sm text-gray-500 dark:text-gray-400">{label}</p>
+      <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
     </div>
   );
 }
@@ -61,26 +62,21 @@ export function QueryError({
       className="flex flex-col items-center justify-center gap-3 px-5 py-10 text-center"
       role="alert"
     >
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-error-50 text-error-500 dark:bg-error-500/10">
+      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-500 dark:bg-red-500/10">
         <Icon name="mdi:alert-circle-outline" size={24} />
       </div>
       <div className="max-w-sm space-y-1">
-        <p className="text-theme-sm font-medium text-gray-800 dark:text-white/90">
+        <p className="text-sm font-medium text-gray-800 dark:text-white/90">
           No se pudo cargar
         </p>
-        <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+        <p className="text-xs text-gray-500 dark:text-gray-400">
           {mensajeErrorConsulta(error)}
         </p>
       </div>
       {onRetry && (
-        <button
-          type="button"
-          onClick={onRetry}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-2 text-theme-sm font-medium text-white transition hover:bg-brand-600"
-        >
-          <Icon name="mdi:refresh" size={16} />
+        <Button size="sm" onClick={onRetry} startIcon={<Icon name="mdi:refresh" size={16} />}>
           Reintentar
-        </button>
+        </Button>
       )}
     </div>
   );

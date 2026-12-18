@@ -32,10 +32,10 @@ export default function PipelineStepper({
   return (
     <div className="space-y-3">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
-        <span className="text-theme-xs font-medium text-gray-500 dark:text-gray-400">
+        <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
           Progreso del embudo
         </span>
-        <span className="text-theme-xs tabular-nums text-gray-400">
+        <span className="text-xs tabular-nums text-gray-400">
           Etapa {indice + 1}/{total} · {porcentaje}%
         </span>
       </div>

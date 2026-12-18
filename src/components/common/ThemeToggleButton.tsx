@@ -1,20 +1,24 @@
 "use client";
 
-import { Icon } from "@/src/components/ui/Icon";
+import Button from "@/src/components/ui/button/Button";
+import { MoonIcon, SunIcon } from "@/src/components/tailadmin/icons";
 import { useTheme } from "@/src/context/ThemeContext";
+import { cn } from "@/src/lib/cn";
 
-export const ThemeToggleButton: React.FC = () => {
+/** Claro/oscuro de TailAdmin: `header` es cuadrado con borde; `floating`, el redondo del login. */
+export function ThemeToggleButton({ variant = "header" }: { variant?: "header" | "floating" }) {
   const { toggleTheme, theme } = useTheme();
 
   return (
-    <button
-      type="button"
+    <Button
+      variant={variant === "header" ? "outline" : "primary"}
+      size="icon-lg"
       onClick={toggleTheme}
       aria-label={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
-      className="relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+      className={cn(variant === "floating" && "size-14 rounded-full")}
     >
-      <Icon name="solar:sun-bold" size={20} className="hidden dark:block" />
-      <Icon name="solar:moon-bold" size={20} className="dark:hidden" />
-    </button>
+      <MoonIcon className="block dark:hidden" />
+      <SunIcon className="hidden dark:block" />
+    </Button>
   );
-};
+}

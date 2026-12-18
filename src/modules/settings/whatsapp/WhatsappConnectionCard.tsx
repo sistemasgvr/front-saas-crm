@@ -48,13 +48,13 @@ export default function WhatsappConnectionCard({ conexion }: { conexion: Whatsap
   };
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+    <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-4">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400"><Icon name="mdi:whatsapp" size={22} /></span>
           <div>
             <p className="font-medium text-gray-800 dark:text-white/90">{conexion.numeroDisplay ?? conexion.phoneNumberId}</p>
-            <p className="mt-0.5 text-theme-sm text-gray-500 dark:text-gray-400">{conexion.nombreVerificado ?? "Sin nombre verificado"}</p>
+            <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">{conexion.nombreVerificado ?? "Sin nombre verificado"}</p>
             <div className="mt-2 flex flex-wrap gap-2" aria-live="polite">
               <Badge color={resultado?.webhookSuscrito === false ? "error" : "light"} size="sm">
                 {resultado?.webhookSuscrito === true ? "App suscrita al WABA" : resultado?.webhookSuscrito === false ? "App sin suscripción al WABA" : "Suscripción sin verificar"}

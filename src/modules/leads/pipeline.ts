@@ -74,10 +74,10 @@ const CLASE_POR_ESTADO: Record<string, string> = {
   CAPTACION: 'bg-cyan-50 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-400',
   VISITA_REALIZADA: 'bg-teal-50 text-teal-700 dark:bg-teal-500/15 dark:text-teal-400',
   EN_COMERCIALIZACION: 'bg-teal-50 text-teal-700 dark:bg-teal-500/15 dark:text-teal-400',
-  NEGOCIACION: 'bg-warning-50 text-warning-600 dark:bg-warning-500/15 dark:text-orange-400',
+  NEGOCIACION: 'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-orange-400',
   SEPARACION: 'bg-purple-50 text-purple-700 dark:bg-purple-500/15 dark:text-purple-400',
-  CERRADO_GANADO: 'bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-500',
-  CERRADO_PERDIDO: 'bg-error-50 text-error-600 dark:bg-error-500/15 dark:text-error-500',
+  CERRADO_GANADO: 'bg-green-50 text-green-600 dark:bg-green-500/15 dark:text-green-500',
+  CERRADO_PERDIDO: 'bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-500',
   DESCARTADO: 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400',
 };
 
@@ -99,10 +99,10 @@ const PUNTO_POR_ESTADO: Record<string, string> = {
   CAPTACION: 'bg-cyan-500',
   VISITA_REALIZADA: 'bg-teal-500',
   EN_COMERCIALIZACION: 'bg-teal-500',
-  NEGOCIACION: 'bg-warning-500',
+  NEGOCIACION: 'bg-amber-500',
   SEPARACION: 'bg-purple-500',
-  CERRADO_GANADO: 'bg-success-500',
-  CERRADO_PERDIDO: 'bg-error-500',
+  CERRADO_GANADO: 'bg-green-500',
+  CERRADO_PERDIDO: 'bg-red-500',
   DESCARTADO: 'bg-rose-500',
 };
 

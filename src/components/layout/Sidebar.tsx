@@ -9,7 +9,18 @@ import { queryKeys } from "@/src/lib/query/keys";
 import { intervaloDeRespaldo } from "@/src/stores/tiempo-real.store";
 import { getChatsUnreadCount } from "@/src/modules/chats/queries";
 import { getLeadsNuevosCount } from "@/src/modules/leads/queries";
-import { useSidebar } from "./SidebarContext";
+import {
+  Sidebar as TemplateSidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuItem,
+  useSidebar,
+} from "@/src/components/tailadmin/sidebar";
+import { HorizontalDotsIcon } from "@/src/components/tailadmin/icons";
+import { cn } from "@/src/lib/cn";
 import type { CodigoPermiso } from "@/src/lib/permisos";
 
 export type NavItem = {
@@ -38,39 +49,37 @@ interface SidebarProps {
   sectionTitle?: string;
 }
 
-function NavLink({
-  item,
-  active,
-  expanded,
-  badge,
-  onNavigate,
-}: {
+function NavLink({ item, active, expanded, badge, onNavigate }: {
   item: NavItem;
   active: boolean;
   expanded: boolean;
   badge: number;
-  onNavigate?: () => void;
+  onNavigate: () => void;
 }) {
   return (
     <Link
       data-tour-nav={item.path}
       href={item.path}
-      onClick={() => onNavigate?.()}
-      className={`menu-item group ${active ? "menu-item-active" : "menu-item-inactive"} ${
-        !expanded ? "lg:justify-center" : "lg:justify-start"
-      }`}
+      onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      aria-label={expanded ? undefined : item.name}
+      className={cn(
+        "group menu-item",
+        active ? "menu-item-active" : "menu-item-inactive",
+        expanded ? "lg:justify-start" : "lg:justify-center",
+      )}
     >
-      <span className={`relative ${active ? "menu-item-icon-active" : "menu-item-icon-inactive"}`}>
-        <Icon name={item.icon} size={22} />
+      <span className={cn("relative", active ? "menu-item-icon-active" : "menu-item-icon-inactive")}>
+        <Icon name={item.icon} size={24} />
         {badge > 0 && !expanded && (
-          <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-error-500 px-1 text-[10px] font-medium text-white">
+          <span className="absolute -inset-e-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-medium text-white">
             {badge > 9 ? "9+" : badge}
           </span>
         )}
       </span>
       {expanded && <span className="menu-item-text">{item.name}</span>}
       {badge > 0 && expanded && (
-        <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-error-500 px-1.5 text-[11px] font-medium text-white">
+        <span className="ms-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-medium text-white">
           {badge > 99 ? "99+" : badge}
         </span>
       )}
@@ -86,13 +95,9 @@ export default function Sidebar({
   organizationName,
   sectionTitle = "Menú",
 }: SidebarProps) {
-  const { isExpanded, isMobileOpen, isHovered, setIsHovered, toggleMobileSidebar } = useSidebar();
+  const { open, isMobile, isHovered, setOpenMobile } = useSidebar();
   const pathname = usePathname();
-  const expanded = isExpanded || isHovered || isMobileOpen;
-
-  const closeMobileNav = () => {
-    if (isMobileOpen) toggleMobileSidebar();
-  };
+  const expanded = open || isHovered || isMobile;
 
   const resolvedGroups: NavGroup[] =
     groups && groups.length > 0
@@ -125,52 +130,55 @@ export default function Sidebar({
     path === "/chats" ? chatsNoLeidos : path === "/leads" ? leadsNuevos : 0;
 
   return (
-    <aside data-tour="sidebar"
-      className={`fixed left-0 top-16 bottom-0 z-50 flex flex-col overflow-hidden border-r border-gray-200 bg-white px-5 text-gray-900 transition-transform duration-300 ease-in-out dark:border-gray-800 dark:bg-gray-900 lg:top-0 lg:h-screen lg:bottom-auto
-        ${isExpanded || isMobileOpen ? "w-[290px]" : isHovered ? "w-[290px]" : "w-[90px]"}
-        ${isMobileOpen ? "translate-x-0" : "-translate-x-full"}
-        lg:translate-x-0`}
-      onMouseEnter={() => !isExpanded && setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      <div className={`flex shrink-0 py-6 lg:py-8 ${!expanded ? "lg:justify-center" : "justify-start"}`}>
-        {expanded ? (
-          <AppLogo logoUrl={logoUrl} organizationName={organizationName} href={homeHref} variant="full" width={150} height={40} priority />
-        ) : (
-          <AppLogo logoUrl={logoUrl} organizationName={organizationName} href={homeHref} variant="icon" priority />
-        )}
-      </div>
+    <TemplateSidebar side="left" collapsible="icon" data-tour="sidebar">
+      <SidebarHeader className="px-5 pt-5 pb-8">
+        <div className={cn("flex h-10 items-center", expanded ? "justify-start" : "justify-center")}>
+          <AppLogo
+            logoUrl={logoUrl}
+            organizationName={organizationName}
+            href={homeHref}
+            variant={expanded ? "full" : "icon"}
+            width={150}
+            height={40}
+            priority
+          />
+        </div>
+      </SidebarHeader>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain duration-300 ease-linear no-scrollbar">
-        <nav className="mb-6">
-          <div className="flex flex-col gap-6">
+      <SidebarContent className="overflow-y-auto px-5 duration-300 ease-linear">
+        <nav className="mb-6" aria-label="Menú principal">
+          <div className="flex flex-col gap-4">
             {resolvedGroups.map((group) => (
-              <div key={group.title}>
-                <h2
-                  className={`mb-3 flex text-xs uppercase leading-[20px] tracking-wide text-gray-400 ${
-                    !expanded ? "lg:justify-center" : "justify-start"
-                  }`}
+              <SidebarGroup key={group.title} className="p-0">
+                {/* Sin el ocultamiento por CSS del primitivo: contraída muestra los puntos, como el template. */}
+                <SidebarGroupLabel
+                  className={cn(
+                    "mb-4 flex h-auto p-0 text-xs leading-5 text-gray-400 uppercase",
+                    expanded
+                      ? "justify-start"
+                      : "xl:justify-center group-data-[collapsible=icon]/sidebar:mt-0 group-data-[collapsible=icon]/sidebar:opacity-100",
+                  )}
                 >
-                  {expanded ? group.title : <Icon name="mdi:dots-horizontal" size={20} />}
-                </h2>
-                <ul className="flex flex-col gap-3">
+                  {expanded ? group.title : <HorizontalDotsIcon />}
+                </SidebarGroupLabel>
+                <SidebarMenu className="gap-1">
                   {group.items.map((item) => (
-                    <li key={item.path}>
+                    <SidebarMenuItem key={item.path}>
                       <NavLink
                         item={item}
                         active={isActive(item.path)}
                         expanded={expanded}
                         badge={badgeFor(item.path)}
-                        onNavigate={closeMobileNav}
+                        onNavigate={() => setOpenMobile(false)}
                       />
-                    </li>
+                    </SidebarMenuItem>
                   ))}
-                </ul>
-              </div>
+                </SidebarMenu>
+              </SidebarGroup>
             ))}
           </div>
         </nav>
-      </div>
-    </aside>
+      </SidebarContent>
+    </TemplateSidebar>
   );
 }

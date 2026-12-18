@@ -44,7 +44,7 @@ export default function MetaAppCredentialsForm({ appIdActual }: MetaAppCredentia
 
   return (
     <div className="space-y-4">
-      <p className="text-theme-sm text-gray-500 dark:text-gray-400">
+      <p className="text-sm text-gray-500 dark:text-gray-400">
         Registra tu propia Meta App (creada en{" "}
         <span className="text-gray-700 dark:text-gray-300">developers.facebook.com</span>) para conectar tus
         páginas y campañas. El App Secret se guarda cifrado y nunca se muestra de nuevo.

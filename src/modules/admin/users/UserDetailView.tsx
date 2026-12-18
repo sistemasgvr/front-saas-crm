@@ -82,11 +82,11 @@ export default function UserDetailView({ id }: { id: string }) {
         onConfirm={() => cambiarEstado.mutate(0)}
       />
 
-      <div className="flex items-center gap-4 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+      <div className="flex items-center gap-4 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3">
         <Avatar name={fullName} size="xl" />
         <div className="min-w-0">
           <p className="truncate text-lg font-semibold text-gray-800 dark:text-white/90">{fullName}</p>
-          <p className="truncate text-theme-sm text-gray-500">{user.email}</p>
+          <p className="truncate text-sm text-gray-500">{user.email}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <Badge size="sm" color={user.esAdminPlataforma ? "info" : "light"}>
               {user.esAdminPlataforma ? "Plataforma" : "Cliente"}
@@ -96,17 +96,17 @@ export default function UserDetailView({ id }: { id: string }) {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+      <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/3">
         <h2 className="mb-4 text-lg font-semibold text-gray-800 dark:text-white/90">Membresías</h2>
         {user.organizaciones.length === 0 ? (
-          <p className="mb-4 text-theme-sm text-gray-500">Sin empresas asignadas.</p>
+          <p className="mb-4 text-sm text-gray-500">Sin empresas asignadas.</p>
         ) : (
           <ul className="mb-5 divide-y divide-gray-100 dark:divide-gray-800">
             {user.organizaciones.map((m) => (
               <li key={m.organizacionId} className="flex items-center justify-between gap-3 py-3">
                 <div className="flex min-w-0 items-center gap-3">
                   <Avatar name={m.organizacionNombre} shape="rounded" size="sm" icon="mdi:office-building-outline" />
-                  <span className="truncate text-theme-sm text-gray-800 dark:text-white/90">{m.organizacionNombre}</span>
+                  <span className="truncate text-sm text-gray-800 dark:text-white/90">{m.organizacionNombre}</span>
                 </div>
                 <Badge size="sm" color="light">
                   {m.rol}

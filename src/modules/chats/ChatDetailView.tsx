@@ -1,5 +1,6 @@
 "use client";
 
+import OptionTile from "@/src/components/ui/OptionTile";
 import AsignadoInactivoAviso from "@/src/components/ui/AsignadoInactivoAviso";
 import { mergeMessageHistory } from "./merge-message-history";
 import { getMensajesAnteriores } from "./queries";
@@ -8,7 +9,6 @@ import { useClientPagination } from "@/src/components/ui/use-client-pagination";
 import { updateChatList, type ChatListCache } from "./chat-list-cache";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion, useReducedMotion } from "motion/react";
 import EmojiPicker, {
@@ -22,11 +22,21 @@ import Input from "@/src/components/form/input/InputField";
 import Checkbox from "@/src/components/form/input/Checkbox";
 import Select from "@/src/components/form/Select";
 import Modal from "@/src/components/ui/modal/Modal";
+import ModalFooter from "@/src/components/ui/modal/ModalFooter";
+import ModalHeading from "@/src/components/ui/modal/ModalHeading";
 import ConfirmModal from "@/src/components/ui/modal/ConfirmModal";
 import { Icon } from "@/src/components/ui/Icon";
 import { Spinner } from "@/src/components/ui/Spinner";
-import { Dropdown } from "@/src/components/ui/dropdown/Dropdown";
-import { DropdownItem } from "@/src/components/ui/dropdown/DropdownItem";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/src/components/tailadmin/dropdown";
+import { cn } from "@/src/lib/cn";
+import TableAction from "@/src/components/ui/TableAction";
+import TextArea from "@/src/components/form/input/TextArea";
+import Label from "@/src/components/form/Label";
 import { QueryError } from "@/src/components/ui/PageLoader";
 import { Skeleton } from "@/src/components/ui/Skeleton";
 import { queryKeys } from "@/src/lib/query/keys";
@@ -144,7 +154,7 @@ const ICONO_ESTADO: Record<string, { icon: string; className?: string }> = {
   enviado: { icon: "mdi:check" },
   entregado: { icon: "mdi:check-all" },
   leido: { icon: "mdi:check-all", className: "text-sky-300" },
-  fallido: { icon: "mdi:alert-circle-outline", className: "text-error-300" },
+  fallido: { icon: "mdi:alert-circle-outline", className: "text-red-300" },
   eliminado: { icon: "mdi:trash-can-outline" },
 };
 
@@ -331,18 +341,18 @@ function ContenidoUbicacion({ ubicacion }: { ubicacion: UbicacionMensaje }) {
       <Icon
         name="mdi:map-marker"
         size={26}
-        className="shrink-0 text-error-500"
+        className="shrink-0 text-red-500"
       />
       <div className="min-w-0">
-        <p className="truncate text-theme-sm font-medium">
+        <p className="truncate text-sm font-medium">
           {ubicacion.nombre ?? "Ubicación compartida"}
         </p>
         {ubicacion.direccion && (
-          <p className="truncate text-theme-xs opacity-70">
+          <p className="truncate text-xs opacity-70">
             {ubicacion.direccion}
           </p>
         )}
-        <p className="text-theme-xs opacity-70">Ver en el mapa</p>
+        <p className="text-xs opacity-70">Ver en el mapa</p>
       </div>
     </a>
   );
@@ -360,16 +370,16 @@ function ContenidoContactos({ contactos }: { contactos: ContactoMensaje[] }) {
             <Icon name="mdi:account" size={20} />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-theme-sm font-medium">
+            <p className="truncate text-sm font-medium">
               {contacto.nombre}
             </p>
             {contacto.telefonos[0] && (
-              <p className="truncate text-theme-xs opacity-70">
+              <p className="truncate text-xs opacity-70">
                 {contacto.telefonos[0].numero}
               </p>
             )}
             {contacto.organizacion && (
-              <p className="truncate text-theme-xs opacity-70">
+              <p className="truncate text-xs opacity-70">
                 {contacto.organizacion}
               </p>
             )}
@@ -391,7 +401,7 @@ function AvisoMensajeNoDisponibleMeta({
   return (
     <div
       className={`flex gap-2 rounded-lg px-2.5 py-2 ${
-        esSaliente ? "bg-white/15" : "bg-warning-50 dark:bg-warning-500/10"
+        esSaliente ? "bg-white/15" : "bg-amber-50 dark:bg-amber-500/10"
       }`}
     >
       <Icon
@@ -400,15 +410,15 @@ function AvisoMensajeNoDisponibleMeta({
         className={`mt-0.5 shrink-0 ${
           esSaliente
             ? "text-white/90"
-            : "text-warning-600 dark:text-warning-400"
+            : "text-amber-600 dark:text-amber-400"
         }`}
       />
       <div className="min-w-0">
-        <p className="text-theme-sm font-medium leading-snug">
+        <p className="text-sm font-medium leading-snug">
           Meta no envió el contenido de este mensaje
         </p>
         <p
-          className={`mt-0.5 text-theme-xs leading-snug ${
+          className={`mt-0.5 text-xs leading-snug ${
             esSaliente ? "text-white/75" : "text-gray-600 dark:text-gray-400"
           }`}
         >
@@ -419,7 +429,7 @@ function AvisoMensajeNoDisponibleMeta({
           !/meta no envió/i.test(detalle) &&
           !/currently unavailable/i.test(detalle) && (
             <p
-              className={`mt-1 text-theme-xs opacity-70 ${
+              className={`mt-1 text-xs opacity-70 ${
                 esSaliente ? "text-white/70" : ""
               }`}
             >
@@ -446,7 +456,7 @@ function ContenidoInteractivo({ interactivo }: { interactivo: Interactivo }) {
         {(interactivo.botones ?? []).map((b) => (
           <span
             key={b.id}
-            className="rounded-full border border-white/40 bg-white/10 px-3 py-1 text-theme-xs font-medium"
+            className="rounded-full border border-white/40 bg-white/10 px-3 py-1 text-xs font-medium"
           >
             {b.titulo}
           </span>
@@ -462,7 +472,7 @@ function ContenidoInteractivo({ interactivo }: { interactivo: Interactivo }) {
           <button
             type="button"
             onClick={() => setListaAbierta(true)}
-            className="inline-flex items-center gap-1 rounded-full border border-white/40 bg-white/10 px-3 py-1 text-theme-xs font-medium transition hover:bg-white/20"
+            className="inline-flex items-center gap-1 rounded-full border border-white/40 bg-white/10 px-3 py-1 text-xs font-medium transition hover:bg-white/20"
           >
             <Icon name="mdi:format-list-bulleted" size={14} />
             {interactivo.botonLista ?? "Ver opciones"}
@@ -472,39 +482,30 @@ function ContenidoInteractivo({ interactivo }: { interactivo: Interactivo }) {
           open={listaAbierta}
           onClose={() => setListaAbierta(false)}
           header={
-            <div className="px-5 py-4">
-              <h3 className="text-theme-sm font-medium text-gray-800 dark:text-white/90">
-                {interactivo.botonLista ?? "Opciones"}
-              </h3>
-              {interactivo.cuerpo && (
-                <p className="mt-1 text-theme-xs text-gray-500 dark:text-gray-400">
-                  {interactivo.cuerpo}
-                </p>
-              )}
-            </div>
+            <ModalHeading title={interactivo.botonLista ?? "Opciones"} description={interactivo.cuerpo} />
           }
         >
-          <div className="space-y-4 px-5 py-4">
+          <div className="space-y-4 px-6 py-2">
             {secciones.length === 0 ? (
-              <p className="text-theme-sm text-gray-500 dark:text-gray-400">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
                 Sin opciones
               </p>
             ) : (
               secciones.map((seccion, i) => (
                 <div key={i} className="space-y-1.5">
                   {seccion.titulo && (
-                    <p className="text-theme-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
                       {seccion.titulo}
                     </p>
                   )}
                   <ul className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 dark:divide-gray-800 dark:border-gray-700">
                     {seccion.filas.map((f) => (
                       <li key={f.id} className="px-3.5 py-2.5">
-                        <p className="text-theme-sm font-medium text-gray-800 dark:text-white/90">
+                        <p className="text-sm font-medium text-gray-800 dark:text-white/90">
                           {f.titulo}
                         </p>
                         {f.descripcion && (
-                          <p className="mt-0.5 text-theme-xs text-gray-500 dark:text-gray-400">
+                          <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
                             {f.descripcion}
                           </p>
                         )}
@@ -525,7 +526,7 @@ function ContenidoInteractivo({ interactivo }: { interactivo: Interactivo }) {
         href={interactivo.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-1 flex items-center justify-center gap-1.5 rounded-lg border border-white/40 bg-white/10 px-3 py-1.5 text-theme-xs font-medium transition hover:bg-white/20"
+        className="mt-1 flex items-center justify-center gap-1.5 rounded-lg border border-white/40 bg-white/10 px-3 py-1.5 text-xs font-medium transition hover:bg-white/20"
       >
         <Icon name="mdi:open-in-new" size={14} />
         {interactivo.textoBoton}
@@ -533,7 +534,7 @@ function ContenidoInteractivo({ interactivo }: { interactivo: Interactivo }) {
     );
   }
   return (
-    <p className="mt-1 flex items-center gap-1.5 text-theme-xs opacity-90">
+    <p className="mt-1 flex items-center gap-1.5 text-xs opacity-90">
       <Icon name="mdi:map-marker-radius-outline" size={14} />
       Botón para pedir ubicación
     </p>
@@ -566,14 +567,14 @@ function ContenidoMedia({
     if (TIPOS_MEDIA.has(mensaje.tipo)) {
       const enCamino = archivoEnCamino(mensaje.fechaMensaje);
       return (
-        <p className="flex items-center gap-1.5 text-theme-sm opacity-80">
+        <p className="flex items-center gap-1.5 text-sm opacity-80">
           <Icon
             name={enCamino ? "mdi:loading" : "mdi:image-off-outline"}
             size={18}
             className={enCamino ? "animate-spin" : undefined}
           />
           {ETIQUETA_TIPO_MEDIA[mensaje.tipo] ?? "Archivo adjunto"}
-          <span className="text-theme-xs opacity-70">{enCamino ? "(cargando…)" : "(no disponible)"}</span>
+          <span className="text-xs opacity-70">{enCamino ? "(cargando…)" : "(no disponible)"}</span>
         </p>
       );
     }
@@ -586,7 +587,7 @@ function ContenidoMedia({
       <button
         type="button"
         onClick={() => visor?.abrirMedia(mensaje.id)}
-        className="block w-fit cursor-zoom-in text-left"
+        className="block w-fit cursor-zoom-in text-start"
         aria-label="Ver sticker"
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- viene de un proxy propio, no de un dominio remoto configurable */}
@@ -603,7 +604,7 @@ function ContenidoMedia({
       <button
         type="button"
         onClick={() => visor?.abrirMedia(mensaje.id)}
-        className="block w-fit max-w-full cursor-zoom-in overflow-hidden rounded-xl text-left"
+        className="block w-fit max-w-full cursor-zoom-in overflow-hidden rounded-xl text-start"
         aria-label="Ver imagen"
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- viene de un proxy propio, no de un dominio remoto configurable */}
@@ -628,7 +629,7 @@ function ContenidoMedia({
       <button
         type="button"
         onClick={() => visor?.abrirMedia(mensaje.id)}
-        className="group relative block w-fit max-w-full cursor-pointer overflow-hidden rounded-xl text-left"
+        className="group relative block w-fit max-w-full cursor-pointer overflow-hidden rounded-xl text-start"
         aria-label="Reproducir video"
       >
         <video
@@ -671,14 +672,14 @@ function ContenidoMedia({
     >
       <Icon name="mdi:file-document-outline" size={28} />
       <div className="min-w-0">
-        <p className="truncate text-theme-sm font-medium">
+        <p className="truncate text-sm font-medium">
           {mensaje.mediaNombreArchivo ?? "Documento"}
         </p>
-        <p className="text-theme-xs opacity-70">
+        <p className="text-xs opacity-70">
           {formatearTamano(mensaje.mediaTamanoBytes)}
         </p>
       </div>
-      <Icon name="mdi:download" size={18} className="ml-1 shrink-0" />
+      <Icon name="mdi:download" size={18} className="ms-1 shrink-0" />
     </a>
   );
 }
@@ -854,11 +855,7 @@ function SelectorComposerMedia({
   );
 }
 
-const ANCHO_MENU_ACCIONES = 200;
-const ALTO_MENU_ACCIONES = 236;
-
-/** El desplegable de "más acciones" del hover — mismo mecanismo de posición
- * (portal + coordenadas reales) que SelectorReacciones. */
+/** "Más acciones" de un mensaje: `dropdown` de TailAdmin anclado a la flecha. */
 function MenuAcciones({
   anchorRef,
   onResponder,
@@ -880,54 +877,6 @@ function MenuAcciones({
   esFavoritoSticker?: boolean;
   onCerrar: () => void;
 }) {
-  const [pos, setPos] = useState<{
-    top?: number;
-    bottom?: number;
-    left: number;
-  } | null>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
-    const anchor = anchorRef.current;
-    if (!anchor) return;
-    const rect = anchor.getBoundingClientRect();
-    const alto = onFavorito ? ALTO_MENU_ACCIONES + 36 : ALTO_MENU_ACCIONES;
-    const hayEspacioArriba = rect.top - alto - MARGEN_VIEWPORT > 0;
-    const left = Math.min(
-      Math.max(rect.right - ANCHO_MENU_ACCIONES, MARGEN_VIEWPORT),
-      window.innerWidth - ANCHO_MENU_ACCIONES - MARGEN_VIEWPORT,
-    );
-    setPos(
-      hayEspacioArriba
-        ? { bottom: window.innerHeight - rect.top + MARGEN_VIEWPORT, left }
-        : { top: rect.bottom + MARGEN_VIEWPORT, left },
-    );
-  }, [anchorRef, onFavorito]);
-
-  useEffect(() => {
-    function onClickFuera(e: Event) {
-      const objetivo = e.target as Node;
-      if (panelRef.current?.contains(objetivo)) return;
-      if (anchorRef.current?.contains(objetivo)) return;
-      onCerrar();
-    }
-    function onScroll(e: Event) {
-      const objetivo = e.target as Node;
-      if (panelRef.current?.contains(objetivo)) return;
-      onCerrar();
-    }
-    document.addEventListener("mousedown", onClickFuera);
-    document.addEventListener("touchstart", onClickFuera, { passive: true });
-    document.addEventListener("scroll", onScroll, true);
-    return () => {
-      document.removeEventListener("mousedown", onClickFuera);
-      document.removeEventListener("touchstart", onClickFuera);
-      document.removeEventListener("scroll", onScroll, true);
-    };
-  }, [onCerrar, anchorRef]);
-
-  if (!pos || typeof document === "undefined") return null;
-
   const items: {
     icon: string;
     label: string;
@@ -957,68 +906,44 @@ function MenuAcciones({
     danger: true,
   });
 
-  return createPortal(
-    <div
-      ref={panelRef}
-      className="fixed z-99999 w-[200px] overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-theme-lg dark:border-gray-700 dark:bg-gray-800"
-      style={{ top: pos.top, bottom: pos.bottom, left: pos.left }}
+  return (
+    <DropdownMenu
+      open
+      onOpenChange={(abierto) => {
+        if (!abierto) onCerrar();
+      }}
     >
-      {items.map((item) => (
-        <button
-          key={item.label}
-          type="button"
-          onClick={item.onClick}
-          className={`flex w-full items-center gap-2.5 px-3 py-2 text-left text-theme-sm transition hover:bg-gray-50 dark:hover:bg-white/5 ${
-            item.danger ? "text-error-500" : "text-gray-700 dark:text-gray-200"
-          }`}
-        >
-          <Icon name={item.icon} size={17} />
-          {item.label}
-        </button>
-      ))}
-    </div>,
-    document.body,
+      <DropdownMenuContent anchor={anchorRef} side="top" align="end" className="w-52">
+        {items.map((item) => (
+          <DropdownMenuItem
+            key={item.label}
+            variant={item.danger ? "destructive" : "default"}
+            onClick={item.onClick}
+            className="py-2"
+          >
+            <Icon name={item.icon} size={18} />
+            {item.label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
-/** El menú del "+" del composer — vive en el footer fijo, no en la lista con
- * scroll, así que un simple `absolute` (sin portal) alcanza: no hay ningún
- * ancestro con overflow recortando el popover. Abre hacia ARRIBA
- * (`bottom-full`), no hacia abajo como el `Dropdown` genérico del proyecto,
- * porque el botón vive pegado al borde inferior de la pantalla. */
+/** Menú "+" del composer: abre hacia arriba porque el botón vive al pie de la pantalla. */
 function MenuAdjuntar({
-  abierto,
-  onCerrar,
+  onAbrir,
   onArchivo,
   onUbicacion,
   onContacto,
   onInteractivo,
 }: {
-  abierto: boolean;
-  onCerrar: () => void;
+  onAbrir: () => void;
   onArchivo: () => void;
   onUbicacion: () => void;
   onContacto: () => void;
   onInteractivo: () => void;
 }) {
-  const panelRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!abierto) return;
-    function onClickFuera(e: Event) {
-      if (panelRef.current?.contains(e.target as Node)) return;
-      onCerrar();
-    }
-    document.addEventListener("mousedown", onClickFuera);
-    document.addEventListener("touchstart", onClickFuera, { passive: true });
-    return () => {
-      document.removeEventListener("mousedown", onClickFuera);
-      document.removeEventListener("touchstart", onClickFuera);
-    };
-  }, [abierto, onCerrar]);
-
-  if (!abierto) return null;
-
   const opciones = [
     {
       icon: "mdi:file-document-outline",
@@ -1039,22 +964,23 @@ function MenuAdjuntar({
   ];
 
   return (
-    <div
-      ref={panelRef}
-      className="absolute bottom-full left-0 z-30 mb-2 w-56 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-theme-lg dark:border-gray-700 dark:bg-gray-800"
+    <DropdownMenu
+      onOpenChange={(abierto) => {
+        if (abierto) onAbrir();
+      }}
     >
-      {opciones.map((opcion) => (
-        <button
-          key={opcion.label}
-          type="button"
-          onClick={opcion.onClick}
-          className="flex min-h-11 w-full items-center gap-2.5 px-3 py-3 text-left text-theme-sm text-gray-700 transition hover:bg-gray-50 active:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5"
-        >
-          <Icon name={opcion.icon} size={18} />
-          {opcion.label}
-        </button>
-      ))}
-    </div>
+      <DropdownMenuTrigger
+        render={<TableAction icon="mdi:plus" label="Adjuntar" className="size-11 [&_svg]:size-6!" />}
+      />
+      <DropdownMenuContent side="top" align="start" className="w-60">
+        {opciones.map((opcion) => (
+          <DropdownMenuItem key={opcion.label} onClick={opcion.onClick}>
+            <Icon name={opcion.icon} size={20} />
+            {opcion.label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -1240,7 +1166,7 @@ function Burbuja({
       {checkboxSeleccion}
       {esSaliente && grupoAcciones}
       <div
-        className={`relative min-w-0 text-theme-sm ${
+        className={`relative min-w-0 text-sm ${
           esSticker
             ? "max-w-[calc(100%-4.5rem)] space-y-1 px-1 py-1 sm:max-w-[75%]"
             : esMediaVisual
@@ -1266,14 +1192,14 @@ function Burbuja({
         ) : (
           <>
             {mensaje.tipo === "template" && mensaje.plantillaNombre ? (
-              <p className="flex items-center gap-1 px-2 pt-1 text-theme-xs opacity-80">
+              <p className="flex items-center gap-1 px-2 pt-1 text-xs opacity-80">
                 <Icon name="mdi:script-text-outline" size={14} />
                 Plantilla: {mensaje.plantillaNombre}
               </p>
             ) : null}
             {(mensaje.tipo === "button_reply" ||
               mensaje.tipo === "list_reply") && (
-              <p className="flex items-center gap-1 text-theme-xs opacity-80">
+              <p className="flex items-center gap-1 text-xs opacity-80">
                 <Icon
                   name={
                     mensaje.tipo === "button_reply"
@@ -1289,7 +1215,7 @@ function Burbuja({
             )}
             {mensaje.respondeA && (
               <div
-                className={`rounded-md border-l-4 px-2 py-1 text-theme-xs ${
+                className={`rounded-md border-s-4 px-2 py-1 text-xs ${
                   esSaliente
                     ? "border-white/50 bg-white/10"
                     : "border-brand-500 bg-black/5 dark:bg-white/5"
@@ -1324,7 +1250,7 @@ function Burbuja({
             ) : (
               (mensaje.texto || mensaje.mediaCaption) && (
                 <div
-                  className={`text-theme-sm leading-relaxed break-words [overflow-wrap:anywhere] ${
+                  className={`text-sm leading-relaxed break-words [overflow-wrap:anywhere] ${
                     esMediaVisual ? "px-2 pt-0.5" : ""
                   }`}
                 >
@@ -1352,7 +1278,7 @@ function Burbuja({
           </>
         )}
         <div
-          className={`flex items-center justify-end gap-1 text-theme-xs ${
+          className={`flex items-center justify-end gap-1 text-xs ${
             esSticker
               ? "text-gray-500 dark:text-gray-400"
               : esMediaVisual
@@ -1397,7 +1323,7 @@ function Burbuja({
 
         {!eliminado && (tieneReaccion || reaccionar.isPending) && (
           <div
-            className={`absolute -bottom-2.5 flex items-center gap-0.5 ${esSaliente ? "right-2" : "left-2"}`}
+            className={`absolute -bottom-2.5 flex items-center gap-0.5 ${esSaliente ? "inset-e-2" : "inset-s-2"}`}
           >
             {mensaje.reaccionCliente && (
               <span className="flex h-5 items-center rounded-full border border-gray-100 bg-white px-1 text-xs shadow-theme-xs dark:border-gray-700 dark:bg-gray-900">
@@ -1531,7 +1457,6 @@ export default function ChatDetailView({
   const [modalReenvioAbierto, setModalReenvioAbierto] = useState(false);
   const [destinoReenvioIds, setDestinoReenvioIds] = useState<string[]>([]);
   const [busquedaDestinoReenvio, setBusquedaDestinoReenvio] = useState("");
-  const [menuAdjuntarAbierto, setMenuAdjuntarAbierto] = useState(false);
   const [pickerEmojiAbierto, setPickerEmojiAbierto] = useState(false);
   const [idsAnimarEntrada, setIdsAnimarEntrada] = useState<Set<string>>(
     () => new Set(),
@@ -1562,6 +1487,7 @@ export default function ChatDetailView({
   const [confirmacionChat, setConfirmacionChat] = useState<
     null | "tomar" | "bloquear" | "desbloquear"
   >(null);
+  const [mensajeAEliminar, setMensajeAEliminar] = useState<string | null>(null);
   const [menuAccionesAbierto, setMenuAccionesAbierto] = useState(false);
   const [mensajeResaltadoId, setMensajeResaltadoId] = useState<string | null>(
     null,
@@ -1911,7 +1837,6 @@ export default function ChatDetailView({
   async function iniciarGrabacionVoz() {
     setErrorArchivo(null);
     setPickerEmojiAbierto(false);
-    setMenuAdjuntarAbierto(false);
     desbloquearAudioChat();
     try {
       const grabador = new GrabadorNotaVoz();
@@ -2612,9 +2537,9 @@ export default function ChatDetailView({
           </div>
         </div>
         <div className="flex flex-1 flex-col justify-end gap-3 p-4">
-          <Skeleton className="ml-auto h-12 w-[55%] rounded-2xl" />
+          <Skeleton className="ms-auto h-12 w-[55%] rounded-2xl" />
           <Skeleton className="h-16 w-[65%] rounded-2xl" />
-          <Skeleton className="ml-auto h-10 w-[40%] rounded-2xl" />
+          <Skeleton className="ms-auto h-10 w-[40%] rounded-2xl" />
           <Skeleton className="h-14 w-[70%] rounded-2xl" />
         </div>
         <div className="border-t border-gray-100 p-3 dark:border-gray-800">
@@ -2652,20 +2577,14 @@ export default function ChatDetailView({
 
   return (
     <ChatMediaLightboxProvider conversacionId={id} mensajes={chat.mensajes}>
-      <div data-tour="chat-detail" className="relative flex h-full min-h-0 max-w-full overflow-x-hidden">
-        <div className="flex min-h-0 min-w-0 max-w-full flex-1 flex-col overflow-x-hidden">
+      <div data-tour="chat-detail" className="@container relative flex h-full min-h-0 w-full max-w-full overflow-x-hidden">
+        <div className="@container flex min-h-0 min-w-0 max-w-full flex-1 flex-col overflow-x-hidden">
           <div className="flex shrink-0 items-center gap-2 border-b border-gray-100 bg-white px-2 py-2.5 dark:border-gray-800 dark:bg-gray-900 sm:gap-3 sm:px-4 sm:py-3">
-            <Link
-              href="/chats"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 md:hidden dark:hover:bg-white/5"
-              aria-label="Volver a chats"
-            >
-              <Icon name="mdi:arrow-left" size={22} />
-            </Link>
+            <TableAction href="/chats" icon="mdi:arrow-left" label="Volver a chats" className="size-10 md:hidden" />
             <Avatar name={nombre} size="sm" />
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 items-center gap-1.5">
-                <p className="truncate text-theme-sm font-medium text-gray-800 dark:text-white/90">
+                <p className="truncate text-sm font-medium text-gray-800 dark:text-white/90">
                   {nombre}
                 </p>
                 <RenombrarInline
@@ -2707,11 +2626,11 @@ export default function ChatDetailView({
                 ) : null}
               </div>
               {chat.bloqueado ? (
-                <p className="truncate text-theme-xs text-error-500">
+                <p className="truncate text-xs text-red-500">
                   {subtitulo ? `${subtitulo} · ` : ""}Bloqueado
                 </p>
               ) : chat.lead ? (
-                <p className="flex items-center gap-1 text-theme-xs text-gray-500 dark:text-gray-400">
+                <p className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
                   <span className="truncate">
                     {subtitulo ?? "WhatsApp"}
                     {chat.lead.asignado
@@ -2721,7 +2640,7 @@ export default function ChatDetailView({
                   <AsignadoInactivoAviso asignado={chat.lead.asignado} />
                 </p>
               ) : (
-                <p className="truncate text-theme-xs text-warning-500">
+                <p className="truncate text-xs text-amber-500">
                   {subtitulo ? `${subtitulo} · ` : ""}Sin lead vinculado
                 </p>
               )}
@@ -2736,65 +2655,39 @@ export default function ChatDetailView({
                 cerrarOpciones={() => setMenuAccionesAbierto(false)}
                 renderOpciones={(accionesAtencion) => (
                   <div className="relative order-last">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setMenuAccionesAbierto((v) => !v);
-                      }}
-                      className="dropdown-toggle flex h-10 w-10 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5"
-                      aria-label="Más acciones"
-                      aria-expanded={menuAccionesAbierto}
-                    >
-                      <Icon name="mdi:dots-vertical" size={22} />
-                    </button>
-                    <Dropdown
-                      isOpen={menuAccionesAbierto}
-                      onClose={() => setMenuAccionesAbierto(false)}
-                      className="w-60 max-h-[70vh] overflow-y-auto py-1"
-                    >
+                    <DropdownMenu open={menuAccionesAbierto} onOpenChange={setMenuAccionesAbierto}>
+                      <DropdownMenuTrigger
+                        render={<TableAction icon="mdi:dots-vertical" label="Más acciones" className="size-10" />}
+                      />
+                      <DropdownMenuContent align="end" className="max-h-[70vh] w-64 overflow-y-auto">
                       {accionesAtencion}
                       {inmueblesHabilitado &&
                       chat.lead &&
                       !chat.lead.asignadoUsuarioId ? (
-                        <DropdownItem
-                          onClick={() => {
-                            setMenuAccionesAbierto(false);
-                            setConfirmacionChat("tomar");
-                          }}
-                          className="flex items-center gap-2.5 px-3 py-2.5 text-theme-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5"
+                        <DropdownMenuItem
+                          onClick={() => setConfirmacionChat("tomar")}
                         >
                           <Icon
                             name="mdi:hand-front-left-outline"
-                            size={18}
-                            className="text-gray-500"
+                            size={20}
                           />
                           Tomar lead
-                        </DropdownItem>
+                        </DropdownMenuItem>
                       ) : null}
                       {inmueblesHabilitado && !chat.lead ? (
-                        <DropdownItem
-                          onClick={() => {
-                            setMenuAccionesAbierto(false);
-                            setModalCrearLeadAbierto(true);
-                          }}
-                          className="flex items-center gap-2.5 px-3 py-2.5 text-theme-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5"
+                        <DropdownMenuItem
+                          onClick={() => setModalCrearLeadAbierto(true)}
                         >
                           <Icon
                             name="mdi:account-plus-outline"
-                            size={18}
-                            className="text-gray-500"
+                            size={20}
                           />
                           Crear lead
-                        </DropdownItem>
+                        </DropdownMenuItem>
                       ) : null}
                       {inmueblesHabilitado && chat.lead ? (
-                        <DropdownItem
-                          onClick={() => {
-                            setMenuAccionesAbierto(false);
-                            setModalInmuebleAbierto(true);
-                          }}
-                          className="flex items-center gap-2.5 px-3 py-2.5 text-theme-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5"
+                        <DropdownMenuItem
+                          onClick={() => setModalInmuebleAbierto(true)}
                         >
                           <Icon
                             name={
@@ -2802,29 +2695,23 @@ export default function ChatDetailView({
                                 ? "mdi:home-outline"
                                 : "mdi:home-plus-outline"
                             }
-                            size={18}
-                            className="text-gray-500"
+                            size={20}
                           />
                           {chat.lead.inmuebleInteres
                             ? "Cambiar inmueble"
                             : "Asignar inmueble"}
-                        </DropdownItem>
+                        </DropdownMenuItem>
                       ) : null}
                       {inmueblesHabilitado && chat.lead && usuarioId ? (
-                        <DropdownItem
-                          onClick={() => {
-                            setMenuAccionesAbierto(false);
-                            setModalActividadAbierto(true);
-                          }}
-                          className="flex items-center gap-2.5 px-3 py-2.5 text-theme-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5"
+                        <DropdownMenuItem
+                          onClick={() => setModalActividadAbierto(true)}
                         >
                           <Icon
                             name="mdi:calendar-plus"
-                            size={18}
-                            className="text-gray-500"
+                            size={20}
                           />
                           Registrar actividad
-                        </DropdownItem>
+                        </DropdownMenuItem>
                       ) : null}
                       {usaLlamadas && (
                         <ChatCallControls
@@ -2838,28 +2725,19 @@ export default function ChatDetailView({
                           onMenuClose={() => setMenuAccionesAbierto(false)}
                         />
                       )}
-                      <DropdownItem
-                        onClick={() => {
-                          setMenuAccionesAbierto(false);
-                          setBusquedaAbierta(true);
-                        }}
-                        className="flex items-center gap-2.5 px-3 py-2.5 text-theme-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5"
+                      <DropdownMenuItem
+                        onClick={() => setBusquedaAbierta(true)}
                       >
                         <Icon
                           name="mdi:magnify"
-                          size={18}
-                          className="text-gray-500"
+                          size={20}
                         />
                         Buscar mensajes
-                      </DropdownItem>
-                      <DropdownItem
-                        onClick={() => {
-                          setMenuAccionesAbierto(false);
-                          setConfirmacionChat(
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => setConfirmacionChat(
                             chat.bloqueado ? "desbloquear" : "bloquear",
-                          );
-                        }}
-                        className="flex items-center gap-2.5 px-3 py-2.5 text-theme-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5"
+                          )}
                       >
                         <Icon
                           name={
@@ -2867,44 +2745,34 @@ export default function ChatDetailView({
                               ? "mdi:lock-open-outline"
                               : "mdi:block-helper"
                           }
-                          size={18}
-                          className="text-gray-500 dark:text-gray-400"
+                          size={20}
                         />
                         {chat.bloqueado ? "Desbloquear" : "Bloquear"}
-                      </DropdownItem>
-                    </Dropdown>
+                      </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 )}
               />
               {inmueblesHabilitado &&
               chat.lead &&
               !chat.lead.asignadoUsuarioId ? (
-                <button
-                  type="button"
-                  disabled={tomarLead.isPending}
+                <TableAction
+                  icon="mdi:hand-front-left-outline"
+                  label="Tomar lead"
+                  loading={tomarLead.isPending}
                   onClick={() => setConfirmacionChat("tomar")}
-                  className="hidden h-10 w-10 items-center justify-center rounded-full text-brand-600 transition-colors hover:bg-brand-500/10 disabled:opacity-50 xl:flex dark:text-brand-400 dark:hover:bg-brand-500/15"
-                  aria-label="Tomar lead"
-                  title="Tomar lead"
-                >
-                  {tomarLead.isPending ? (
-                    <Spinner size={18} />
-                  ) : (
-                    <Icon name="mdi:hand-front-left-outline" size={22} />
-                  )}
-                </button>
+                  className="hidden size-10 @xl:inline-flex text-brand-500 dark:text-brand-400"
+                />
               ) : null}
 
               {inmueblesHabilitado && !chat.lead ? (
-                <button
-                  type="button"
+                <TableAction
+                  icon="mdi:account-plus-outline"
+                  label="Crear lead"
                   onClick={() => setModalCrearLeadAbierto(true)}
-                  className="hidden h-10 w-10 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 xl:flex dark:text-gray-400 dark:hover:bg-white/5"
-                  aria-label="Crear lead"
-                  title="Crear lead"
-                >
-                  <Icon name="mdi:account-plus-outline" size={22} />
-                </button>
+                  className="hidden size-10 @xl:inline-flex"
+                />
               ) : null}
 
               {inmueblesHabilitado && chat.lead ? (
@@ -2914,24 +2782,17 @@ export default function ChatDetailView({
                   inmuebleInteres={chat.lead.inmuebleInteres}
                   open={modalInmuebleAbierto}
                   onOpenChange={setModalInmuebleAbierto}
-                  triggerClassName={`hidden h-10 w-10 items-center justify-center rounded-full transition-colors xl:flex ${
-                    chat.lead.inmuebleInteres
-                      ? "bg-brand-500/10 text-brand-600 dark:text-brand-400"
-                      : "text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5"
-                  }`}
+                  triggerClassName="hidden size-10 @xl:inline-flex"
                 />
               ) : null}
 
               {inmueblesHabilitado && chat.lead && usuarioId ? (
-                <button
-                  type="button"
+                <TableAction
+                  icon="mdi:calendar-plus"
+                  label="Registrar actividad"
                   onClick={() => setModalActividadAbierto(true)}
-                  className="hidden h-10 w-10 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 xl:flex dark:text-gray-400 dark:hover:bg-white/5"
-                  aria-label="Registrar actividad"
-                  title="Registrar actividad"
-                >
-                  <Icon name="mdi:calendar-plus" size={22} />
-                </button>
+                  className="hidden size-10 @xl:inline-flex"
+                />
               ) : null}
 
               {usaLlamadas && (
@@ -2945,54 +2806,30 @@ export default function ChatDetailView({
                 />
               )}
 
-              <button
-                type="button"
+              <TableAction
+                icon="mdi:magnify"
+                label="Buscar mensajes"
                 onClick={() => setBusquedaAbierta(true)}
-                className={`hidden h-10 w-10 items-center justify-center rounded-full transition-colors xl:flex ${
-                  busquedaAbierta
-                    ? "bg-brand-500/10 text-brand-600 dark:text-brand-400"
-                    : "text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5"
-                }`}
-                aria-label="Buscar mensajes"
-                title="Buscar mensajes"
-              >
-                <Icon name="mdi:magnify" size={22} />
-              </button>
-
-              <button
-                type="button"
-                disabled={bloquear.isPending}
-                onClick={() =>
-                  setConfirmacionChat(
-                    chat.bloqueado ? "desbloquear" : "bloquear",
-                  )
-                }
-                className="hidden h-10 w-10 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 disabled:opacity-50 xl:flex dark:text-gray-400 dark:hover:bg-white/5"
-                aria-label={
-                  chat.bloqueado ? "Desbloquear contacto" : "Bloquear contacto"
-                }
-                title={chat.bloqueado ? "Desbloquear" : "Bloquear"}
-              >
-                {bloquear.isPending ? (
-                  <Spinner size={18} />
-                ) : (
-                  <Icon
-                    name={
-                      chat.bloqueado
-                        ? "mdi:lock-open-outline"
-                        : "mdi:block-helper"
-                    }
-                    size={22}
-                  />
+                className={cn(
+                  "hidden size-10 @xl:inline-flex",
+                  busquedaAbierta && "bg-brand-50 text-brand-500 dark:bg-brand-500/15 dark:text-brand-400",
                 )}
-              </button>
+              />
+
+              <TableAction
+                icon={chat.bloqueado ? "mdi:lock-open-outline" : "mdi:block-helper"}
+                label={chat.bloqueado ? "Desbloquear contacto" : "Bloquear contacto"}
+                loading={bloquear.isPending}
+                onClick={() => setConfirmacionChat(chat.bloqueado ? "desbloquear" : "bloquear")}
+                className="hidden size-10 @xl:inline-flex"
+              />
             </div>
           </div>
 
           <div className="relative min-h-0 flex-1">
             {sincronizandoMensajes ? (
               <div
-                className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-center gap-2 bg-white/80 py-1.5 text-theme-xs text-gray-600 backdrop-blur-sm dark:bg-gray-900/80 dark:text-gray-300"
+                className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-center gap-2 bg-white/80 py-1.5 text-xs text-gray-600 backdrop-blur-sm dark:bg-gray-900/80 dark:text-gray-300"
                 role="status"
                 aria-live="polite"
               >
@@ -3018,12 +2855,12 @@ export default function ChatDetailView({
                     <Button size="sm" variant="outline" loading={anteriores.isPending} onClick={() => anteriores.mutate()}>
                       Cargar mensajes anteriores
                     </Button>
-                    {anteriores.isError && <p role="alert" className="mt-2 text-xs text-error-600">{anteriores.error.message}</p>}
+                    {anteriores.isError && <p role="alert" className="mt-2 text-xs text-red-600">{anteriores.error.message}</p>}
                   </div>
                 )}
                 {usaLlamadas && <ChatLlamadasStrip conversacionId={id} />}
                 {chat.mensajes.length === 0 ? (
-                  <p className="text-center text-theme-sm text-gray-500 dark:text-gray-400">
+                  <p className="text-center text-sm text-gray-500 dark:text-gray-400">
                     Todavía no hay mensajes en esta conversación.
                   </p>
                 ) : (
@@ -3050,15 +2887,7 @@ export default function ChatDetailView({
                         setModoSeleccionReenvio(true);
                         setIdsReenvio([m.id]);
                       }}
-                      onEliminar={(m) => {
-                        if (
-                          window.confirm(
-                            "¿Eliminar este mensaje del CRM?\n\nNota: Meta Cloud API no permite borrar el mensaje en el WhatsApp del contacto. Si lo borras desde la app Business del celular, sí se sincroniza aquí.",
-                          )
-                        ) {
-                          eliminarMensaje.mutate(m.id);
-                        }
-                      }}
+                      onEliminar={(m) => setMensajeAEliminar(m.id)}
                     />
                   ))
                 )}
@@ -3069,7 +2898,7 @@ export default function ChatDetailView({
               <button
                 type="button"
                 onClick={() => scrollListaAlFondo(true)}
-                className="absolute bottom-3 right-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 shadow-md transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
+                className="absolute bottom-3 inset-e-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 shadow-md transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
                 aria-label="Ir al último mensaje"
                 title="Ir al último mensaje"
               >
@@ -3084,8 +2913,8 @@ export default function ChatDetailView({
             className="min-w-0 shrink-0 border-t border-gray-100 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-gray-800 dark:bg-gray-900 sm:p-4"
           >
             {modoSeleccionReenvio && (
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-gray-50 px-3 py-2 dark:bg-white/[0.03]">
-                <p className="text-theme-sm text-gray-700 dark:text-gray-200">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-gray-50 px-3 py-2 dark:bg-white/3">
+                <p className="text-sm text-gray-700 dark:text-gray-200">
                   {idsReenvio.length} seleccionado
                   {idsReenvio.length === 1 ? "" : "s"} (máx.{" "}
                   {MAX_MENSAJES_REENVIAR})
@@ -3111,7 +2940,7 @@ export default function ChatDetailView({
               </div>
             )}
             {chat.bloqueado ? (
-              <p className="flex items-center gap-1.5 text-theme-sm text-error-500">
+              <p className="flex items-center gap-1.5 text-sm text-red-500">
                 <Icon name="mdi:block-helper" size={16} />
                 Contacto bloqueado — desbloquéalo para volver a escribir.
               </p>
@@ -3185,12 +3014,12 @@ export default function ChatDetailView({
                 className="space-y-2"
               >
                 {respondiendoA && (
-                  <div className="flex items-center gap-2 rounded-lg border-l-4 border-brand-500 bg-gray-50 px-3 py-2 dark:bg-white/[0.03]">
+                  <div className="flex items-center gap-2 rounded-lg border-s-4 border-brand-500 bg-gray-50 px-3 py-2 dark:bg-white/3">
                     <div className="min-w-0 flex-1">
-                      <p className="text-theme-xs font-medium text-brand-500">
+                      <p className="text-xs font-medium text-brand-500">
                         {respondiendoA.direccion === "saliente" ? "Tú" : nombre}
                       </p>
-                      <p className="truncate text-theme-xs text-gray-500 dark:text-gray-400">
+                      <p className="truncate text-xs text-gray-500 dark:text-gray-400">
                         {resumenCitado(respondiendoA)}
                       </p>
                     </div>
@@ -3198,14 +3027,14 @@ export default function ChatDetailView({
                       type="button"
                       onClick={() => setRespondiendoA(null)}
                       aria-label="Cancelar respuesta"
-                      className="shrink-0 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                      className="flex size-8 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-gray-200"
                     >
                       <Icon name="mdi:close" size={16} />
                     </button>
                   </div>
                 )}
                 {archivo && (
-                  <div className="flex items-center gap-2 rounded-lg bg-gray-50 px-3 py-2 text-theme-xs text-gray-600 dark:bg-white/[0.03] dark:text-gray-300">
+                  <div className="flex items-center gap-2 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600 dark:bg-white/3 dark:text-gray-300">
                     <Icon
                       name={
                         archivo.type.startsWith("image/")
@@ -3231,17 +3060,17 @@ export default function ChatDetailView({
                         if (inputArchivoRef.current)
                           inputArchivoRef.current.value = "";
                       }}
-                      className="shrink-0 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                      className="flex size-8 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-gray-200"
                       aria-label="Quitar archivo"
                     >
                       <Icon name="mdi:close" size={16} />
                     </button>
                   </div>
                 )}
-                <div role="status" className="text-theme-xs text-error-500 empty:sr-only">
+                <div role="status" className="text-xs text-red-500 empty:sr-only">
                   {errorArchivo}
                 </div>
-                <div role="status" className="text-theme-xs text-gray-500 empty:sr-only">
+                <div role="status" className="text-xs text-gray-500 empty:sr-only">
                   {(enviarArchivo.isPending || enviarMediaDirecto.isPending) && archivo
                     ? "Procesando y enviando archivo. Las imágenes y videos se comprimen automáticamente…"
                     : archivo && /^(image\/(jpeg|png)|video\/)/.test(archivo.type)
@@ -3253,18 +3082,18 @@ export default function ChatDetailView({
                     <button
                       type="button"
                       onClick={cancelarGrabacionVoz}
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-error-500 transition hover:bg-error-50 dark:hover:bg-error-500/10"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-red-500 transition hover:bg-red-50 dark:hover:bg-red-500/10"
                       aria-label="Cancelar nota de voz"
                     >
                       <Icon name="mdi:trash-can-outline" size={22} />
                     </button>
-                    <div className="flex min-h-11 flex-1 items-center gap-2 rounded-3xl border border-error-200 bg-error-50/60 px-4 dark:border-error-500/30 dark:bg-error-500/10">
-                      <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-error-500" />
-                      <span className="text-theme-sm font-medium tabular-nums text-error-600 dark:text-error-400">
+                    <div className="flex min-h-11 flex-1 items-center gap-2 rounded-3xl border border-red-200 bg-red-50/60 px-4 dark:border-red-500/30 dark:bg-red-500/10">
+                      <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-red-500" />
+                      <span className="text-sm font-medium tabular-nums text-red-600 dark:text-red-400">
                         {String(Math.floor(segundosVoz / 60)).padStart(2, "0")}:
                         {String(segundosVoz % 60).padStart(2, "0")}
                       </span>
-                      <span className="text-theme-xs text-gray-500 dark:text-gray-400">
+                      <span className="text-xs text-gray-500 dark:text-gray-400">
                         Grabando…
                       </span>
                     </div>
@@ -3313,45 +3142,20 @@ export default function ChatDetailView({
                       }}
                     />
                     <div className="relative shrink-0 self-center">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setPickerEmojiAbierto(false);
-                          setMenuAdjuntarAbierto((v) => !v);
-                        }}
-                        className="flex h-11 w-11 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5"
-                        aria-label="Adjuntar"
-                      >
-                        <Icon name="mdi:plus" size={24} />
-                      </button>
                       <MenuAdjuntar
-                        abierto={menuAdjuntarAbierto}
-                        onCerrar={() => setMenuAdjuntarAbierto(false)}
-                        onArchivo={() => {
-                          setMenuAdjuntarAbierto(false);
-                          inputArchivoRef.current?.click();
-                        }}
-                        onUbicacion={() => {
-                          setMenuAdjuntarAbierto(false);
-                          setModalUbicacionAbierto(true);
-                        }}
-                        onContacto={() => {
-                          setMenuAdjuntarAbierto(false);
-                          setModalContactoAbierto(true);
-                        }}
-                        onInteractivo={() => {
-                          setMenuAdjuntarAbierto(false);
-                          setModalInteractivoAbierto(true);
-                        }}
+                        onAbrir={() => setPickerEmojiAbierto(false)}
+                        onArchivo={() => inputArchivoRef.current?.click()}
+                        onUbicacion={() => setModalUbicacionAbierto(true)}
+                        onContacto={() => setModalContactoAbierto(true)}
+                        onInteractivo={() => setModalInteractivoAbierto(true)}
                       />
                     </div>
-                    <div className="flex min-h-11 flex-1 items-center gap-0.5 rounded-3xl border border-gray-200 bg-white py-0.5 pl-0.5 pr-1.5 dark:border-gray-700 dark:bg-gray-900">
+                    <div className="flex min-h-11 flex-1 items-center gap-0.5 rounded-3xl border border-gray-200 bg-white py-0.5 ps-0.5 pe-1.5 dark:border-gray-700 dark:bg-gray-900">
                       <div className="relative shrink-0 self-center">
                         <button
                           ref={botonEmojiRef}
                           type="button"
                           onClick={() => {
-                            setMenuAdjuntarAbierto(false);
                             setPickerEmojiAbierto((v) => !v);
                           }}
                           className={`flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-gray-100 dark:hover:bg-white/5 ${
@@ -3412,7 +3216,7 @@ export default function ChatDetailView({
                         }
                         rows={1}
                         enterKeyHint="send"
-                        className="thin-scrollbar max-h-32 min-h-10 flex-1 resize-none self-center bg-transparent px-1.5 py-2 text-base leading-5 text-gray-800 outline-none sm:text-theme-sm dark:text-white/90"
+                        className="thin-scrollbar max-h-32 min-h-10 flex-1 resize-none self-center border-0 bg-transparent px-1.5 py-2 text-base focus:ring-0 leading-5 text-gray-800 outline-none sm:text-sm dark:text-white/90"
                       />
                     </div>
                     {!archivo &&
@@ -3468,7 +3272,7 @@ export default function ChatDetailView({
               </form>
             ) : (
               <div className="space-y-2">
-                <p className="flex items-center gap-1.5 text-theme-xs text-warning-500">
+                <p className="flex items-center gap-1.5 text-xs text-amber-500">
                   <Icon
                     name="mdi:clock-alert-outline"
                     size={14}
@@ -3484,7 +3288,7 @@ export default function ChatDetailView({
                     placement="top"
                     align="end"
                     iconSize={14}
-                    className="shrink-0 text-warning-500"
+                    className="shrink-0 text-amber-500"
                   />
                 </p>
                 <label htmlFor="chat-plantilla" className="sr-only">
@@ -3519,9 +3323,9 @@ export default function ChatDetailView({
                         : undefined;
                       return (
                         <div key={nombre} className="min-w-0 space-y-1">
-                          <label htmlFor={inputId} className="block text-theme-xs font-medium text-gray-700 dark:text-gray-300">
+                          <Label htmlFor={inputId} className="mb-1 text-xs">
                             {etiquetaVariablePlantilla(nombre)}
-                          </label>
+                          </Label>
                           <Input
                             id={inputId}
                             compact
@@ -3537,7 +3341,7 @@ export default function ChatDetailView({
                             <button
                               type="button"
                               disabled={enviar.isPending}
-                              className="block max-w-full break-words text-left text-theme-xs text-brand-700 underline underline-offset-2 dark:text-brand-300"
+                              className="block max-w-full break-words text-start text-xs text-brand-700 underline underline-offset-2 dark:text-brand-300"
                               onClick={() => setValoresVariables((prev) => ({ ...prev, [nombre]: sugerencia }))}
                             >
                               {nombre === "direccion"
@@ -3553,7 +3357,7 @@ export default function ChatDetailView({
                 {plantilla && (
                   <>
                     {vistaPreviaPlantilla && (
-                      <div className="rounded-lg bg-gray-50 px-3 py-2 text-theme-xs text-gray-700 dark:bg-white/[0.03] dark:text-gray-300">
+                      <div className="rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-700 dark:bg-white/3 dark:text-gray-300">
                         <p className="mb-1 font-semibold">Vista previa</p>
                         <p className="whitespace-pre-wrap break-words">{vistaPreviaPlantilla}</p>
                       </div>
@@ -3589,7 +3393,7 @@ export default function ChatDetailView({
                   </>
                 )}
                 {templatesQuery.data?.length === 0 && (
-                  <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                     No hay plantillas aprobadas — créalas en Meta Business Suite
                     primero.
                   </p>
@@ -3602,14 +3406,10 @@ export default function ChatDetailView({
             open={modalUbicacionAbierto}
             onClose={cerrarModalUbicacion}
             header={
-              <div className="px-5 py-4">
-                <h3 className="text-theme-sm font-medium text-gray-800 dark:text-white/90">
-                  Enviar ubicación
-                </h3>
-              </div>
+              <ModalHeading title="Enviar ubicación" />
             }
             footer={
-              <div className="flex items-center justify-end gap-2 px-5 py-3">
+              <ModalFooter>
                 <Button
                   type="button"
                   variant="outline"
@@ -3634,10 +3434,10 @@ export default function ChatDetailView({
                 >
                   Enviar
                 </Button>
-              </div>
+              </ModalFooter>
             }
           >
-            <div className="space-y-3 px-5 py-4">
+            <div className="space-y-3 px-6 py-2">
               <Button
                 type="button"
                 variant="outline"
@@ -3649,7 +3449,7 @@ export default function ChatDetailView({
                 Usar mi ubicación actual
               </Button>
               {ubicGeoError && (
-                <p className="text-theme-xs text-error-500">{ubicGeoError}</p>
+                <p className="text-xs text-red-500">{ubicGeoError}</p>
               )}
               <div className="grid grid-cols-2 gap-2">
                 <Input
@@ -3680,14 +3480,10 @@ export default function ChatDetailView({
             open={modalContactoAbierto}
             onClose={cerrarModalContacto}
             header={
-              <div className="px-5 py-4">
-                <h3 className="text-theme-sm font-medium text-gray-800 dark:text-white/90">
-                  Enviar contacto
-                </h3>
-              </div>
+              <ModalHeading title="Enviar contacto" />
             }
             footer={
-              <div className="flex items-center justify-end gap-2 px-5 py-3">
+              <ModalFooter>
                 <Button
                   type="button"
                   variant="outline"
@@ -3712,10 +3508,10 @@ export default function ChatDetailView({
                 >
                   Enviar
                 </Button>
-              </div>
+              </ModalFooter>
             }
           >
-            <div className="space-y-3 px-5 py-4">
+            <div className="space-y-3 px-6 py-2">
               <Input
                 placeholder="Nombre del contacto"
                 value={contactoNombre}
@@ -3738,14 +3534,10 @@ export default function ChatDetailView({
             open={modalInteractivoAbierto}
             onClose={cerrarModalInteractivo}
             header={
-              <div className="px-5 py-4">
-                <h3 className="text-theme-sm font-medium text-gray-800 dark:text-white/90">
-                  Enviar mensaje interactivo
-                </h3>
-              </div>
+              <ModalHeading title="Enviar mensaje interactivo" />
             }
             footer={
-              <div className="flex items-center justify-end gap-2 px-5 py-3">
+              <ModalFooter>
                 <Button
                   type="button"
                   variant="outline"
@@ -3770,10 +3562,10 @@ export default function ChatDetailView({
                 >
                   Enviar
                 </Button>
-              </div>
+              </ModalFooter>
             }
           >
-            <div className="space-y-3 px-5 py-4">
+            <div className="space-y-3 px-6 py-2">
               <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                 {(
                   [
@@ -3799,29 +3591,20 @@ export default function ChatDetailView({
                     },
                   ] as const
                 ).map((op) => (
-                  <button
-                    key={op.valor}
-                    type="button"
-                    onClick={() => setInterSubtipo(op.valor)}
-                    className={`flex flex-col items-center gap-1 rounded-lg border px-2 py-2 text-theme-xs transition ${
-                      interSubtipo === op.valor
-                        ? "border-brand-500 bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400"
-                        : "border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/5"
-                    }`}
-                  >
+                  <OptionTile selected={interSubtipo === op.valor} key={op.valor} onClick={() => setInterSubtipo(op.valor)} className="flex flex-col items-center gap-1 p-2 text-xs">
                     <Icon name={op.icon} size={18} />
                     {op.label}
-                  </button>
+                  </OptionTile>
                 ))}
               </div>
 
-              <textarea
+              <TextArea
                 value={interCuerpo}
                 onChange={(e) => setInterCuerpo(e.target.value)}
+                aria-label="Texto del mensaje"
                 placeholder="Texto del mensaje"
                 rows={3}
                 maxLength={1024}
-                className="w-full resize-none rounded-lg border border-gray-200 bg-white px-3 py-2 text-theme-sm text-gray-800 outline-none focus:border-brand-300 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
               />
 
               {interSubtipo !== "location_request" && (
@@ -3834,12 +3617,12 @@ export default function ChatDetailView({
 
               {interSubtipo === "button" && (
                 <div className="space-y-2">
-                  <p className="text-theme-xs font-medium text-gray-500 dark:text-gray-400">
+                  <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
                     Botones (hasta 3)
                   </p>
                   {interBotones.map((titulo, i) => (
                     <div key={i} className="flex items-center gap-2">
-                      <Input
+                      <div className="min-w-0 flex-1"><Input
                         placeholder={`Botón ${i + 1}`}
                         value={titulo}
                         onChange={(e) =>
@@ -3847,7 +3630,7 @@ export default function ChatDetailView({
                             prev.map((t, j) => (j === i ? e.target.value : t)),
                           )
                         }
-                      />
+                      /></div>
                       {interBotones.length > 1 && (
                         <button
                           type="button"
@@ -3856,7 +3639,7 @@ export default function ChatDetailView({
                               prev.filter((_, j) => j !== i),
                             )
                           }
-                          className="shrink-0 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                          className="flex size-8 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-gray-200"
                           aria-label="Quitar botón"
                         >
                           <Icon name="mdi:close" size={16} />
@@ -3865,14 +3648,14 @@ export default function ChatDetailView({
                     </div>
                   ))}
                   {interBotones.length < 3 && (
-                    <button
-                      type="button"
+                    <Button
+                      variant="ghost"
+                      size="xs"
                       onClick={() => setInterBotones((prev) => [...prev, ""])}
-                      className="flex items-center gap-1 text-theme-xs font-medium text-brand-500 hover:text-brand-600"
+                      startIcon={<Icon name="mdi:plus" size={16} />}
                     >
-                      <Icon name="mdi:plus" size={14} />
                       Agregar botón
-                    </button>
+                    </Button>
                   )}
                 </div>
               )}
@@ -3884,7 +3667,7 @@ export default function ChatDetailView({
                     value={interBotonLista}
                     onChange={(e) => setInterBotonLista(e.target.value)}
                   />
-                  <p className="text-theme-xs font-medium text-gray-500 dark:text-gray-400">
+                  <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
                     Opciones (hasta 10)
                   </p>
                   {interFilas.map((fila, i) => (
@@ -3923,7 +3706,7 @@ export default function ChatDetailView({
                               prev.filter((_, j) => j !== i),
                             )
                           }
-                          className="mt-2 shrink-0 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                          className="mt-1.5 flex size-8 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-gray-200"
                           aria-label="Quitar opción"
                         >
                           <Icon name="mdi:close" size={16} />
@@ -3932,19 +3715,19 @@ export default function ChatDetailView({
                     </div>
                   ))}
                   {interFilas.length < 10 && (
-                    <button
-                      type="button"
+                    <Button
+                      variant="ghost"
+                      size="xs"
                       onClick={() =>
                         setInterFilas((prev) => [
                           ...prev,
                           { titulo: "", descripcion: "" },
                         ])
                       }
-                      className="flex items-center gap-1 text-theme-xs font-medium text-brand-500 hover:text-brand-600"
+                      startIcon={<Icon name="mdi:plus" size={16} />}
                     >
-                      <Icon name="mdi:plus" size={14} />
                       Agregar opción
-                    </button>
+                    </Button>
                   )}
                 </div>
               )}
@@ -3965,7 +3748,7 @@ export default function ChatDetailView({
               )}
 
               {interSubtipo === "location_request" && (
-                <p className="flex items-center gap-1.5 text-theme-xs text-gray-500 dark:text-gray-400">
+                <p className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
                   <Icon name="mdi:information-outline" size={14} />
                   Le aparece un botón &quot;Enviar ubicación&quot; que abre el
                   selector de mapa del contacto.
@@ -3978,23 +3761,16 @@ export default function ChatDetailView({
             open={modalReenvioAbierto}
             onClose={cerrarModalReenvio}
             header={
-              <div className="px-5 py-4">
-                <h3 className="text-theme-sm font-medium text-gray-800 dark:text-white/90">
-                  Reenviar {idsReenvio.length} mensaje
-                  {idsReenvio.length === 1 ? "" : "s"}
-                </h3>
-                <p className="mt-1 text-theme-xs text-gray-500 dark:text-gray-400">
-                  Elige hasta {MAX_DESTINOS_REENVIAR} chats dentro de la ventana
+              <ModalHeading title={<>Reenviar {idsReenvio.length} mensaje
+                  {idsReenvio.length === 1 ? "" : "s"}</>} description={<>Elige hasta {MAX_DESTINOS_REENVIAR} chats dentro de la ventana
                   de 24h
                   {destinoReenvioIds.length > 0
                     ? ` · ${destinoReenvioIds.length} seleccionado${destinoReenvioIds.length === 1 ? "" : "s"}`
                     : ""}
-                  .
-                </p>
-              </div>
+                  .</>} />
             }
             footer={
-              <div className="flex items-center justify-end gap-2 px-5 py-3">
+              <ModalFooter>
                 <Button
                   type="button"
                   variant="outline"
@@ -4038,10 +3814,10 @@ export default function ChatDetailView({
                     ? ` (${destinoReenvioIds.length})`
                     : ""}
                 </Button>
-              </div>
+              </ModalFooter>
             }
           >
-            <div className="flex max-h-[min(60vh,420px)] flex-col gap-3 px-5 py-4">
+            <div className="flex max-h-[min(60vh,420px)] flex-col gap-3 px-6 py-2">
               <Input
                 type="search"
                 placeholder="Buscar chat…"
@@ -4050,11 +3826,11 @@ export default function ChatDetailView({
               />
               <div className="min-h-0 flex-1 space-y-1 overflow-y-auto rounded-lg border border-gray-200 p-2 dark:border-gray-700">
                 {chatsQuery.isLoading ? (
-                  <p className="px-2 py-3 text-theme-xs text-gray-500">
+                  <p className="px-2 py-3 text-xs text-gray-500">
                     Cargando chats…
                   </p>
                 ) : destiniosReenvioLista.length === 0 ? (
-                  <p className="px-2 py-3 text-theme-xs text-gray-500">
+                  <p className="px-2 py-3 text-xs text-gray-500">
                     No hay chats para mostrar con ese filtro.
                   </p>
                 ) : (
@@ -4074,7 +3850,7 @@ export default function ChatDetailView({
                         className={`rounded-md px-2 py-1.5 ${
                           disabled
                             ? "opacity-55"
-                            : "hover:bg-gray-50 dark:hover:bg-white/[0.04]"
+                            : "hover:bg-gray-50 dark:hover:bg-white/4"
                         }`}
                       >
                         <Checkbox
@@ -4109,7 +3885,7 @@ export default function ChatDetailView({
                   !c.bloqueado &&
                   !estaDentroDeVentana(c.ventanaExpiraEn),
               ) ? (
-                <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+                <p className="text-xs text-gray-500 dark:text-gray-400">
                   Los chats fuera de la ventana de 24h no se pueden seleccionar
                   (solo plantilla).
                 </p>
@@ -4150,6 +3926,18 @@ export default function ChatDetailView({
                 onSuccess: () => setModalCrearLeadAbierto(false),
               },
             );
+          }}
+        />
+        <ConfirmModal
+          open={mensajeAEliminar !== null}
+          title="¿Eliminar este mensaje del CRM?"
+          description="Nota: Meta Cloud API no permite borrar el mensaje en el WhatsApp del contacto. Si lo borras desde la app Business del celular, sí se sincroniza aquí."
+          confirmLabel="Eliminar"
+          variant="danger"
+          onClose={() => setMensajeAEliminar(null)}
+          onConfirm={() => {
+            if (mensajeAEliminar) eliminarMensaje.mutate(mensajeAEliminar);
+            setMensajeAEliminar(null);
           }}
         />
         <ConfirmModal

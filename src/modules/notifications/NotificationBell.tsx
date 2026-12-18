@@ -1,15 +1,20 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { createPortal } from "react-dom";
+import { Fragment, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { DropdownItem } from "@/src/components/ui/dropdown/DropdownItem";
+import Button from "@/src/components/ui/button/Button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/src/components/tailadmin/dropdown";
+import { ScrollArea } from "@/src/components/tailadmin/scroll-area";
+import { BellIcon, XIcon } from "@/src/components/tailadmin/icons";
 import Avatar from "@/src/components/ui/avatar/Avatar";
-import { Icon } from "@/src/components/ui/Icon";
 import { ListItemSkeleton } from "@/src/components/ui/skeletons";
-import { popoverMotionClass, useOpenTransition } from "@/src/components/ui/use-open-transition";
 import { queryKeys } from "@/src/lib/query/keys";
 import { useAppMutation } from "@/src/lib/query/use-app-mutation";
 import { useNotificationsSocket } from "./useNotificationsSocket";
@@ -31,11 +36,7 @@ interface NotificationBellProps {
 
 export default function NotificationBell({ organizacionId }: NotificationBellProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [panelStyle, setPanelStyle] = useState<CSSProperties>({});
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
-  const { visible, entered } = useOpenTransition(isOpen);
 
   useNotificationsSocket(Boolean(organizacionId));
 
@@ -57,34 +58,7 @@ export default function NotificationBell({ organizacionId }: NotificationBellPro
   const unreadCount = unreadQuery.data?.count ?? 0;
   const items = (listQuery.data?.data ?? []).slice(0, 10);
 
-  useLayoutEffect(() => {
-    if (!isOpen || !buttonRef.current) return;
-    const rect = buttonRef.current.getBoundingClientRect();
-    const gutter = 12;
-    const maxWidth = Math.min(352, window.innerWidth - gutter * 2);
-    const left = Math.min(Math.max(gutter, rect.right - maxWidth), window.innerWidth - maxWidth - gutter);
-    setPanelStyle({
-      position: "fixed",
-      top: rect.bottom + 8,
-      left,
-      width: maxWidth,
-      maxHeight: "min(70vh, 28rem)",
-    });
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as Node;
-      if (buttonRef.current?.contains(target) || panelRef.current?.contains(target)) return;
-      setIsOpen(false);
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isOpen]);
-
   function abrirNotificacion(item: NotificacionItem) {
-    setIsOpen(false);
     if (!item.leida) marcarLeida.mutate(item.id);
     const conversacionId =
       item.payload && typeof item.payload.whatsappConversacionId === "string"
@@ -103,90 +77,74 @@ export default function NotificationBell({ organizacionId }: NotificationBellPro
   }
 
   return (
-    <div className="relative">
-      <button
-        ref={buttonRef}
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        className="dropdown-toggle relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
-        aria-label="Notificaciones"
+    <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
+      <DropdownMenuTrigger
+        render={
+          <Button variant="outline" size="icon-lg" className="relative" aria-label="Notificaciones">
+            {unreadCount > 0 && (
+              <span className="absolute -inset-e-1 -top-1 z-10 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-medium text-white">
+                {unreadCount > 9 ? "9+" : unreadCount}
+              </span>
+            )}
+            <BellIcon className="size-auto!" />
+          </Button>
+        }
+      />
+
+      <DropdownMenuContent
+        align="end"
+        sideOffset={12}
+        className="w-87.5 max-w-[calc(100vw-1.5rem)] overflow-hidden p-3 sm:w-90.25"
       >
-        {unreadCount > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 z-10 flex h-4 min-w-4 items-center justify-center rounded-full bg-error-500 px-1 text-[10px] font-medium text-white">
-            {unreadCount > 9 ? "9+" : unreadCount}
-          </span>
-        )}
-        <Icon name="mdi:bell-outline" size={20} />
-      </button>
+        <div className="flex items-center justify-between pb-3">
+          <h5 className="text-lg font-semibold text-gray-800 dark:text-gray-200">Notificaciones</h5>
+          <Button variant="ghost" size="icon-xs" onClick={() => setIsOpen(false)} aria-label="Cerrar">
+            <XIcon className="size-5" />
+          </Button>
+        </div>
 
-      {visible && typeof document !== "undefined"
-        ? createPortal(
-            <div
-              ref={panelRef}
-              style={panelStyle}
-              className={`z-99999 flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark ${popoverMotionClass(entered)}`}
-            >
-              <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3 dark:border-gray-800">
-                <h5 className="text-theme-sm font-semibold text-gray-800 dark:text-white/90">Notificaciones</h5>
-                <button
-                  type="button"
-                  onClick={() => setIsOpen(false)}
-                  className="text-gray-400 hover:text-gray-700 dark:hover:text-white"
-                  aria-label="Cerrar"
-                >
-                  <Icon name="mdi:close" size={18} />
-                </button>
-              </div>
+        <DropdownMenuSeparator className="my-0" />
 
-              <ul className="max-h-[360px] overflow-y-auto">
-                {listQuery.isLoading && (
-                  <li>
-                    <ListItemSkeleton count={4} />
-                  </li>
-                )}
-                {!listQuery.isLoading && items.length === 0 && (
-                  <li className="px-4 py-8 text-center text-theme-sm text-gray-500">Sin notificaciones.</li>
-                )}
-                {items.map((item) => (
-                  <li key={item.id}>
-                    <DropdownItem
-                      onItemClick={() => abrirNotificacion(item)}
-                      className="flex items-start gap-3 border-b border-gray-100 px-4 py-3 dark:border-gray-800"
-                    >
-                      <Avatar name={item.titulo} icon="mdi:account-plus-outline" size="sm" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-theme-sm text-gray-800 dark:text-white/90">
-                          {item.titulo}
-                          {!item.leida && <span className="ml-2 inline-block h-2 w-2 rounded-full bg-brand-500" />}
-                        </span>
-                        <span className="mt-0.5 block truncate text-theme-xs text-gray-500 dark:text-gray-400">
-                          {item.mensaje}
-                        </span>
-                        {item.tipo === "WHATSAPP_MENSAJE" && (item.cantidadNoLeidas ?? 0) > 1 && (
-                          <span className="mt-0.5 block text-theme-xs font-medium text-brand-500">
-                            {item.cantidadNoLeidas} mensajes sin leer
-                          </span>
-                        )}
-                        <span className="mt-0.5 block text-theme-xs text-gray-400">
-                          {formatearFecha(item.fechaCreacion)}
-                        </span>
+        {listQuery.isLoading ? (
+          <ListItemSkeleton count={4} />
+        ) : items.length === 0 ? (
+          <p className="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">Sin notificaciones.</p>
+        ) : (
+          <ScrollArea viewportClassName="max-h-96">
+            <div className="flex flex-col pe-2">
+              {items.map((item) => (
+                <Fragment key={item.id}>
+                  <DropdownMenuItem onClick={() => abrirNotificacion(item)} className="items-start p-3">
+                    <Avatar name={item.titulo} icon="mdi:account-plus-outline" size="md" />
+                    <span className="min-w-0 flex-1 font-normal">
+                      <span className="block text-sm font-medium text-gray-800 dark:text-white/90">
+                        {item.titulo}
+                        {!item.leida && <span className="ms-2 inline-block size-2 rounded-full bg-brand-500" />}
                       </span>
-                    </DropdownItem>
-                  </li>
-                ))}
-              </ul>
+                      <span className="mt-0.5 block truncate text-sm text-gray-500 dark:text-gray-400">
+                        {item.mensaje}
+                      </span>
+                      {item.tipo === "WHATSAPP_MENSAJE" && (item.cantidadNoLeidas ?? 0) > 1 && (
+                        <span className="mt-0.5 block text-xs font-medium text-brand-500 dark:text-brand-400">
+                          {item.cantidadNoLeidas} mensajes sin leer
+                        </span>
+                      )}
+                      <span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">
+                        {formatearFecha(item.fechaCreacion)}
+                      </span>
+                    </span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator className="my-0.5 last-of-type:hidden" />
+                </Fragment>
+              ))}
+            </div>
+          </ScrollArea>
+        )}
 
-              <Link
-                href="/notifications"
-                onClick={() => setIsOpen(false)}
-                className="block border-t border-gray-100 px-4 py-3 text-center text-theme-sm font-medium text-brand-500 hover:text-brand-600 dark:border-gray-800"
-              >
-                Ver todas
-              </Link>
-            </div>,
-            document.body,
-          )
-        : null}
-    </div>
+        <Button href="/notifications" variant="outline" size="sm" className="mt-3 w-full" onClick={() => setIsOpen(false)}>
+          Ver todas
+        </Button>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

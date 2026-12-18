@@ -62,7 +62,7 @@ export default function MetaLinkResourceModal({
     <Modal
       open={open}
       onClose={onClose}
-      className="max-w-[600px]"
+      className="sm:max-w-[600px]"
       header={<ModalHeading title={title} icon={icon} />}
     >
       <div className="px-5 py-5 sm:px-6">
@@ -80,7 +80,7 @@ export default function MetaLinkResourceModal({
               const vinculando = vincular.isPending && vincular.variables?.id === item.id;
               return (
                 <li key={item.id} className="flex items-center justify-between gap-3 py-3">
-                  <span className="min-w-0 truncate text-theme-sm font-medium text-gray-800 dark:text-white/90">
+                  <span className="min-w-0 truncate text-sm font-medium text-gray-800 dark:text-white/90">
                     {item.nombre}
                   </span>
                   <Button

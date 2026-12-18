@@ -1,5 +1,5 @@
 import GridShape from "@/src/components/common/GridShape";
-import ThemeTogglerTwo from "@/src/components/common/ThemeTogglerTwo";
+import { ThemeToggleButton } from "@/src/components/common/ThemeToggleButton";
 import AppLogo from "@/src/components/ui/AppLogo";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -11,15 +11,15 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <div className="relative z-1 flex items-center justify-center">
             <GridShape />
             <div className="flex max-w-sm flex-col items-center">
-              <AppLogo variant="full" width={240} height={60} className="mb-4" priority />
+              <AppLogo variant="full" width={240} height={60} className="mb-4" priority onDark />
               <p className="text-center text-gray-400 dark:text-white/60">
                 Panel de gestión de leads y campañas Meta
               </p>
             </div>
           </div>
         </div>
-        <div className="fixed bottom-6 right-6 z-50 hidden sm:block">
-          <ThemeTogglerTwo />
+        <div className="fixed bottom-6 inset-e-6 z-50 hidden sm:block">
+          <ThemeToggleButton variant="floating" />
         </div>
       </div>
     </div>

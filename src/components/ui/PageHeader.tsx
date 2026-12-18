@@ -53,14 +53,13 @@ export default function PageHeader({
       <div className="flex shrink-0 flex-wrap items-center gap-2">
         {children}
         {action && (
-          <Link href={action.href}>
-            <Button
-              size="sm"
-              startIcon={<Icon name={action.icon ?? "mdi:plus"} size={18} />}
-            >
-              {action.label}
-            </Button>
-          </Link>
+          <Button
+            href={action.href}
+            size="sm"
+            startIcon={<Icon name={action.icon ?? "mdi:plus"} size={18} />}
+          >
+            {action.label}
+          </Button>
         )}
       </div>
     </div>

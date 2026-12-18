@@ -20,10 +20,10 @@ interface Chequeo {
 }
 
 const ESTILO: Record<Nivel, { icono: string; color: string }> = {
-  ok: { icono: "mdi:check-circle", color: "text-success-500" },
-  info: { icono: "mdi:information", color: "text-blue-light-500" },
-  advertencia: { icono: "mdi:alert", color: "text-warning-500" },
-  error: { icono: "mdi:alert-circle", color: "text-error-500" },
+  ok: { icono: "mdi:check-circle", color: "text-green-500" },
+  info: { icono: "mdi:information", color: "text-sky-500" },
+  advertencia: { icono: "mdi:alert", color: "text-amber-500" },
+  error: { icono: "mdi:alert-circle", color: "text-red-500" },
 };
 
 /** Lo urgente primero. */
@@ -163,7 +163,7 @@ function FilaChequeo({ chequeo }: { chequeo: Chequeo }) {
       {chequeo.campos.map((campo) => (
         <code
           key={campo}
-          className="rounded-md bg-gray-100 px-1.5 py-0.5 font-mono text-[11px] text-gray-700 dark:bg-white/[0.06] dark:text-gray-300"
+          className="rounded-md bg-gray-100 px-1.5 py-0.5 font-mono text-[11px] text-gray-700 dark:bg-white/6 dark:text-gray-300"
         >
           {campo}
         </code>
@@ -176,16 +176,16 @@ function FilaChequeo({ chequeo }: { chequeo: Chequeo }) {
       <Icon name={estilo.icono} size={18} className={`mt-px shrink-0 ${estilo.color}`} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1">
-          <p className="text-theme-sm font-medium text-gray-800 dark:text-white/90">{chequeo.titulo}</p>
+          <p className="text-sm font-medium text-gray-800 dark:text-white/90">{chequeo.titulo}</p>
           {chequeo.ayuda && <HelpTooltip content={chequeo.ayuda} align="end" />}
         </div>
         {chequeo.detalle && (
-          <p className="text-theme-xs text-gray-500 dark:text-gray-400">{chequeo.detalle}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">{chequeo.detalle}</p>
         )}
         {chips &&
           (chequeo.camposPlegados ? (
             <details className="group mt-1">
-              <summary className="inline-flex cursor-pointer select-none items-center gap-0.5 text-theme-xs font-medium text-brand-500 hover:underline">
+              <summary className="inline-flex cursor-pointer select-none items-center gap-0.5 text-xs font-medium text-brand-500 hover:underline">
                 Ver campos
                 <Icon name="mdi:chevron-down" size={14} className="transition group-open:rotate-180" />
               </summary>
@@ -226,17 +226,17 @@ export default function WhatsappEstadoConexion({
         : { color: "success" as const, texto: "Todo en orden" };
 
   return (
-    <div className="mt-4 rounded-xl border border-gray-100 bg-gray-50/70 px-4 py-3 dark:border-gray-800 dark:bg-white/[0.02]">
+    <div className="mt-4 rounded-xl border border-gray-100 bg-gray-50/70 px-4 py-3 dark:border-gray-800 dark:bg-white/2">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1">
-          <h4 className="text-theme-sm font-semibold text-gray-800 dark:text-white/90">Estado de la conexión</h4>
+          <h4 className="text-sm font-semibold text-gray-800 dark:text-white/90">Estado de la conexión</h4>
           <HelpTooltip
             content="Se consulta a Meta al abrir esta página y con «Verificar conexión». Que la suscripción esté bien no prueba la entrega: confírmala enviando un mensaje real al número."
             placement="bottom"
           />
         </div>
         {consultando ? (
-          <span className="inline-flex items-center gap-1 text-theme-xs text-gray-500">
+          <span className="inline-flex items-center gap-1 text-xs text-gray-500">
             <Icon name="mdi:loading" size={14} className="animate-spin" />
             Consultando Meta…
           </span>
@@ -248,7 +248,7 @@ export default function WhatsappEstadoConexion({
       </div>
 
       {fallo ? (
-        <p role="alert" className="mt-2 flex items-start gap-2 text-theme-xs text-error-600 dark:text-error-400">
+        <p role="alert" className="mt-2 flex items-start gap-2 text-xs text-red-600 dark:text-red-400">
           <Icon name="mdi:alert-circle" size={16} className="mt-px shrink-0" />
           No se pudo consultar Meta. El estado actual de la conexión no está verificado.
         </p>
@@ -261,7 +261,7 @@ export default function WhatsappEstadoConexion({
       ) : null}
 
       {resultado && (
-        <p className="mt-2 border-t border-gray-100 pt-2 text-theme-xs text-gray-500 dark:border-gray-800 dark:text-gray-400">
+        <p className="mt-2 border-t border-gray-100 pt-2 text-xs text-gray-500 dark:border-gray-800 dark:text-gray-400">
           Último mensaje recibido:{" "}
           {resultado.ultimoMensajeEntranteEn ? fecha(resultado.ultimoMensajeEntranteEn) : "sin registro"}
           {" · "}Consultado: {fecha(resultado.verificadoEn)}

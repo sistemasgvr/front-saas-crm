@@ -1,5 +1,6 @@
 "use client";
 
+import Button from "@/src/components/ui/button/Button";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import SelectSearch from "@/src/components/ui/filters/SelectSearch";
@@ -75,16 +76,12 @@ export default function InmuebleSelect({
         }
       />
       {inmuebleId ? (
-        <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+        <p className="text-xs text-gray-500 dark:text-gray-400">
           Seleccionado: {referencia}
           {" · "}
-          <button
-            type="button"
-            className="underline"
-            onClick={() => onChange({ inmuebleId: "", referencia: "" })}
-          >
+          <Button variant="link" size="sm" onClick={() => onChange({ inmuebleId: "", referencia: "" })}>
             Quitar y escribir libre
-          </button>
+          </Button>
         </p>
       ) : null}
     </div>

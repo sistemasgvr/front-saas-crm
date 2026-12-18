@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import ComponentCard from "@/src/components/common/ComponentCard";
@@ -15,7 +14,7 @@ import EntityCell from "@/src/components/ui/avatar/EntityCell";
 import Badge from "@/src/components/ui/badge/Badge";
 import Button from "@/src/components/ui/button/Button";
 import EmptyState from "@/src/components/ui/EmptyState";
-import MobileCard from "@/src/components/ui/MobileCard";
+import MobileCard, { desktopTableClass, mobileCardsClass } from "@/src/components/ui/MobileCard";
 import { Icon } from "@/src/components/ui/Icon";
 import PageHeader from "@/src/components/ui/PageHeader";
 import { PageLoader, QueryError } from "@/src/components/ui/PageLoader";
@@ -109,12 +108,12 @@ export default function MetaPageProfileView({ id }: { id: string }) {
     }
     if (enMeta > totalLeads) {
       return (
-        <span className="font-medium text-warning-500">
+        <span className="font-medium text-amber-500">
           {enMeta} (faltan {enMeta - totalLeads})
         </span>
       );
     }
-    return <span className="text-success-500">{enMeta}</span>;
+    return <span className="text-green-500">{enMeta}</span>;
   };
 
   return (
@@ -139,16 +138,13 @@ export default function MetaPageProfileView({ id }: { id: string }) {
         }
         actions={
           <>
-            <Link href={`/leads?metaPaginaId=${pagina.id}`}>
-              <Button
-                type="button"
+            <Button href={`/leads?metaPaginaId=${pagina.id}`}
                 size="sm"
                 variant="outline"
                 startIcon={<Icon name="mdi:account-multiple-outline" size={18} />}
               >
                 Leads
               </Button>
-            </Link>
             <ActionButton
               action={async () => {
                 await unlinkMetaPageAction(pagina.id);
@@ -279,7 +275,7 @@ export default function MetaPageProfileView({ id }: { id: string }) {
           />
         ) : (
           <>
-            <div className="space-y-3 md:hidden">
+            <div className={mobileCardsClass}>
               {formularios.map((formulario) => {
                 const abierto = backfillFormId === formulario.formId;
                 return (
@@ -322,7 +318,7 @@ export default function MetaPageProfileView({ id }: { id: string }) {
                 );
               })}
             </div>
-            <div className="hidden md:block">
+            <div className={desktopTableClass}>
           <Table>
             <TableHeader className={sectionTheadClass}>
               <TableRow>

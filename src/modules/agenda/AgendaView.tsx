@@ -160,11 +160,11 @@ function EventoContenido({ arg }: { arg: EventContentArg }) {
         <span className="font-medium text-gray-800 dark:text-white/90">
           {String(p.tipo)} · {String(p.titulo ?? arg.event.title)}
         </span>
-        <span className="text-theme-xs text-gray-600 dark:text-gray-300">
+        <span className="text-xs text-gray-600 dark:text-gray-300">
           {String(p.leadNombre ?? "")}
           {p.telefono ? ` · ${String(p.telefono)}` : ""}
         </span>
-        <span className="text-theme-xs text-gray-500 dark:text-gray-400">
+        <span className="text-xs text-gray-500 dark:text-gray-400">
           {String(p.detalle ?? "")} · {String(p.estado ?? "")}
         </span>
       </div>
@@ -390,17 +390,17 @@ export default function AgendaView({
         </div>
       </PageHeader>
 
-      <div className="flex flex-wrap gap-x-3 gap-y-2 text-theme-xs text-gray-500 dark:text-gray-400">
+      <div className="flex flex-wrap gap-x-3 gap-y-2 text-xs text-gray-500 dark:text-gray-400">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-brand-500" />{" "}
           Programada
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-success-500" />{" "}
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-green-500" />{" "}
           Completada
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-warning-500" />{" "}
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-500" />{" "}
           No show
         </span>
         <span className="inline-flex items-center gap-1.5">
@@ -411,11 +411,11 @@ export default function AgendaView({
 
       {agendaQuery.isError ? <QueryError error={agendaQuery.error} /> : null}
 
-      <div className="relative overflow-hidden rounded-xl border border-gray-200 bg-white p-2 dark:border-gray-800 dark:bg-white/[0.03] sm:p-4">
+      <div className="relative overflow-hidden rounded-xl border border-gray-200 bg-white p-2 dark:border-gray-800 dark:bg-white/3 sm:p-4">
         {!calendarioListo || (agendaQuery.isLoading && !agendaQuery.data) ? (
           <CalendarSkeleton />
         ) : (
-          <div className="agenda-calendar relative h-[calc(100dvh-14rem)] min-h-[28rem] text-theme-sm text-gray-800 sm:min-h-[32rem] dark:text-gray-200">
+          <div className="agenda-calendar relative h-[calc(100dvh-14rem)] min-h-[28rem] text-sm text-gray-800 sm:min-h-[32rem] dark:text-gray-200">
             {agendaQuery.isFetching ? (
               <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-0.5 overflow-hidden bg-brand-100 dark:bg-brand-500/20">
                 <div className="h-full w-1/3 animate-pulse bg-brand-500" />

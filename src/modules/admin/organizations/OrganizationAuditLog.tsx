@@ -7,7 +7,7 @@ import Badge from "@/src/components/ui/badge/Badge";
 import EmptyState from "@/src/components/ui/EmptyState";
 import DynamicFilters from "@/src/components/ui/filters/DynamicFilters";
 import type { DynamicFilterFieldDef, DynamicFilterValues } from "@/src/components/ui/filters/types";
-import MobileCard from "@/src/components/ui/MobileCard";
+import MobileCard, { desktopTableClass, mobileCardsClass } from "@/src/components/ui/MobileCard";
 import { QueryError } from "@/src/components/ui/PageLoader";
 import Pagination from "@/src/components/ui/Pagination";
 import { TablePageSkeleton } from "@/src/components/ui/skeletons";
@@ -62,11 +62,11 @@ function Usuario({ r }: { r: RegistroBitacora }) {
   if (!r.usuario) return <span className="text-gray-400">Sistema</span>;
   return (
     <div className="min-w-0">
-      <p className="truncate text-theme-sm text-gray-800 dark:text-white/90">
+      <p className="truncate text-sm text-gray-800 dark:text-white/90">
         {r.usuario.nombre}
-        {r.usuario.esAdminPlataforma ? <span className="ml-1 text-theme-xs text-brand-500">(GVR)</span> : null}
+        {r.usuario.esAdminPlataforma ? <span className="ms-1 text-xs text-brand-500">(GVR)</span> : null}
       </p>
-      {r.usuario.email ? <p className="truncate text-theme-xs text-gray-400">{r.usuario.email}</p> : null}
+      {r.usuario.email ? <p className="truncate text-xs text-gray-400">{r.usuario.email}</p> : null}
     </div>
   );
 }
@@ -74,15 +74,15 @@ function Usuario({ r }: { r: RegistroBitacora }) {
 function Accion({ r }: { r: RegistroBitacora }) {
   return (
     <div className="min-w-0 max-w-md">
-      <p className="text-theme-sm text-gray-800 dark:text-white/90">{r.accion}</p>
-      <p className="truncate text-theme-xs text-gray-400" title={`${r.metodo} ${r.ruta}`}>
+      <p className="text-sm text-gray-800 dark:text-white/90">{r.accion}</p>
+      <p className="truncate text-xs text-gray-400" title={`${r.metodo} ${r.ruta}`}>
         {ETIQUETA_CATEGORIA[r.categoria]} · {r.metodo} {r.rutaLegible}
       </p>
-      {r.errorMensaje ? <p className="mt-0.5 whitespace-normal text-theme-xs text-error-600">{r.errorMensaje}</p> : null}
+      {r.errorMensaje ? <p className="mt-0.5 whitespace-normal text-xs text-red-600">{r.errorMensaje}</p> : null}
       {r.detalle !== null && r.detalle !== undefined ? (
         <details className="mt-1 whitespace-normal">
-          <summary className="cursor-pointer text-theme-xs font-medium text-brand-500 hover:text-brand-600">Ver detalle</summary>
-          <pre className="mt-1 max-h-64 max-w-md overflow-auto rounded-lg bg-gray-50 p-2 text-theme-xs text-gray-700 dark:bg-white/[0.03] dark:text-gray-300">
+          <summary className="cursor-pointer text-xs font-medium text-brand-500 hover:text-brand-600">Ver detalle</summary>
+          <pre className="mt-1 max-h-64 max-w-md overflow-auto rounded-lg bg-gray-50 p-2 text-xs text-gray-700 dark:bg-white/3 dark:text-gray-300">
             {JSON.stringify(r.detalle, null, 2)}
           </pre>
         </details>
@@ -178,7 +178,7 @@ export default function OrganizationAuditLog({ organizacionId }: { organizacionI
         <QueryError error={query.error} />
       ) : (
         <>
-          <div className="space-y-3 md:hidden">
+          <div className={mobileCardsClass}>
             {registros.length === 0
               ? vacio
               : registros.map((r) => (
@@ -194,7 +194,7 @@ export default function OrganizationAuditLog({ organizacionId }: { organizacionI
                   />
                 ))}
           </div>
-          <div className="hidden md:block">
+          <div className={desktopTableClass}>
             <Table>
               <TableHeader className={sectionTheadClass}>
                 <TableRow>

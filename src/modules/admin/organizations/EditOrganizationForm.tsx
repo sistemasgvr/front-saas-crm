@@ -114,7 +114,7 @@ export default function EditOrganizationForm({ org }: { org: OrganizacionAdmin }
           </div>
           <div>
             <Label>Rubro</Label>
-            <p className="flex h-11 items-center text-theme-sm text-gray-500 dark:text-gray-400">
+            <p className="flex h-11 items-center text-sm text-gray-500 dark:text-gray-400">
               {org.rubro === "INMOBILIARIA" ? "Inmobiliaria" : org.rubro}
             </p>
           </div>

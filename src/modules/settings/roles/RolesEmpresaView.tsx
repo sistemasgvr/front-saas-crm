@@ -230,11 +230,11 @@ export default function RolesEmpresaView() {
             description={rol.descripcion}
             footer={
               <>
-                <span className="inline-flex items-center gap-1 text-theme-xs text-gray-500 dark:text-gray-400">
+                <span className="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
                   <Icon name="mdi:account-multiple-outline" size={16} />
                   {rol.usuarios} {rol.usuarios === 1 ? "usuario" : "usuarios"}
                 </span>
-                <span className="inline-flex items-center gap-1 text-theme-xs text-gray-500 dark:text-gray-400">
+                <span className="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
                   <Icon name="mdi:shield-check-outline" size={16} />
                   {rol.permisos.length} de {totalPermisos} permisos
                 </span>
@@ -244,7 +244,7 @@ export default function RolesEmpresaView() {
                     label="Por qué no se puede editar"
                     iconName="mdi:lock-outline"
                     align="end"
-                    className="ml-auto"
+                    className="ms-auto"
                   />
                 )}
               </>
@@ -258,7 +258,7 @@ export default function RolesEmpresaView() {
         onClose={() => {
           if (!guardar.isPending) setEditor(null);
         }}
-        className="max-w-3xl"
+        className="sm:max-w-3xl"
         header={
           <ModalHeading
             title={
@@ -301,11 +301,11 @@ export default function RolesEmpresaView() {
           id="rol-form"
           key={actual?.id ?? "nuevo"}
           onSubmit={submit}
-          className="space-y-5 p-5"
+          className="space-y-5 px-6 py-2"
         >
           <fieldset disabled={guardar.isPending} className="space-y-5">
             {soloLectura && actual?.motivo && (
-              <p className="rounded-lg bg-gray-50 p-3 text-theme-sm text-gray-600 dark:bg-white/[0.03] dark:text-gray-300">
+              <p className="rounded-lg bg-gray-50 p-3 text-sm text-gray-600 dark:bg-white/3 dark:text-gray-300">
                 {actual.motivo}
               </p>
             )}
@@ -349,10 +349,10 @@ export default function RolesEmpresaView() {
                     className="rounded-xl border border-gray-200 dark:border-gray-800"
                   >
                     <header className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3 dark:border-gray-800">
-                      <h3 className="text-theme-sm font-semibold text-gray-800 dark:text-white/90">
+                      <h3 className="text-sm font-semibold text-gray-800 dark:text-white/90">
                         {grupo.nombre}
                       </h3>
-                      <span className="text-theme-xs text-gray-500">
+                      <span className="text-xs text-gray-500">
                         {marcados} de {grupo.permisos.length}
                       </span>
                     </header>
@@ -366,7 +366,7 @@ export default function RolesEmpresaView() {
                             disabled={soloLectura}
                             onChange={(marcado) => alternar(p.codigo, marcado)}
                           />
-                          <p className="ml-8 mt-1 text-theme-xs text-gray-500 dark:text-gray-400">
+                          <p className="ms-8 mt-1 text-xs text-gray-500 dark:text-gray-400">
                             {p.descripcion}
                             {p.requiere.length > 0 &&
                               ` Incluye: ${p.requiere

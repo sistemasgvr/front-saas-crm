@@ -99,10 +99,10 @@ export default function ModulesView() {
           />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <p className="font-medium text-gray-800 text-theme-sm dark:text-white/90">
+              <p className="font-medium text-gray-800 text-sm dark:text-white/90">
                 {modulo.nombre}
               </p>
-              <span className="font-mono text-theme-xs text-gray-400 dark:text-gray-500">
+              <span className="font-mono text-xs text-gray-400 dark:text-gray-500">
                 {modulo.codigo}
               </span>
               {!activo && (
@@ -110,13 +110,13 @@ export default function ModulesView() {
               )}
             </div>
             {modulo.descripcion && (
-              <p className="mt-0.5 text-theme-xs text-gray-500 dark:text-gray-400">
+              <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
                 {modulo.descripcion}
               </p>
             )}
             {modulo.requiere.length > 0 && (
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                <span className="text-theme-xs text-gray-500 dark:text-gray-400">
+                <span className="text-xs text-gray-500 dark:text-gray-400">
                   Requiere
                 </span>
                 {modulo.requiere.map((codigo) => (
@@ -163,10 +163,10 @@ export default function ModulesView() {
     return (
       <section
         key={grupo?.id ?? SIN_GRUPO}
-        className={`overflow-hidden rounded-2xl border bg-white dark:bg-white/[0.03] ${
+        className={`overflow-hidden rounded-2xl border bg-white dark:bg-white/3 ${
           grupo
             ? "border-gray-200 dark:border-gray-800"
-            : "border-dashed border-warning-300 dark:border-warning-500/40"
+            : "border-dashed border-amber-300 dark:border-amber-500/40"
         }`}
       >
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-4 sm:px-5 dark:border-gray-800">
@@ -184,7 +184,7 @@ export default function ModulesView() {
                   {grupo?.nombre ?? "Sin grupo"}
                 </h2>
                 {grupo && (
-                  <span className="font-mono text-theme-xs text-gray-400 dark:text-gray-500">
+                  <span className="font-mono text-xs text-gray-400 dark:text-gray-500">
                     {grupo.codigo}
                   </span>
                 )}
@@ -196,7 +196,7 @@ export default function ModulesView() {
                   />
                 )}
               </div>
-              <p className="mt-0.5 text-theme-xs text-gray-500 dark:text-gray-400">
+              <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
                 {grupo
                   ? grupo.descripcion ||
                     `${activos} de ${filas.length} módulos en el catálogo`
@@ -236,7 +236,7 @@ export default function ModulesView() {
           </div>
         </header>
         {filas.length === 0 ? (
-          <p className="px-5 py-6 text-center text-theme-sm text-gray-500 dark:text-gray-400">
+          <p className="px-5 py-6 text-center text-sm text-gray-500 dark:text-gray-400">
             Este grupo aún no tiene módulos.
           </p>
         ) : (
@@ -289,7 +289,7 @@ export default function ModulesView() {
       </PageHeader>
 
       {grupos.length === 0 && modulos.length === 0 ? (
-        <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+        <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
           <EmptyState
             icon="mdi:puzzle-outline"
             title="Aún no hay grupos ni módulos. Crea un grupo para empezar."

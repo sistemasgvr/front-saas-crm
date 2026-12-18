@@ -149,17 +149,17 @@ export default function WhatsappCoexistencia() {
 
   const current = STEP_BY_PHASE[phase];
   const status = !config ? null
-    : phase === "done" ? { label: "Conectado", cls: "bg-success-50 text-success-700 dark:bg-success-500/15 dark:text-success-400" }
-    : busy ? { label: "Conectando", cls: "bg-blue-light-50 text-blue-light-700 dark:bg-blue-light-500/15 dark:text-blue-light-400" }
-    : !config.configId ? { label: "Falta configuración", cls: "bg-warning-50 text-warning-700 dark:bg-warning-500/15 dark:text-warning-400" }
+    : phase === "done" ? { label: "Conectado", cls: "bg-green-50 text-green-700 dark:bg-green-500/15 dark:text-green-400" }
+    : busy ? { label: "Conectando", cls: "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-400" }
+    : !config.configId ? { label: "Falta configuración", cls: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400" }
     : { label: "Listo para conectar", cls: "bg-gray-100 text-gray-700 dark:bg-white/5 dark:text-gray-300" };
-  const noticeCls = { info: "border-blue-light-200 bg-blue-light-50 text-blue-light-800 dark:border-blue-light-500/30 dark:bg-blue-light-500/10 dark:text-blue-light-300",
-    success: "border-success-200 bg-success-50 text-success-800 dark:border-success-500/30 dark:bg-success-500/10 dark:text-success-300",
-    error: "border-error-200 bg-error-50 text-error-800 dark:border-error-500/30 dark:bg-error-500/10 dark:text-error-300" };
+  const noticeCls = { info: "border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300",
+    success: "border-green-200 bg-green-50 text-green-800 dark:border-green-500/30 dark:bg-green-500/10 dark:text-green-300",
+    error: "border-red-200 bg-red-50 text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300" };
   const noticeIcon = { info: "mdi:information-outline", success: "mdi:check-circle-outline", error: "mdi:alert-circle-outline" };
 
-  return <details className="group/coexistencia overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
-    <summary className="flex cursor-pointer list-none items-start gap-4 border-gray-100 p-5 text-left transition hover:bg-gray-50 group-open/coexistencia:border-b focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 dark:border-gray-800 dark:hover:bg-white/[0.02] sm:p-6 [&::-webkit-details-marker]:hidden">
+  return <details className="group/coexistencia overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
+    <summary className="flex cursor-pointer list-none items-start gap-4 border-gray-100 p-5 text-start transition hover:bg-gray-50 group-open/coexistencia:border-b focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 dark:border-gray-800 dark:hover:bg-white/2 sm:p-6 [&::-webkit-details-marker]:hidden">
       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#25D366]/10 text-[#1DA851]"><Icon name="mdi:whatsapp" size={28} /></span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
@@ -178,11 +178,11 @@ export default function WhatsappCoexistencia() {
             const done = current > i, active = current === i;
             return <li key={step.title} className={`rounded-xl border p-4 transition ${active ? "border-brand-300 bg-brand-50/60 dark:border-brand-500/40 dark:bg-brand-500/10" : "border-gray-200 dark:border-gray-800"}`}>
               <div className="flex items-center gap-2">
-                <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${done ? "bg-success-500 text-white" : active ? "bg-brand-500 text-white" : "bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300"}`}>
+                <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${done ? "bg-green-500 text-white" : active ? "bg-brand-500 text-white" : "bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300"}`}>
                   {done ? <Icon name="mdi:check" size={14} /> : i + 1}
                 </span>
                 <span className="text-sm font-medium text-gray-800 dark:text-white/90">{step.title}</span>
-                {active && <span className="ml-auto h-2 w-2 animate-pulse rounded-full bg-brand-500" aria-hidden />}
+                {active && <span className="ms-auto h-2 w-2 animate-pulse rounded-full bg-brand-500" aria-hidden />}
               </div>
               <p className="mt-2 text-xs leading-relaxed text-gray-500 dark:text-gray-400">{step.text}</p>
             </li>;
@@ -193,8 +193,8 @@ export default function WhatsappCoexistencia() {
           <Icon name={noticeIcon[notice.tone]} size={20} className="mt-0.5 shrink-0" />
           <div><p className="font-medium">{notice.text}</p>{notice.detail && <p className="mt-1 opacity-90">{notice.detail}</p>}</div>
         </div>}
-        {settings.isError && <p role="alert" className="text-sm text-error-600">{settings.error.message}</p>}
-        {sdkError && <p role="alert" className="text-sm text-error-600">{sdkError}</p>}
+        {settings.isError && <p role="alert" className="text-sm text-red-600">{settings.error.message}</p>}
+        {sdkError && <p role="alert" className="text-sm text-red-600">{sdkError}</p>}
 
         <div className="flex flex-wrap items-center gap-3">
           <Button onClick={launch} disabled={!ready || busy} loading={busy || (!!config?.configId && !ready && !sdkError)}
@@ -207,8 +207,8 @@ export default function WhatsappCoexistencia() {
         {config && <details className="group rounded-xl border border-gray-200 dark:border-gray-800" open={!config.configId}>
           <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-medium text-gray-700 dark:text-gray-300">
             <Icon name="mdi:cog-outline" size={18} /> Configuración avanzada
-            <span className="ml-1 text-xs font-normal text-gray-400">{config.configId ? `Configuration ID ${config.configId}` : "Pendiente"}</span>
-            <Icon name="mdi:chevron-down" size={18} className="ml-auto transition group-open:rotate-180" />
+            <span className="ms-1 text-xs font-normal text-gray-400">{config.configId ? `Configuration ID ${config.configId}` : "Pendiente"}</span>
+            <Icon name="mdi:chevron-down" size={18} className="ms-auto transition group-open:rotate-180" />
           </summary>
           <div className="border-t border-gray-100 px-4 pb-4 dark:border-gray-800">
             <ConfiguracionCoexistenciaForm
@@ -225,19 +225,19 @@ export default function WhatsappCoexistencia() {
       </div>
 
       <aside className="space-y-4">
-        <div className="rounded-xl bg-gray-50 p-4 dark:bg-white/[0.03]">
+        <div className="rounded-xl bg-gray-50 p-4 dark:bg-white/3">
           <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-white/90"><Icon name="mdi:cellphone-check" size={18} /> Antes de empezar</h3>
           <ul className="mt-3 space-y-2 text-xs leading-relaxed text-gray-600 dark:text-gray-400">
-            <li className="flex gap-2"><Icon name="mdi:check" size={14} className="mt-0.5 shrink-0 text-success-500" />WhatsApp Business actualizado (2.24.17 o superior) en el celular del número.</li>
-            <li className="flex gap-2"><Icon name="mdi:check" size={14} className="mt-0.5 shrink-0 text-success-500" />Ten el celular a mano para confirmar la conexión con el código o QR que muestre Meta.</li>
-            <li className="flex gap-2"><Icon name="mdi:check" size={14} className="mt-0.5 shrink-0 text-success-500" />Permite ventanas emergentes de este sitio y desactiva bloqueadores para Facebook.</li>
-            <li className="flex gap-2"><Icon name="mdi:check" size={14} className="mt-0.5 shrink-0 text-success-500" />El historial solo puede sincronizarse dentro de las 24 h siguientes al alta.</li>
+            <li className="flex gap-2"><Icon name="mdi:check" size={14} className="mt-0.5 shrink-0 text-green-500" />WhatsApp Business actualizado (2.24.17 o superior) en el celular del número.</li>
+            <li className="flex gap-2"><Icon name="mdi:check" size={14} className="mt-0.5 shrink-0 text-green-500" />Ten el celular a mano para confirmar la conexión con el código o QR que muestre Meta.</li>
+            <li className="flex gap-2"><Icon name="mdi:check" size={14} className="mt-0.5 shrink-0 text-green-500" />Permite ventanas emergentes de este sitio y desactiva bloqueadores para Facebook.</li>
+            <li className="flex gap-2"><Icon name="mdi:check" size={14} className="mt-0.5 shrink-0 text-green-500" />El historial solo puede sincronizarse dentro de las 24 h siguientes al alta.</li>
           </ul>
         </div>
         <details className="rounded-xl border border-gray-200 p-4 text-xs leading-relaxed text-gray-600 dark:border-gray-800 dark:text-gray-400">
           <summary className="cursor-pointer text-sm font-medium text-gray-700 dark:text-gray-300">¿Meta dice que “no puede incorporar clientes en este momento”?</summary>
           <p className="mt-2">Ese aviso lo muestra Meta cuando la aplicación aún no está habilitada para conectar números de terceros. Revísalo en Meta for Developers y Business Manager:</p>
-          <ul className="mt-2 list-disc space-y-1 pl-4">
+          <ul className="mt-2 list-disc space-y-1 ps-4">
             <li>Empresa verificada en el Centro de seguridad.</li>
             <li>App publicada (modo Live) y registrada como Tech Provider.</li>
             <li>Acceso avanzado aprobado para whatsapp_business_management y whatsapp_business_messaging.</li>

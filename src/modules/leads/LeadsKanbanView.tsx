@@ -1,5 +1,12 @@
 "use client";
 
+import ModalFooter from "@/src/components/ui/modal/ModalFooter";
+import ModalHeading from "@/src/components/ui/modal/ModalHeading";
+import Modal from "@/src/components/ui/modal/Modal";
+import SearchInput from "@/src/components/form/input/SearchInput";
+import SegmentedTabs from "@/src/components/ui/SegmentedTabs";
+import { cn } from "@/src/lib/cn";
+import TableAction from "@/src/components/ui/TableAction";
 import AsignadoInactivoAviso from "@/src/components/ui/AsignadoInactivoAviso";
 import Pagination from "@/src/components/ui/Pagination";
 import { useDeferredValue, useMemo, useState } from "react";
@@ -19,7 +26,6 @@ import {
 import Button from "@/src/components/ui/button/Button";
 import Select from "@/src/components/form/Select";
 import TextArea from "@/src/components/form/input/TextArea";
-import Input from "@/src/components/form/input/InputField";
 import { Icon } from "@/src/components/ui/Icon";
 import PageHeader from "@/src/components/ui/PageHeader";
 import { QueryError } from "@/src/components/ui/PageLoader";
@@ -94,25 +100,14 @@ function AccionCard({
   onClick: () => void;
 }) {
   return (
-    <button
-      type="button"
+    <TableAction
+      icon={icon}
+      label={label}
+      loading={loading}
       onPointerDown={(e) => e.stopPropagation()}
       onClick={onClick}
-      disabled={loading}
-      title={label}
-      aria-label={label}
-      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition disabled:opacity-50 ${
-        variant === "brand"
-          ? "text-success-600 hover:bg-success-50 dark:text-success-500 dark:hover:bg-success-500/10"
-          : "text-gray-400 hover:bg-gray-100 hover:text-brand-500 dark:hover:bg-white/5"
-      }`}
-    >
-      <Icon
-        name={loading ? "mdi:loading" : icon}
-        size={15}
-        className={loading ? "animate-spin" : ""}
-      />
-    </button>
+      className={cn("size-8", variant === "brand" && "text-green-600 dark:text-green-500")}
+    />
   );
 }
 
@@ -146,7 +141,7 @@ function LeadCardBody({
   return (
     <>
       <div className="flex items-start justify-between gap-2">
-        <p className="min-w-0 truncate text-theme-sm font-medium text-gray-800 dark:text-white/90">
+        <p className="min-w-0 truncate text-sm font-medium text-gray-800 dark:text-white/90">
           {lead.nombre ?? "Sin nombre"}
         </p>
         <div className="flex shrink-0 flex-col items-end gap-1">
@@ -176,14 +171,14 @@ function LeadCardBody({
         </div>
       </div>
       {lead.telefono && (
-        <p className="mt-1 flex items-center gap-1 text-theme-xs text-gray-500 dark:text-gray-400">
+        <p className="mt-1 flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
           <Icon name="mdi:phone-outline" size={13} />
           {lead.telefono}
         </p>
       )}
       {lead.inmuebleInteres ? (
         <p
-          className="mt-1 flex items-center gap-1 truncate text-theme-xs text-gray-500 dark:text-gray-400"
+          className="mt-1 flex items-center gap-1 truncate text-xs text-gray-500 dark:text-gray-400"
           title={`${lead.inmuebleInteres.codigo} — ${lead.inmuebleInteres.titulo}`}
         >
           <Icon name="mdi:home-city-outline" size={13} className="shrink-0" />
@@ -197,7 +192,7 @@ function LeadCardBody({
       ) : null}
 
       <div className="mt-2 flex items-center justify-between gap-2 border-t border-gray-50 pt-2 dark:border-gray-800">
-        <p className="flex min-w-0 items-center gap-1 text-theme-xs text-gray-400">
+        <p className="flex min-w-0 items-center gap-1 text-xs text-gray-400">
           <Icon
             name={
               lead.asignado
@@ -340,7 +335,7 @@ function KanbanColumn({
   return (
     <div
       ref={setNodeRef}
-      className={`flex w-72 shrink-0 flex-col rounded-xl border bg-gray-50/80 dark:bg-white/[0.02] ${
+      className={`flex w-72 shrink-0 flex-col rounded-xl border bg-gray-50/80 dark:bg-white/2 ${
         isOver
           ? "border-brand-300 bg-brand-50/40 dark:border-brand-800"
           : "border-gray-100 dark:border-gray-800"
@@ -352,10 +347,10 @@ function KanbanColumn({
         <span
           className={`h-2.5 w-2.5 shrink-0 rounded-full ${puntoEstadoGestion(codigo)}`}
         />
-        <p className="min-w-0 flex-1 truncate text-theme-sm font-semibold text-gray-700 dark:text-gray-200">
+        <p className="min-w-0 flex-1 truncate text-sm font-semibold text-gray-700 dark:text-gray-200">
           {etiqueta}
         </p>
-        <span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-theme-xs text-gray-500 dark:bg-white/5 dark:text-gray-400">
+        <span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500 dark:bg-white/5 dark:text-gray-400">
           {leads.length}
         </span>
       </div>
@@ -364,7 +359,7 @@ function KanbanColumn({
         style={{ maxHeight: "calc(100vh - 320px)", minHeight: 120 }}
       >
         {leads.length === 0 && (
-          <p className="px-2 py-6 text-center text-theme-xs text-gray-400">
+          <p className="px-2 py-6 text-center text-xs text-gray-400">
             Sin leads
           </p>
         )}
@@ -619,67 +614,36 @@ export default function LeadsKanbanView({
         backHref="/leads"
         backLabel="Volver a la lista"
       >
-        <div data-tour="kanban-types" className="flex flex-wrap gap-1 rounded-lg bg-gray-100 p-1 dark:bg-white/5">
-          <button
-            type="button"
-            onClick={() => { setPage(1); setTipoFiltro(null); }}
-            className={`rounded-md px-3 py-1.5 text-theme-sm font-medium transition ${
-              tipoFiltro === null
-                ? "bg-white text-brand-500 shadow-theme-xs dark:bg-gray-800 dark:text-brand-400"
-                : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-            }`}
-          >
-            Todos
-          </button>
-          {TIPOS_LEAD_INMOBILIARIA.map((tipo) => (
-            <button
-              key={tipo}
-              type="button"
-              onClick={() => { setPage(1); setTipoFiltro(tipo); }}
-              className={`rounded-md px-3 py-1.5 text-theme-sm font-medium transition ${
-                tipoFiltro === tipo
-                  ? "bg-white text-brand-500 shadow-theme-xs dark:bg-gray-800 dark:text-brand-400"
-                  : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-              }`}
-            >
-              {ETIQUETA_TIPO_LEAD[tipo] ?? tipo}
-            </button>
-          ))}
-        </div>
+        <SegmentedTabs
+          dataTour="kanban-types"
+          ariaLabel="Tipo de lead"
+          value={tipoFiltro ?? "TODOS"}
+          onChange={(tipo) => {
+            setPage(1);
+            setTipoFiltro(TIPOS_LEAD_INMOBILIARIA.find((t) => t === tipo) ?? null);
+          }}
+          options={[
+            { value: "TODOS", label: "Todos" },
+            ...TIPOS_LEAD_INMOBILIARIA.map((tipo) => ({ value: tipo as string, label: ETIQUETA_TIPO_LEAD[tipo] ?? tipo })),
+          ]}
+        />
       </PageHeader>
 
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-sm">
-          <Icon
-            name="mdi:magnify"
-            size={18}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-          />
-          <Input
-            type="search"
-            id="kanban-buscar-lead"
-            name="q"
-            value={busqueda}
-            onChange={(e) => { setPage(1); setBusqueda(e.target.value); }}
-            placeholder="Buscar por nombre, teléfono, email…"
-            className="pl-10"
-            autoComplete="off"
-          />
-        </div>
+        <SearchInput
+          id="kanban-buscar-lead"
+          name="q"
+          value={busqueda}
+          onChange={(value) => { setPage(1); setBusqueda(value); }}
+          placeholder="Buscar por nombre, teléfono, email…"
+          autoComplete="off"
+          className="w-full sm:max-w-sm"
+        />
         {busquedaDeferred.trim() ? (
-          <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+          <p className="text-xs text-gray-500 dark:text-gray-400">
             {totalVisibles === 0
               ? "Sin coincidencias"
               : `${totalVisibles} lead${totalVisibles === 1 ? "" : "s"} encontrado${totalVisibles === 1 ? "" : "s"}`}
-            {busqueda.trim() ? (
-              <button
-                type="button"
-                className="ml-2 font-medium text-brand-500 hover:underline"
-                onClick={() => { setPage(1); setBusqueda(""); }}
-              >
-                Limpiar
-              </button>
-            ) : null}
           </p>
         ) : null}
       </div>
@@ -746,21 +710,43 @@ export default function LeadsKanbanView({
 
       {tableroQuery.data && <Pagination {...tableroQuery.data} onPageChange={setPage} itemLabel="leads" className="mt-4" />}
       {pendingClose && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-            <p className="text-theme-sm font-medium text-gray-800 dark:text-white/90">
-              Mover a{" "}
+        <Modal
+          open
+          onClose={() => setPendingClose(null)}
+          className="sm:max-w-md"
+          header={
+            <ModalHeading
+              title={<>Mover a{" "}
               {etiquetaEstadoGestion(
                 tipoDeLead(leadEnCierre, pendingClose.tipoLead),
                 pendingClose.destino,
                 metaParaLead(leadEnCierre, pendingClose.tipoLead),
               )}
-              {leadEnCierre?.nombre ? ` — ${leadEnCierre.nombre}` : ""}
-            </p>
-            <p className="mt-1 text-theme-xs text-gray-500 dark:text-gray-400">
-              Hace falta un motivo para cerrar el lead.
-            </p>
-            <div className="mt-3 space-y-2">
+              {leadEnCierre?.nombre ? ` — ${leadEnCierre.nombre}` : ""}</>}
+              description="Hace falta un motivo para cerrar el lead."
+            />
+          }
+          footer={<ModalFooter>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setPendingClose(null)}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                loading={gestionar.isPending}
+                disabled={!motivoForm}
+                onClick={confirmarCierre}
+              >
+                Confirmar
+              </Button>
+          </ModalFooter>}
+        >
+          <div className="space-y-4 px-6 py-2">
               <Select
                 options={motivosParaDestino(
                   pendingClose.destino,
@@ -779,28 +765,8 @@ export default function LeadsKanbanView({
                 value={notaForm}
                 onChange={(e) => setNotaForm(e.target.value)}
               />
-            </div>
-            <div className="mt-4 flex justify-end gap-2">
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => setPendingClose(null)}
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                loading={gestionar.isPending}
-                disabled={!motivoForm}
-                onClick={confirmarCierre}
-              >
-                Confirmar
-              </Button>
-            </div>
           </div>
-        </div>
+        </Modal>
       )}
 
       {pendingTransition && metaTransicion && (

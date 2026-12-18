@@ -1,4 +1,7 @@
 "use client";
+import Checkbox from "@/src/components/form/input/Checkbox";
+import PasswordInput from "@/src/components/form/input/PasswordInput";
+import Input from "@/src/components/form/input/InputField";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -73,7 +76,6 @@ function IntegrationForm({
   const [header, setHeader] = useState(data.headerNombre);
   const [secret, setSecret] = useState("");
   const [remove, setRemove] = useState(false);
-  const [visible, setVisible] = useState(false);
   const mutation = useMutation({
     mutationFn: async () =>
       resolverControl(
@@ -101,13 +103,11 @@ function IntegrationForm({
     },
     meta: { silent: true },
   });
-  const inputClass =
-    "mt-1 h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-500";
   return (
     <Modal
       open
       onClose={close}
-      className="max-w-lg"
+      className="sm:max-w-lg"
       header={<ModalHeading title="Conexión n8n" icon="mdi:lan-connect" />}
       footer={
         <ModalFooter error={mutation.isError ? mutation.error.message : undefined}>
@@ -118,16 +118,15 @@ function IntegrationForm({
     >
       <form
         id="n8n-form"
-        className="space-y-3 p-5"
+        className="space-y-5 px-6 py-2"
         onSubmit={(e) => {
           e.preventDefault();
           mutation.mutate();
         }}
       >
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-          <span className="flex items-center gap-2"><Icon name="mdi:link-variant" size={16} />URL del webhook</span>
-          <input
-            className={inputClass}
+          <span className="mb-2 flex items-center gap-2"><Icon name="mdi:link-variant" size={16} />URL del webhook</span>
+          <Input
             type="url"
             required
             maxLength={2048}
@@ -138,9 +137,8 @@ function IntegrationForm({
           />
         </label>
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-          <span className="flex items-center gap-2"><Icon name="mdi:shield-key-outline" size={16} />Cabecera de autenticación</span>
-          <input
-            className={inputClass}
+          <span className="mb-2 flex items-center gap-2"><Icon name="mdi:shield-key-outline" size={16} />Cabecera de autenticación</span>
+          <Input
             required
             maxLength={100}
             value={header}
@@ -149,11 +147,8 @@ function IntegrationForm({
           />
         </label>
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-          <span className="flex items-center gap-2"><Icon name="mdi:key-outline" size={16} />Secreto</span>
-          <span className="relative block">
-          <input
-            className={`${inputClass} pr-11`}
-            type={visible ? "text" : "password"}
+          <span className="mb-2 flex items-center gap-2"><Icon name="mdi:key-outline" size={16} />Secreto</span>
+          <PasswordInput
             autoComplete="new-password"
             minLength={16}
             maxLength={4096}
@@ -166,23 +161,17 @@ function IntegrationForm({
                 : "Sin configurar"
             }
           />
-          <button type="button" aria-label={visible ? "Ocultar secreto" : "Mostrar secreto"} aria-pressed={visible} disabled={remove || mutation.isPending} onClick={() => setVisible(!visible)} className="absolute right-1 top-2 flex h-9 w-9 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-gray-400 dark:hover:bg-white/10"><Icon name={visible ? "mdi:eye-off-outline" : "mdi:eye-outline"} size={18} /></button>
-          </span>
         </label>
         {data.credencialConfigurada && (
-          <label className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
-            <input
-              type="checkbox"
-              className="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-950"
-              checked={remove}
-              disabled={mutation.isPending}
-              onChange={(e) => {
-                setRemove(e.target.checked);
-                setSecret("");
-              }}
-            />
-            Eliminar secreto guardado
-          </label>
+          <Checkbox
+            label="Eliminar secreto guardado"
+            checked={remove}
+            disabled={mutation.isPending}
+            onChange={(checked) => {
+              setRemove(checked);
+              setSecret("");
+            }}
+          />
         )}
         <p className="flex items-start gap-2 rounded-lg bg-gray-50 p-3 text-xs leading-5 text-gray-600 dark:bg-white/5 dark:text-gray-400">
           <Icon name="mdi:information-outline" size={16} />Configura la misma cabecera en n8n. Ejecución pendiente de Fase 2.

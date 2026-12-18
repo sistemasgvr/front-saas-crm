@@ -22,9 +22,9 @@ export default function EntityCell({
     <div className="flex min-w-0 items-center gap-3">
       <Avatar name={name} src={src} icon={icon} shape={shape} size={size} />
       <div className="min-w-0">
-        <span className="block truncate font-medium text-gray-800 text-theme-sm dark:text-white/90">{name}</span>
+        <span className="block truncate font-medium text-gray-800 text-sm dark:text-white/90">{name}</span>
         {subtitle ? (
-          <span className="mt-0.5 block truncate text-theme-xs text-gray-500 dark:text-gray-400">{subtitle}</span>
+          <span className="mt-0.5 block truncate text-xs text-gray-500 dark:text-gray-400">{subtitle}</span>
         ) : null}
       </div>
     </div>

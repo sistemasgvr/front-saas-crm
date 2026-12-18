@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import Badge from "@/src/components/ui/badge/Badge";
 import Button from "@/src/components/ui/button/Button";
@@ -31,11 +30,9 @@ export default function WhatsappSettingsEntryCard() {
         <Badge color={vinculado ? "success" : "light"} size="sm">
           {estado}
         </Badge>
-        <Link href="/settings/whatsapp" className="shrink-0">
-          <Button type="button" size="sm" variant="outline" startIcon={<Icon name="mdi:cog-outline" size={18} />}>
+        <Button href="/settings/whatsapp" size="sm" variant="outline" startIcon={<Icon name="mdi:cog-outline" size={18} />}>
             Gestionar WhatsApp
           </Button>
-        </Link>
       </div>
     </CollapsibleSection>
   );

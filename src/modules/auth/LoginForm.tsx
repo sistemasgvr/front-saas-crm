@@ -68,7 +68,7 @@ export default function LoginForm() {
             <AppLogo variant="full" width={200} height={50} priority />
           </div>
           <div className="mb-5 sm:mb-8">
-            <h1 className="mb-2 font-semibold text-gray-800 text-title-sm dark:text-white/90 sm:text-title-md">
+            <h1 className="mb-2 font-semibold text-gray-800 text-heading-six dark:text-white/90 sm:text-heading-five">
               Iniciar sesión
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -79,11 +79,11 @@ export default function LoginForm() {
           <form method="post" onSubmit={handleSubmit((values) => login.mutate(values))} noValidate>
             <noscript>Activa JavaScript para iniciar sesión.</noscript>
             {login.isError ? (
-              <p role="alert" className="mb-4 text-theme-sm text-error-600 dark:text-error-400">
+              <p role="alert" className="mb-4 text-sm text-red-600 dark:text-red-400">
                 {errorMessage(login.error)}
               </p>
             ) : null}
-            <fieldset disabled={!hydrated || login.isPending} className="space-y-6">
+            <fieldset disabled={!hydrated || login.isPending} className="space-y-5">
               <div>
                 <Label htmlFor="email" required>
                   Email
@@ -125,19 +125,19 @@ export default function LoginForm() {
                     />
                   )}
                 />
-                <p className="mt-1.5 text-theme-xs text-gray-400 dark:text-gray-500">
+                <p className="mt-1.5 text-xs text-gray-400 dark:text-gray-500">
                   Solo rellena el formulario la próxima vez en este navegador. No alarga la sesión
                   iniciada.
                 </p>
               </div>
 
               <div>
-                <Button type="submit" className="w-full" size="sm" loading={login.isPending}>
+                <Button type="submit" className="w-full" loading={login.isPending}>
                   {login.isPending ? "Ingresando…" : "Ingresar"}
                 </Button>
               </div>
 
-              <p className="text-center text-theme-xs text-gray-400 dark:text-gray-500">
+              <p className="text-center text-xs text-gray-400 dark:text-gray-500">
                 <a href="/privacidad" className="hover:text-brand-600 dark:hover:text-brand-400">
                   Privacidad
                 </a>

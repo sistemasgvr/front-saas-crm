@@ -1,8 +1,11 @@
 "use client";
 
+import Label from "@/src/components/form/Label";
 import { useId, useState } from "react";
 import Button from "@/src/components/ui/button/Button";
 import Modal from "@/src/components/ui/modal/Modal";
+import ModalFooter from "@/src/components/ui/modal/ModalFooter";
+import ModalHeading from "@/src/components/ui/modal/ModalHeading";
 import Select from "@/src/components/form/Select";
 import TextArea from "@/src/components/form/input/TextArea";
 import Input from "@/src/components/form/input/InputField";
@@ -59,15 +62,10 @@ export default function TransicionPipelineModal({
       open={open}
       onClose={onCancelar}
       header={
-        <div className="p-5 pb-4 pr-14 sm:p-6 sm:pb-4 sm:pr-16">
-          <p className="text-theme-sm font-semibold text-gray-800 dark:text-white/90">{titulo}</p>
-          {descripcion ? (
-            <p className="mt-1 text-theme-xs text-gray-500 dark:text-gray-400">{descripcion}</p>
-          ) : null}
-        </div>
+        <ModalHeading title={titulo} description={descripcion} />
       }
       footer={
-        <div className="flex flex-col-reverse gap-2 p-4 sm:flex-row sm:justify-end sm:p-5">
+        <ModalFooter>
           <Button type="button" size="sm" variant="outline" className="w-full sm:w-auto" onClick={onCancelar}>
             Cancelar
           </Button>
@@ -82,20 +80,20 @@ export default function TransicionPipelineModal({
           >
             Confirmar
           </Button>
-        </div>
+        </ModalFooter>
       }
     >
-      <div className="p-5 pt-4 sm:p-6 sm:pt-4">
+      <div className="px-6 py-2">
         <div className="space-y-3">
           {campos.map((campo, index) => {
             const inputId = `${baseId}-${campo.codigo}-${index}`;
             if (campo.tipo === "textarea" || campo.codigo === "notaTransicion") {
               return (
                 <div key={campo.codigo}>
-                  <label htmlFor={inputId} className="mb-1.5 block text-theme-xs font-medium text-gray-600 dark:text-gray-300">
+                  <Label htmlFor={inputId}>
                     {campo.etiqueta}
-                    {campo.requerido ? <span className="text-error-500"> *</span> : null}
-                  </label>
+                    {campo.requerido ? <span className="text-red-500"> *</span> : null}
+                  </Label>
                   <TextArea
                     id={inputId}
                     rows={3}
@@ -109,10 +107,10 @@ export default function TransicionPipelineModal({
             if (campo.tipo === "select") {
               return (
                 <div key={campo.codigo}>
-                  <label className="mb-1.5 block text-theme-xs font-medium text-gray-600 dark:text-gray-300">
+                  <Label>
                     {campo.etiqueta}
-                    {campo.requerido ? <span className="text-error-500"> *</span> : null}
-                  </label>
+                    {campo.requerido ? <span className="text-red-500"> *</span> : null}
+                  </Label>
                   <Select
                     options={(campo.opciones ?? []).map((o) => ({
                       value: o.codigo,
@@ -128,10 +126,10 @@ export default function TransicionPipelineModal({
             if (campo.tipo === "datetime") {
               return (
                 <div key={campo.codigo}>
-                  <label htmlFor={inputId} className="mb-1.5 block text-theme-xs font-medium text-gray-600 dark:text-gray-300">
+                  <Label htmlFor={inputId}>
                     {campo.etiqueta}
-                    {campo.requerido ? <span className="text-error-500"> *</span> : null}
-                  </label>
+                    {campo.requerido ? <span className="text-red-500"> *</span> : null}
+                  </Label>
                   <Input
                     id={inputId}
                     type="datetime-local"
@@ -145,10 +143,10 @@ export default function TransicionPipelineModal({
             if (campo.codigo === "referenciaInmueble") {
               return (
                 <div key={campo.codigo}>
-                  <label className="mb-1.5 block text-theme-xs font-medium text-gray-600 dark:text-gray-300">
+                  <Label>
                     {campo.etiqueta}
-                    {campo.requerido ? <span className="text-error-500"> *</span> : null}
-                  </label>
+                    {campo.requerido ? <span className="text-red-500"> *</span> : null}
+                  </Label>
                   <InmuebleSelect
                     inmuebleId={valores.inmuebleId ?? ""}
                     referencia={valores.referenciaInmueble ?? ""}
@@ -166,10 +164,10 @@ export default function TransicionPipelineModal({
             }
             return (
               <div key={campo.codigo}>
-                <label htmlFor={inputId} className="mb-1.5 block text-theme-xs font-medium text-gray-600 dark:text-gray-300">
+                <Label htmlFor={inputId}>
                   {campo.etiqueta}
-                  {campo.requerido ? <span className="text-error-500"> *</span> : null}
-                </label>
+                  {campo.requerido ? <span className="text-red-500"> *</span> : null}
+                </Label>
                 <Input
                   id={inputId}
                   type="text"
@@ -184,10 +182,10 @@ export default function TransicionPipelineModal({
         </div>
 
         {!puedeConfirmar && (
-          <p className="mt-3 text-theme-xs text-gray-400">Completa los campos obligatorios (*) para continuar.</p>
+          <p className="mt-3 text-xs text-gray-400">Completa los campos obligatorios (*) para continuar.</p>
         )}
         {campos.some((c) => c.codigo === "visitaProgramadaEn") ? (
-          <p className="mt-3 text-theme-xs text-gray-500 dark:text-gray-400">
+          <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
             Horario: todos los días 08:00–20:00 (Lima). No se puede solapar con otra visita del mismo asesor.
           </p>
         ) : null}

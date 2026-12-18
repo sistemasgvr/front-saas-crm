@@ -1,15 +1,20 @@
 "use client";
 
+import MetricCard from "@/src/components/common/MetricCard";
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import Pagination from "@/src/components/ui/Pagination";
 import Badge from "@/src/components/ui/badge/Badge";
 import EmptyState from "@/src/components/ui/EmptyState";
+import MobileCard, { desktopTableClass, mobileCardsClass } from "@/src/components/ui/MobileCard";
+import TableAction from "@/src/components/ui/TableAction";
+import TableCard, { tbodyClass, tdClass, tdPrimaryClass, thClass, thClassEnd, theadClass } from "@/src/components/ui/TableCard";
+import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/src/components/tables";
 import { Icon } from "@/src/components/ui/Icon";
 import PageHeader from "@/src/components/ui/PageHeader";
 import { PageLoader, QueryError } from "@/src/components/ui/PageLoader";
 import Input from "@/src/components/form/input/InputField";
+import Label from "@/src/components/form/Label";
 import Select from "@/src/components/form/Select";
 import { queryKeys } from "@/src/lib/query/keys";
 import { getAsignables } from "@/src/modules/leads/queries";
@@ -43,6 +48,29 @@ function colorResultado(resultado?: string | null): "success" | "warning" | "err
   if (r === "NO_CONTESTADA" || r === "OCUPADO") return "warning";
   if (r === "RECHAZADA" || r === "FALLIDA") return "error";
   return "light";
+}
+
+function DireccionLlamada({ direccion }: { direccion: string }) {
+  const saliente = direccion === "SALIENTE";
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <Icon name={saliente ? "mdi:phone-outgoing" : "mdi:phone-incoming"} size={16} />
+      {saliente ? "Saliente" : "Entrante"}
+    </span>
+  );
+}
+
+function EnlacesLlamada({ llamada }: { llamada: { conversacionId?: string | null; leadId?: string | null } }) {
+  return (
+    <>
+      {llamada.conversacionId ? (
+        <TableAction href={`/chats/${llamada.conversacionId}`} icon="mdi:whatsapp" label="Ver chat" />
+      ) : null}
+      {llamada.leadId ? (
+        <TableAction href={`/leads/${llamada.leadId}`} icon="mdi:account-outline" label="Ver lead" />
+      ) : null}
+    </>
+  );
 }
 
 export default function LlamadasListView() {
@@ -88,6 +116,10 @@ export default function LlamadasListView() {
   const pageSize = listQuery.data?.pageSize ?? 20;
   const totalPages = listQuery.data?.totalPages ?? 1;
   const metricas = metricasQuery.data;
+  const paginacion = (
+    <Pagination page={page} pageSize={pageSize} total={total} totalPages={totalPages}
+      onPageChange={setPage} itemLabel="llamadas" />
+  );
 
   return (
     <div data-tour="calls-page" className="space-y-6">
@@ -97,7 +129,7 @@ export default function LlamadasListView() {
       />
 
       {metricas ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:gap-3">
           {[
             { label: "Total", value: metricas.total, icon: "mdi:phone" },
             { label: "Contestadas", value: metricas.contestadas, icon: "mdi:phone-check" },
@@ -108,25 +140,14 @@ export default function LlamadasListView() {
               icon: "mdi:timer-outline",
             },
           ].map((c) => (
-            <div
-              key={c.label}
-              className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03]"
-            >
-              <div className="flex items-center gap-2 text-theme-xs text-gray-500 dark:text-gray-400">
-                <Icon name={c.icon} size={16} />
-                {c.label}
-              </div>
-              <p className="mt-1 text-xl font-semibold text-gray-800 dark:text-white/90">
-                {c.value}
-              </p>
-            </div>
+            <MetricCard key={c.label} {...c} />
           ))}
         </div>
       ) : null}
 
-      <div data-tour="calls-filters" className="grid grid-cols-1 gap-3 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03] sm:grid-cols-2 lg:grid-cols-4">
+      <div data-tour="calls-filters" className="grid grid-cols-1 gap-3 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/3 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <label className="mb-1 block text-theme-xs font-medium text-gray-500">Desde</label>
+          <Label>Desde</Label>
           <Input
             type="date"
             value={desde}
@@ -137,7 +158,7 @@ export default function LlamadasListView() {
           />
         </div>
         <div>
-          <label className="mb-1 block text-theme-xs font-medium text-gray-500">Hasta</label>
+          <Label>Hasta</Label>
           <Input
             type="date"
             value={hasta}
@@ -148,7 +169,7 @@ export default function LlamadasListView() {
           />
         </div>
         <div>
-          <label className="mb-1 block text-theme-xs font-medium text-gray-500">Resultado</label>
+          <Label>Resultado</Label>
           <Select
             options={RESULTADO_OPTS}
             value={resultado}
@@ -159,7 +180,7 @@ export default function LlamadasListView() {
           />
         </div>
         <div>
-          <label className="mb-1 block text-theme-xs font-medium text-gray-500">Asesor</label>
+          <Label>Asesor</Label>
           <Select
             options={[
               { value: "", label: "Todos" },
@@ -188,80 +209,76 @@ export default function LlamadasListView() {
           description="Cuando recibas o realices llamadas por WhatsApp aparecerán aquí."
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-left text-theme-sm">
-              <thead className="border-b border-gray-100 bg-gray-50 text-theme-xs uppercase text-gray-500 dark:border-gray-800 dark:bg-white/[0.02] dark:text-gray-400">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Fecha</th>
-                  <th className="px-4 py-3 font-medium">Dirección</th>
-                  <th className="px-4 py-3 font-medium">Resultado</th>
-                  <th className="px-4 py-3 font-medium">Duración</th>
-                  <th className="px-4 py-3 font-medium">Contacto</th>
-                  <th className="px-4 py-3 font-medium">Enlace</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-                {items.map((l) => (
-                  <tr key={l.id} className="hover:bg-gray-50/80 dark:hover:bg-white/[0.02]">
-                    <td className="whitespace-nowrap px-4 py-3 text-gray-700 dark:text-gray-200">
-                      {formatearFecha(l.inicioEn)}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="inline-flex items-center gap-1 text-gray-600 dark:text-gray-300">
-                        <Icon
-                          name={
-                            l.direccion === "SALIENTE"
-                              ? "mdi:phone-outgoing"
-                              : "mdi:phone-incoming"
-                          }
-                          size={16}
-                        />
-                        {l.direccion === "SALIENTE" ? "Saliente" : "Entrante"}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge color={colorResultado(l.resultado)} size="sm">
-                        {etiquetaResultado(l.resultado, l.estado)}
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
-                      {formatearDuracionSeg(l.duracionSeg)}
-                    </td>
-                    <td className="max-w-[180px] truncate px-4 py-3 text-gray-700 dark:text-gray-200">
+        <>
+          <div className={mobileCardsClass}>
+            {items.map((l) => (
+              <MobileCard
+                key={l.id}
+                header={
+                  <>
+                    <p className="truncate text-sm font-medium text-gray-800 dark:text-white/90">
                       {l.nombreContacto || l.waId || "—"}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex flex-wrap gap-2">
-                        {l.conversacionId ? (
-                          <Link
-                            href={`/chats/${l.conversacionId}`}
-                            className="text-brand-600 hover:underline dark:text-brand-400"
-                          >
-                            Chat
-                          </Link>
-                        ) : null}
-                        {l.leadId ? (
-                          <Link
-                            href={`/leads/${l.leadId}`}
-                            className="text-brand-600 hover:underline dark:text-brand-400"
-                          >
-                            Lead
-                          </Link>
-                        ) : null}
-                        {!l.conversacionId && !l.leadId ? (
-                          <span className="text-gray-400">—</span>
-                        ) : null}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </p>
+                    <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{formatearFecha(l.inicioEn)}</p>
+                  </>
+                }
+                aside={
+                  <Badge color={colorResultado(l.resultado)} size="sm">
+                    {etiquetaResultado(l.resultado, l.estado)}
+                  </Badge>
+                }
+                fields={[
+                  { label: "Dirección", value: <DireccionLlamada direccion={l.direccion} /> },
+                  { label: "Duración", value: formatearDuracionSeg(l.duracionSeg) },
+                ]}
+                actions={l.conversacionId || l.leadId ? <EnlacesLlamada llamada={l} /> : undefined}
+              />
+            ))}
+            {paginacion}
           </div>
-          <Pagination page={page} pageSize={pageSize} total={total} totalPages={totalPages}
-            onPageChange={setPage} itemLabel="llamadas" className="border-t border-gray-100 px-4 py-3 dark:border-gray-800" />
-        </div>
+          <div className={desktopTableClass}>
+            <TableCard footer={paginacion}>
+              <Table>
+                <TableHeader className={theadClass}>
+                  <TableRow>
+                    <TableCell isHeader className={thClass}>Contacto</TableCell>
+                    <TableCell isHeader className={thClass}>Fecha</TableCell>
+                    <TableCell isHeader className={thClass}>Dirección</TableCell>
+                    <TableCell isHeader className={thClass}>Resultado</TableCell>
+                    <TableCell isHeader className={thClass}>Duración</TableCell>
+                    <TableCell isHeader className={thClassEnd}>Enlace</TableCell>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className={tbodyClass}>
+                  {items.map((l) => (
+                    <TableRow key={l.id}>
+                      <TableCell className={tdPrimaryClass}>
+                        <span className="block max-w-48 truncate text-sm font-medium text-gray-800 dark:text-white/90">
+                          {l.nombreContacto || l.waId || "—"}
+                        </span>
+                      </TableCell>
+                      <TableCell className={`${tdClass} whitespace-nowrap`}>{formatearFecha(l.inicioEn)}</TableCell>
+                      <TableCell className={tdClass}>
+                        <DireccionLlamada direccion={l.direccion} />
+                      </TableCell>
+                      <TableCell className={tdClass}>
+                        <Badge color={colorResultado(l.resultado)} size="sm">
+                          {etiquetaResultado(l.resultado, l.estado)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className={tdClass}>{formatearDuracionSeg(l.duracionSeg)}</TableCell>
+                      <TableCell className={tdClass}>
+                        <div className="flex justify-end gap-1">
+                          {l.conversacionId || l.leadId ? <EnlacesLlamada llamada={l} /> : "—"}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableCard>
+          </div>
+        </>
       )}
     </div>
   );

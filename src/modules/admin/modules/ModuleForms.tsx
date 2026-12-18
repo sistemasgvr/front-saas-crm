@@ -1,5 +1,6 @@
 "use client";
 
+import { DialogDescription, DialogTitle } from "@/src/components/tailadmin/dialog";
 import { useEffect } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,6 +12,7 @@ import MultiSelect from "@/src/components/form/MultiSelect";
 import Avatar from "@/src/components/ui/avatar/Avatar";
 import Button from "@/src/components/ui/button/Button";
 import Modal from "@/src/components/ui/modal/Modal";
+import ModalFooter from "@/src/components/ui/modal/ModalFooter";
 import { Icon } from "@/src/components/ui/Icon";
 import { toFormData } from "@/src/lib/form-data";
 import { queryKeys } from "@/src/lib/query/keys";
@@ -47,7 +49,7 @@ function FormHeader({
   icono?: string;
 }) {
   return (
-    <div className="flex items-center gap-3 p-5 pr-14 sm:p-6 sm:pr-16">
+    <div className="flex items-center gap-3 px-6 pt-6 pb-4 pe-14">
       <Avatar
         name={nombre || title}
         icon={icono || "mdi:puzzle-outline"}
@@ -55,12 +57,8 @@ function FormHeader({
         size="md"
       />
       <div className="min-w-0">
-        <p className="text-theme-sm font-semibold text-gray-800 dark:text-white/90">
-          {title}
-        </p>
-        <p className="mt-0.5 text-theme-xs text-gray-500 dark:text-gray-400">
-          {description}
-        </p>
+        <DialogTitle>{title}</DialogTitle>
+        <DialogDescription className="mt-1">{description}</DialogDescription>
       </div>
     </div>
   );
@@ -78,7 +76,7 @@ function FormFooter({
   label: string;
 }) {
   return (
-    <div className="flex flex-col-reverse gap-2 p-4 sm:flex-row sm:justify-end sm:p-5">
+    <ModalFooter>
       <Button
         size="sm"
         variant="outline"
@@ -97,7 +95,7 @@ function FormFooter({
       >
         {label}
       </Button>
-    </div>
+    </ModalFooter>
   );
 }
 
@@ -193,7 +191,7 @@ export function ModuleFormModal({
     <Modal
       open={open}
       onClose={cerrar}
-      className="max-w-lg sm:max-w-2xl"
+      className="sm:max-w-2xl"
       header={
         <FormHeader
           title={editando ? "Editar módulo" : "Nuevo módulo"}
@@ -297,7 +295,6 @@ export function ModuleFormModal({
                   onChange={field.onChange}
                   onBlur={field.onBlur}
                   placeholder="Sin dependencias"
-                  searchPlaceholder="Buscar módulo..."
                   hint="Al activar este módulo en una empresa, también se activarán los que requiere."
                 />
               )}
@@ -391,7 +388,7 @@ export function GroupFormModal({
     <Modal
       open={open}
       onClose={cerrar}
-      className="max-w-lg"
+      className="sm:max-w-lg"
       header={
         <FormHeader
           title={editando ? "Editar grupo" : "Nuevo grupo"}

@@ -133,7 +133,7 @@ export default function DataExportCard() {
                 disabled={descargando}
                 onChange={(v) => alternar(s.codigo, v)}
               />
-              <p className="mt-1 pl-8 text-theme-xs text-gray-500 dark:text-gray-400">{s.detalle}</p>
+              <p className="mt-1 ps-8 text-xs text-gray-500 dark:text-gray-400">{s.detalle}</p>
             </div>
           ))}
         </div>
@@ -145,7 +145,7 @@ export default function DataExportCard() {
             disabled={!incluyeChats || descargando}
             onChange={setMedios}
           />
-          <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+          <p className="text-xs text-gray-500 dark:text-gray-400">
             {incluyeChats
               ? "Puede tardar varios minutos y pesar bastante. Van en la carpeta chats/medios/ y chats/medios.csv indica a qué mensaje pertenece cada archivo."
               : "Marca Chats para poder incluir sus archivos."}
@@ -179,19 +179,15 @@ export default function DataExportCard() {
                     style={porcentaje === null ? undefined : { width: `${Math.max(porcentaje, 2)}%` }}
                   />
                 </div>
-                <p className="mt-1 text-theme-xs text-gray-500 dark:text-gray-400">
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                   {avance.recibidos === 0
                     ? "Preparando los datos…"
                     : `${formatoMb(avance.recibidos)}${avance.estimado > 0 ? ` de ~${formatoMb(avance.estimado)}` : ""}${porcentaje !== null ? ` · ${porcentaje} %` : ""}`}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => corte.current?.abort()}
-                className="shrink-0 text-theme-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-              >
+              <Button variant="outline" size="sm" onClick={() => corte.current?.abort()}>
                 Cancelar
-              </button>
+              </Button>
             </div>
           )}
         </div>

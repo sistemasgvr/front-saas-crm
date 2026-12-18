@@ -1,8 +1,11 @@
-import type React from "react";
-import { Icon } from "@/src/components/ui/Icon";
+"use client";
+
+import { Checkbox as TemplateCheckbox } from "@/src/components/tailadmin/checkbox";
+import { cn } from "@/src/lib/cn";
 
 interface CheckboxProps {
   label?: string;
+  ariaLabel?: string;
   checked: boolean;
   className?: string;
   id?: string;
@@ -11,44 +14,23 @@ interface CheckboxProps {
   disabled?: boolean;
 }
 
-const Checkbox: React.FC<CheckboxProps> = ({
-  label,
-  checked,
-  id,
-  name,
-  onChange,
-  className = "",
-  disabled = false,
-}) => {
+/** Casilla de TailAdmin con etiqueta clicable. */
+export default function Checkbox({ label, ariaLabel, checked, onChange, disabled = false, ...props }: CheckboxProps) {
   return (
     <label
-      className={`flex items-center space-x-3 group cursor-pointer ${
-        disabled ? "cursor-not-allowed opacity-60" : ""
-      }`}
-    >
-      <div className="relative w-5 h-5">
-        <input
-          id={id}
-          name={name}
-          type="checkbox"
-          className={`h-5 w-5 cursor-pointer appearance-none rounded-md border border-gray-300 checked:border-transparent checked:bg-brand-500 disabled:opacity-60 dark:border-gray-700 ${className}`}
-          checked={checked}
-          onChange={(e) => onChange(e.target.checked)}
-          disabled={disabled}
-        />
-        {checked && (
-          <Icon
-            name="mdi:check"
-            size={14}
-            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-white"
-          />
-        )}
-      </div>
-      {label && (
-        <span className="text-sm font-medium text-gray-800 dark:text-gray-200">{label}</span>
+      className={cn(
+        "flex items-center gap-3 text-sm text-gray-700 select-none dark:text-gray-300",
+        disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
       )}
+    >
+      <TemplateCheckbox
+        {...props}
+        checked={checked}
+        disabled={disabled}
+        aria-label={label ? undefined : ariaLabel}
+        onCheckedChange={(next) => onChange(next)}
+      />
+      {label ? <span>{label}</span> : null}
     </label>
   );
-};
-
-export default Checkbox;
+}

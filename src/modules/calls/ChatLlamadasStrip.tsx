@@ -42,14 +42,14 @@ export default function ChatLlamadasStrip({ conversacionId }: ChatLlamadasStripP
   if (!query.isSuccess || items.length === 0) return null;
 
   return (
-    <div className="mb-3 space-y-1.5 rounded-xl border border-dashed border-gray-200 bg-gray-50/80 px-3 py-2.5 dark:border-gray-700 dark:bg-white/[0.03]">
+    <div className="mb-3 space-y-1.5 rounded-xl border border-dashed border-gray-200 bg-gray-50/80 px-3 py-2.5 dark:border-gray-700 dark:bg-white/3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-theme-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
+        <p className="text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
           Llamadas recientes
         </p>
         <Link
           href="/llamadas"
-          className="text-theme-xs text-brand-600 hover:underline dark:text-brand-400"
+          className="text-xs text-brand-600 hover:underline dark:text-brand-400"
         >
           Ver todas
         </Link>
@@ -58,7 +58,7 @@ export default function ChatLlamadasStrip({ conversacionId }: ChatLlamadasStripP
         {items.map((l) => (
           <li
             key={l.id}
-            className="flex items-start gap-2 text-theme-xs text-gray-600 dark:text-gray-300"
+            className="flex items-start gap-2 text-xs text-gray-600 dark:text-gray-300"
           >
             <Icon
               name={l.direccion === "SALIENTE" ? "mdi:phone-outgoing" : "mdi:phone-incoming"}

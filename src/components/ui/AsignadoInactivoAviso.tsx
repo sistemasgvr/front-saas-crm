@@ -12,7 +12,7 @@ export default function AsignadoInactivoAviso({
       content={aviso}
       label={aviso}
       iconName="mdi:account-alert-outline"
-      iconClassName="text-warning-500 dark:text-warning-400"
+      iconClassName="text-amber-500 dark:text-amber-400"
       className="shrink-0"
       placement="bottom"
       triggerAsSpan

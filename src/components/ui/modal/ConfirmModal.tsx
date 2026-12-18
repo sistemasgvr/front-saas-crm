@@ -1,7 +1,9 @@
 "use client";
 
+import { DialogDescription } from "@/src/components/tailadmin/dialog";
 import Button from "@/src/components/ui/button/Button";
 import Modal from "@/src/components/ui/modal/Modal";
+import ModalFooter from "./ModalFooter";
 import ModalHeading from "./ModalHeading";
 
 /** Confirmación simple (Tomar lead, bloquear, etc.) — evita window.confirm. */
@@ -33,47 +35,24 @@ export default function ConfirmModal({
   return (
     <Modal
       open={open}
-      onClose={onClose}
-      className="max-w-sm"
+      onClose={() => {
+        if (!loading) onClose();
+      }}
+      className="sm:max-w-sm"
       showCloseButton={false}
-      header={
-        <ModalHeading
-          title={title}
-          icon={icon ?? "mdi:help-circle-outline"}
-          danger={variant === "danger"}
-        />
-      }
+      header={<ModalHeading title={title} icon={icon ?? "mdi:help-circle-outline"} danger={variant === "danger"} />}
       footer={
-        <div className="flex w-full items-center justify-end gap-3 px-5 py-4">
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={loading}
-            onClick={onClose}
-          >
+        <ModalFooter error={error}>
+          <Button size="sm" variant="outline" disabled={loading} onClick={onClose}>
             {cancelLabel}
           </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant={variant === "danger" ? "danger" : "primary"}
-            loading={loading}
-            onClick={onConfirm}
-          >
+          <Button size="sm" variant={variant === "danger" ? "danger" : "primary"} loading={loading} onClick={onConfirm}>
             {confirmLabel}
           </Button>
-        </div>
+        </ModalFooter>
       }
     >
-      <p className="px-5 pb-2 text-theme-sm text-gray-600 dark:text-gray-300">
-        {description}
-      </p>
-      {error && (
-        <p role="alert" className="px-5 pb-3 text-sm text-error-600">
-          {error}
-        </p>
-      )}
+      <DialogDescription className="px-6 pb-2">{description}</DialogDescription>
     </Modal>
   );
 }

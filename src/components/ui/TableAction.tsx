@@ -1,55 +1,42 @@
 "use client";
 
-import Link from "next/link";
+import Button, { type ButtonProps } from "@/src/components/ui/button/Button";
 import { Icon } from "@/src/components/ui/Icon";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/src/components/tailadmin/tooltip";
+import { cn } from "@/src/lib/cn";
 
-interface TableActionProps {
-  href?: string;
-  onClick?: () => void;
+interface TableActionProps extends Omit<ButtonProps, "variant" | "size" | "children" | "startIcon" | "endIcon"> {
   icon: string;
   label: string;
   variant?: "default" | "danger";
-  className?: string;
-  disabled?: boolean;
 }
 
-const styles = {
-  default:
-    "text-gray-500 hover:bg-brand-50 hover:text-brand-500 dark:text-gray-400 dark:hover:bg-brand-500/10 dark:hover:text-brand-400",
-  danger:
-    "text-gray-500 hover:bg-error-50 hover:text-error-600 dark:text-gray-400 dark:hover:bg-error-500/10 dark:hover:text-error-400",
-};
-
-export default function TableAction({
-  href,
-  onClick,
-  icon,
-  label,
-  variant = "default",
-  className = "",
-  disabled = false,
-}: TableActionProps) {
-  const classes =
-    `inline-flex h-9 w-9 items-center justify-center rounded-lg transition ${styles[variant]} ${className}`.trim();
-
-  if (href && !disabled) {
-    return (
-      <Link href={href} aria-label={label} title={label} className={classes}>
-        <Icon name={icon} size={18} />
-      </Link>
-    );
-  }
-
+/** Acción de solo icono (filas de tabla, tarjetas) con el tooltip de TailAdmin. */
+export default function TableAction({ icon, label, variant = "default", className, ...props }: TableActionProps) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={label}
-      title={label}
-      className={`${classes} disabled:cursor-not-allowed disabled:opacity-40`}
-    >
-      <Icon name={icon} size={18} />
-    </button>
+    <Tooltip>
+      <TooltipTrigger
+        {...(props as object)}
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            href={props.href}
+            disabled={props.disabled}
+            loading={props.loading}
+            aria-label={label}
+            className={cn(
+              "text-gray-500 dark:text-gray-400",
+              variant === "danger" &&
+                "hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400",
+              className,
+            )}
+          >
+            <Icon name={icon} size={18} />
+          </Button>
+        }
+      />
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
   );
 }

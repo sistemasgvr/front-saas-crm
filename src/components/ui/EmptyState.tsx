@@ -20,8 +20,8 @@ export default function EmptyState({
       <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-400 dark:bg-white/5">
         <Icon name={icon} size={24} />
       </div>
-      <p className="text-theme-sm font-medium text-gray-700 dark:text-gray-300">{title}</p>
-      {description && <p className="mt-1 max-w-sm text-theme-xs text-gray-500 dark:text-gray-400">{description}</p>}
+      <p className="text-sm font-medium text-gray-700 dark:text-gray-300">{title}</p>
+      {description && <p className="mt-1 max-w-sm text-xs text-gray-500 dark:text-gray-400">{description}</p>}
     </div>
   );
 

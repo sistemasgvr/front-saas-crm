@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -11,7 +10,7 @@ import ActionButton from "@/src/components/ui/ActionButton";
 import Badge from "@/src/components/ui/badge/Badge";
 import Button from "@/src/components/ui/button/Button";
 import EmptyState from "@/src/components/ui/EmptyState";
-import MobileCard from "@/src/components/ui/MobileCard";
+import MobileCard, { desktopTableClass, mobileCardsClass } from "@/src/components/ui/MobileCard";
 import { Icon } from "@/src/components/ui/Icon";
 import PageHeader from "@/src/components/ui/PageHeader";
 import { PageLoader, QueryError } from "@/src/components/ui/PageLoader";
@@ -77,16 +76,12 @@ export default function MetaAdAccountProfileView({ id }: { id: string }) {
         ]}
         actions={
           <>
-            <Link href={`/leads?metaCuentaId=${cuenta.id}`}>
-              <Button type="button" size="sm" variant="outline" startIcon={<Icon name="mdi:account-multiple-outline" size={18} />}>
+            <Button href={`/leads?metaCuentaId=${cuenta.id}`} size="sm" variant="outline" startIcon={<Icon name="mdi:account-multiple-outline" size={18} />}>
                 Leads
               </Button>
-            </Link>
-            <Link href={`/dashboard?metaCuentaId=${cuenta.id}`}>
-              <Button type="button" size="sm" variant="outline" startIcon={<Icon name="mdi:view-dashboard-outline" size={18} />}>
+            <Button href={`/dashboard?metaCuentaId=${cuenta.id}`} size="sm" variant="outline" startIcon={<Icon name="mdi:view-dashboard-outline" size={18} />}>
                 Dashboard
               </Button>
-            </Link>
             <ActionButton
               action={async () => {
                 await unlinkMetaAdAccountAction(cuenta.id);
@@ -155,13 +150,13 @@ export default function MetaAdAccountProfileView({ id }: { id: string }) {
           />
         ) : (
           <>
-            <div className="space-y-3 md:hidden">
+            <div className={mobileCardsClass}>
               {(campaigns.data?.data ?? []).map((campana) => {
                 const estado = estadoCampana(campana.estadoMeta);
                 return (
                   <MobileCard
                     key={campana.id}
-                    header={<p className="font-medium text-gray-800 text-theme-sm dark:text-white/90">{campana.nombre}</p>}
+                    header={<p className="font-medium text-gray-800 text-sm dark:text-white/90">{campana.nombre}</p>}
                     aside={
                       <Badge size="sm" color={estado.color}>
                         {estado.label}
@@ -178,7 +173,7 @@ export default function MetaAdAccountProfileView({ id }: { id: string }) {
                 );
               })}
             </div>
-            <div className="hidden md:block">
+            <div className={desktopTableClass}>
           <Table>
             <TableHeader className={sectionTheadClass}>
               <TableRow>
@@ -202,7 +197,7 @@ export default function MetaAdAccountProfileView({ id }: { id: string }) {
                 return (
                   <TableRow key={campana.id}>
                     <TableCell className={sectionTdPrimaryClass}>
-                      <p className="font-medium text-gray-800 text-theme-sm dark:text-white/90">{campana.nombre}</p>
+                      <p className="font-medium text-gray-800 text-sm dark:text-white/90">{campana.nombre}</p>
                     </TableCell>
                     <TableCell className={sectionTdClass}>
                       <Badge size="sm" color={estado.color}>

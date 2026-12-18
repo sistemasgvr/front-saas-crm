@@ -1,5 +1,6 @@
 "use client";
 
+import SearchInput from "@/src/components/form/input/SearchInput";
 import type { MeResponse } from "@/src/lib/auth";
 import AsignadoInactivoAviso from "@/src/components/ui/AsignadoInactivoAviso";
 import Pagination from "@/src/components/ui/Pagination";
@@ -83,8 +84,8 @@ export default function ChatsSidebar({ rol: _rol }: { rol: Rol }) {
       <div className="border-b border-gray-100 px-4 py-3 dark:border-gray-800">
         <div className="mb-1 flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <h1 className="text-theme-sm font-semibold text-gray-800 dark:text-white/90">Chats</h1>
-            <p className="text-theme-xs text-gray-500 dark:text-gray-400">WhatsApp de tus leads</p>
+            <h1 className="text-sm font-semibold text-gray-800 dark:text-white/90">Chats</h1>
+            <p className="text-xs text-gray-500 dark:text-gray-400">WhatsApp de tus leads</p>
           </div>
           <Switch
             label={soloMios ? "Solo míos" : "Todos"}
@@ -92,31 +93,14 @@ export default function ChatsSidebar({ rol: _rol }: { rol: Rol }) {
             onChange={(value) => { setPage(1); setSoloMios(value); }}
           />
         </div>
-        <div className="relative mt-3">
-          <Icon
-            name="mdi:magnify"
-            size={18}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-          />
-          <input
-            type="search"
-            value={busqueda}
-            onChange={(event) => { setPage(1); setBusqueda(event.target.value); }}
-            placeholder="Buscar un chat"
-            aria-label="Buscar un chat"
-            className="h-9 w-full rounded-lg border-0 bg-gray-100 py-2 pl-9 pr-8 text-theme-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:bg-gray-800 dark:text-white/90 dark:placeholder:text-gray-500"
-          />
-          {busqueda && (
-            <button
-              type="button"
-              onClick={() => { setPage(1); setBusqueda(""); }}
-              className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-gray-400 hover:bg-gray-200 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-200"
-              aria-label="Limpiar búsqueda"
-            >
-              <Icon name="mdi:close" size={16} />
-            </button>
-          )}
-        </div>
+        <SearchInput
+          compact
+          value={busqueda}
+          onChange={(value) => { setPage(1); setBusqueda(value); }}
+          placeholder="Buscar un chat"
+          aria-label="Buscar un chat"
+          className="mt-3"
+        />
       </div>
 
       <div className="thin-scrollbar flex-1 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch]">
@@ -152,17 +136,17 @@ export default function ChatsSidebar({ rol: _rol }: { rol: Rol }) {
                 <Link
                   key={chat.id}
                   href={`/chats/${chat.id}`}
-                  className={`flex min-h-[64px] items-center gap-3 px-4 py-3.5 transition active:bg-gray-100 dark:active:bg-white/[0.04] ${
+                  className={`flex min-h-[64px] items-center gap-3 px-4 py-3.5 transition active:bg-gray-100 dark:active:bg-white/4 ${
                     activo
                       ? "bg-brand-50 dark:bg-brand-500/10"
-                      : "hover:bg-gray-50 dark:hover:bg-white/[0.02]"
+                      : "hover:bg-gray-50 dark:hover:bg-white/2"
                   }`}
                 >
                   <Avatar name={nombre} size="md" />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-1.5">
-                        <p className="truncate text-theme-sm font-medium text-gray-800 dark:text-white/90">
+                        <p className="truncate text-sm font-medium text-gray-800 dark:text-white/90">
                           {nombre}
                         </p>
 
@@ -183,31 +167,31 @@ export default function ChatsSidebar({ rol: _rol }: { rol: Rol }) {
                           <OrigenLeadBadge origen={chat.lead.origen} soloIcono className="shrink-0" />
                         ) : null}
                       </div>
-                      <span className="shrink-0 text-theme-xs text-gray-400">
+                      <span className="shrink-0 text-xs text-gray-400">
                         {formatearFecha(chat.ultimoMensajeEn)}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       {borrador ? (
-                        <p className="truncate text-theme-xs text-teal-600 dark:text-teal-400">
+                        <p className="truncate text-xs text-teal-600 dark:text-teal-400">
                           <span className="font-medium">Borrador:</span> {borrador}
                         </p>
                       ) : (
-                        <p className="truncate text-theme-xs text-gray-500 dark:text-gray-400">
+                        <p className="truncate text-xs text-gray-500 dark:text-gray-400">
                           {chat.ultimoMensajeTexto
                             ? textoWhatsAppPlano(chat.ultimoMensajeTexto)
                             : "Sin mensajes"}
                         </p>
                       )}
                       {chat.noLeidos > 0 && (
-                        <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-brand-500 px-1.5 text-theme-xs font-medium text-white">
+                        <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-brand-500 px-1.5 text-xs font-medium text-white">
                           {chat.noLeidos}
                         </span>
                       )}
                     </div>
                     <div className="mt-1"><ControlBadge modo={chat.modoAtencion} asignado={!!chat.lead?.asignadoUsuarioId} /></div>
                     {!chat.lead && (
-                      <span className="mt-0.5 inline-flex items-center gap-1 text-theme-xs text-warning-500">
+                      <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-amber-500">
                         <Icon name="mdi:account-question-outline" size={12} />
                         Sin lead
                       </span>

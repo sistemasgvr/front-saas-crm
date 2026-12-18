@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/src/lib/cn";
 import AsignadoInactivoAviso from "@/src/components/ui/AsignadoInactivoAviso";
 import { useDeferredValue, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -10,9 +11,10 @@ import EmptyState from "@/src/components/ui/EmptyState";
 import DynamicFilters from "@/src/components/ui/filters/DynamicFilters";
 import type { DynamicFilterFieldDef, DynamicFilterValues } from "@/src/components/ui/filters/types";
 import { Icon } from "@/src/components/ui/Icon";
-import MobileCard from "@/src/components/ui/MobileCard";
+import MobileCard, { desktopTableClass, mobileCardsClass } from "@/src/components/ui/MobileCard";
 import PageHeader from "@/src/components/ui/PageHeader";
 import Pagination from "@/src/components/ui/Pagination";
+import { usePageSize } from "@/src/components/ui/use-page-size";
 import { QueryError } from "@/src/components/ui/PageLoader";
 import { TablePageSkeleton } from "@/src/components/ui/skeletons";
 import TableAction from "@/src/components/ui/TableAction";
@@ -60,7 +62,7 @@ function FechaLead({ iso, conIcono = false }: { iso: string | null; conIcono?: b
       )}
       <span className="flex flex-col whitespace-nowrap">
         <span className="text-gray-600 dark:text-gray-300">{fechaLima.format(fecha)}</span>
-        <span className="text-theme-xs text-gray-500 dark:text-gray-400">{horaLima.format(fecha)}</span>
+        <span className="text-xs text-gray-500 dark:text-gray-400">{horaLima.format(fecha)}</span>
       </span>
     </time>
   );
@@ -98,7 +100,7 @@ function LeadMobileCard({
         <>
           <OrigenLeadBadge origen={lead.origen} />
           {lead.tipoLead ? (
-            <span className="text-theme-xs text-gray-400">{ETIQUETA_TIPO_LEAD[lead.tipoLead] ?? lead.tipoLead}</span>
+            <span className="text-xs text-gray-400">{ETIQUETA_TIPO_LEAD[lead.tipoLead] ?? lead.tipoLead}</span>
           ) : null}
           <EstadoPipelineBadge tipoLead={lead.tipoLead} estado={lead.estadoGestion} />
         </>
@@ -120,7 +122,7 @@ function LeadMobileCard({
           value: lead.asignado ? (
             <AsignadoLead asignado={lead.asignado} />
           ) : (
-            <span className="text-warning-500">Sin asignar</span>
+            <span className="text-amber-500">Sin asignar</span>
           ),
         },
         { label: "Fecha", value: <FechaLead iso={lead.fechaLead} /> },
@@ -179,6 +181,11 @@ export default function LeadsView({
     return init;
   });
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = usePageSize();
+  const cambiarPageSize = (next: number) => {
+    setPageSize(next);
+    setPage(1);
+  };
   const deferredQ = useDeferredValue(values.q ?? "");
 
   const filtro = {
@@ -194,6 +201,7 @@ export default function LeadsView({
     tipoLead: values.tipoLead || undefined,
     estadoGestion: values.estadoGestion || undefined,
     page,
+    pageSize,
   };
 
   const campanasQuery = useQuery({ queryKey: queryKeys.metaCampaigns, queryFn: () => getCampanasFiltro() });
@@ -405,9 +413,9 @@ export default function LeadsView({
         <QueryError error={leadsQuery.error} />
       ) : (
         <>
-          <div className="space-y-3 md:hidden">
+          <div className={mobileCardsClass}>
             {leadsQuery.data?.data.length === 0 ? (
-              <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+              <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
                 <EmptyState
                   icon="mdi:account-search-outline"
                   title="No hay leads con estos filtros"
@@ -421,7 +429,7 @@ export default function LeadsView({
             )}
           </div>
 
-          <div className="hidden md:block">
+          <div className={desktopTableClass}>
         <TableCard
           footer={
             leadsQuery.data ? (
@@ -431,41 +439,42 @@ export default function LeadsView({
                 total={leadsQuery.data.total}
                 totalPages={leadsQuery.data.totalPages}
                 onPageChange={setPage}
+                onPageSizeChange={cambiarPageSize}
                 itemLabel="leads"
               />
             ) : null
           }
         >
-          <Table className="w-full min-w-[64rem] table-fixed">
-            <TableHeader className="border-b border-gray-100 dark:border-gray-800">
+          <Table className="w-full min-w-[58rem]! table-fixed">
+            <TableHeader className="border-b border-gray-100 dark:border-white/5">
               <TableRow>
-                <TableCell isHeader className={`${thClass} w-[18%]`}>
+                <TableCell isHeader className={cn(thClass, "sm:px-3 w-[17%]")}>
                   Contacto
                 </TableCell>
-                <TableCell isHeader className={`${thClass} w-[10%]`}>
+                <TableCell isHeader className={cn(thClass, "sm:px-3 w-[17%]")}>
                   Teléfono
                 </TableCell>
-                <TableCell isHeader className={`${thClass} w-[11%]`}>
+                <TableCell isHeader className={cn(thClass, "sm:px-3 w-[8%]")}>
                   Campaña
                 </TableCell>
-                <TableCell isHeader className={`${thClass} w-[11%]`}>
+                <TableCell isHeader className={cn(thClass, "sm:px-3 w-[8%]")}>
                   Anuncio
                 </TableCell>
-                <TableCell isHeader className={`${thClass} w-[11%]`}>
+                <TableCell isHeader className={cn(thClass, "sm:px-3 w-[13%]")}>
                   Estado
                 </TableCell>
-                <TableCell isHeader className={`${thClass} w-[14%]`}>
+                <TableCell isHeader className={cn(thClass, "sm:px-3 w-[13%]")}>
                   Asignado
                 </TableCell>
-                <TableCell isHeader className={`${thClass} w-[11%]`}>
+                <TableCell isHeader className={cn(thClass, "sm:px-3 w-[11%]")}>
                   Fecha
                 </TableCell>
-                <TableCell isHeader className={`${thClassEnd} w-[14%]`}>
+                <TableCell isHeader className={cn(thClassEnd, "sm:px-3 w-[13%]")}>
                   Acción
                 </TableCell>
               </TableRow>
             </TableHeader>
-            <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
+            <TableBody className="divide-y divide-gray-100 dark:divide-white/5">
               {leadsQuery.data?.data.length === 0 && (
                 <EmptyState
                   colSpan={8}
@@ -478,43 +487,43 @@ export default function LeadsView({
                 const nombre = lead.nombre ?? "Sin nombre";
                 return (
                   <TableRow key={lead.id}>
-                    <TableCell className={`${tdPrimaryClass} min-w-0`}>
+                    <TableCell className={cn(tdPrimaryClass, "min-w-0 sm:px-3")}>
                       <EntityCell name={nombre} subtitle={lead.email ?? "Sin email"} icon="mdi:account-outline" size="sm" />
                     </TableCell>
-                    <TableCell className={`${tdClass} min-w-0`}>
+                    <TableCell className={cn(tdClass, "min-w-0 sm:px-3")}>
                       <CeldaConIcono icon="mdi:phone-outline" value={lead.telefono} className="text-gray-600 dark:text-gray-300" />
                     </TableCell>
-                    <TableCell className={`${tdClass} min-w-0`}>
+                    <TableCell className={cn(tdClass, "min-w-0 sm:px-3")}>
                       <CeldaConIcono icon="mdi:bullhorn-outline" value={lead.campana?.nombre} />
                     </TableCell>
-                    <TableCell className={`${tdClass} min-w-0`}>
+                    <TableCell className={cn(tdClass, "min-w-0 sm:px-3")}>
                       <CeldaConIcono icon="mdi:image-outline" value={lead.anuncio?.nombre} />
                     </TableCell>
-                    <TableCell className={`${tdClass} min-w-0`}>
-                      <div className="flex flex-col gap-1">
+                    <TableCell className={cn(tdClass, "min-w-0 sm:px-3")}>
+                      <div className="flex flex-col items-start gap-1">
                         <OrigenLeadBadge origen={lead.origen} />
                         {lead.tipoLead && (
-                          <span className="text-theme-xs text-gray-400">
+                          <span className="text-xs text-gray-400">
                             {ETIQUETA_TIPO_LEAD[lead.tipoLead] ?? lead.tipoLead}
                           </span>
                         )}
                         <EstadoPipelineBadge tipoLead={lead.tipoLead} estado={lead.estadoGestion} />
                       </div>
                     </TableCell>
-                    <TableCell className={`${tdClass} min-w-0`}>
+                    <TableCell className={cn(tdClass, "min-w-0 sm:px-3")}>
                       {lead.asignado ? (
                         <AsignadoLead asignado={lead.asignado} />
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 text-theme-sm text-warning-500">
+                        <span className="inline-flex items-center gap-1.5 text-sm text-amber-500">
                           <Icon name="mdi:account-question-outline" size={16} className="shrink-0" />
                           Sin asignar
                         </span>
                       )}
                     </TableCell>
-                    <TableCell className={`${tdClass} min-w-0`}>
+                    <TableCell className={cn(tdClass, "min-w-0 sm:px-3")}>
                       <FechaLead iso={lead.fechaLead} conIcono />
                     </TableCell>
-                    <TableCell className="px-5 py-4">
+                    <TableCell className="px-5 py-4 sm:px-3">
                       <div className="flex items-center justify-end gap-1">
                         <LeadAssignmentActions leadId={lead.id} asignado={lead.asignado} />
                         <TableAction href={`/leads/${lead.id}`} icon="mdi:eye-outline" label={`Ver ${nombre}`} />
@@ -529,13 +538,14 @@ export default function LeadsView({
           </div>
 
           {leadsQuery.data ? (
-            <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50/70 px-5 py-5 dark:border-gray-800 dark:bg-white/[0.02] md:hidden">
+            <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50/70 px-5 py-5 dark:border-gray-800 dark:bg-white/2 lg:hidden">
               <Pagination
                 page={leadsQuery.data.page}
                 pageSize={leadsQuery.data.pageSize}
                 total={leadsQuery.data.total}
                 totalPages={leadsQuery.data.totalPages}
                 onPageChange={setPage}
+                onPageSizeChange={cambiarPageSize}
                 itemLabel="leads"
               />
             </div>

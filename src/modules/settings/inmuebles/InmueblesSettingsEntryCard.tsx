@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import Button from "@/src/components/ui/button/Button";
 import CollapsibleSection from "@/src/components/ui/CollapsibleSection";
 import { Icon } from "@/src/components/ui/Icon";
@@ -20,31 +19,25 @@ export default function InmueblesSettingsEntryCard() {
       defaultOpen={false}
     >
       <div className="flex flex-col gap-3">
-        <p className="text-theme-sm text-gray-600 dark:text-gray-400">
+        <p className="text-sm text-gray-600 dark:text-gray-400">
           Consulta y organiza las propiedades disponibles para visitas y el pipeline.
           El alta y edición completa están en el catálogo.
         </p>
         <div className="flex flex-wrap gap-2">
-          <Link href="/inmuebles" className="shrink-0">
-            <Button
-              type="button"
+          <Button href="/inmuebles"
               size="sm"
               variant="outline"
               startIcon={<Icon name="mdi:home-search-outline" size={18} />}
             >
               Ver catálogo
             </Button>
-          </Link>
           {puedeCrear ? (
-            <Link href="/inmuebles/nuevo" className="shrink-0">
-              <Button
-                type="button"
+            <Button href="/inmuebles/nuevo"
                 size="sm"
                 startIcon={<Icon name="mdi:plus" size={18} />}
               >
                 Nuevo inmueble
               </Button>
-            </Link>
           ) : null}
         </div>
       </div>

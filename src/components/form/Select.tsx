@@ -1,7 +1,14 @@
 "use client";
 
-import { Icon } from "@/src/components/ui/Icon";
+import {
+  Select as TemplateSelect,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/src/components/tailadmin/select";
 import { cn } from "@/src/lib/cn";
+import FieldHint from "@/src/components/form/FieldHint";
 
 interface Option {
   value: string;
@@ -10,6 +17,7 @@ interface Option {
 
 interface SelectProps {
   options: Option[];
+  /** Con texto y sin `required`, la lista ofrece volver a "sin selección". */
   placeholder?: string;
   onChange?: (value: string) => void;
   onBlur?: () => void;
@@ -23,14 +31,16 @@ interface SelectProps {
   disabled?: boolean;
   error?: boolean;
   hint?: string;
+  ariaLabel?: string;
 }
 
+/** Lista desplegable de TailAdmin. Cadena vacía = sin selección. */
 export default function Select({
   options,
   placeholder = "Selecciona una opción",
   onChange,
   onBlur,
-  className = "",
+  className,
   compact = false,
   defaultValue = "",
   value,
@@ -40,51 +50,57 @@ export default function Select({
   disabled = false,
   error = false,
   hint,
+  ariaLabel,
 }: SelectProps) {
-  const selectedValue = value ?? defaultValue;
-  const hasSelectedOption = options.some((option) => option.value === selectedValue);
-  const resolvedOptions =
-    selectedValue && !hasSelectedOption
-      ? [...options, { value: selectedValue, label: selectedValue }]
+  const seleccion = value ?? defaultValue;
+  // Valor guardado que ya no está en la lista: se sigue mostrando.
+  const opciones =
+    seleccion && !options.some((option) => option.value === seleccion)
+      ? [...options, { value: seleccion, label: seleccion }]
       : options;
+  const vacio = opciones.length === 0;
+  // "Todos", "Cualquiera"…: opción real con value "". Base UI la trataría como sin selección.
+  const etiquetaVacia = options.find((option) => option.value === "")?.label;
+  const opcionVacia = etiquetaVacia !== undefined;
+  const items = [
+    ...(placeholder && !required && !opcionVacia ? [{ value: "", label: placeholder }] : []),
+    ...opciones,
+  ];
 
   return (
-    <div>
-      <div className="relative">
-        <select
+    <div className="min-w-0">
+      <TemplateSelect
+        items={items}
+        value={seleccion || (opcionVacia ? "" : null)}
+        onValueChange={(next) => onChange?.(next ?? "")}
+        name={name}
+        required={required}
+        disabled={disabled || vacio}
+      >
+        <SelectTrigger
           id={id}
-          name={name}
-          required={required}
-          disabled={disabled || resolvedOptions.length === 0}
+          size={compact ? "sm" : "default"}
+          aria-invalid={error || undefined}
+          aria-label={ariaLabel}
           onBlur={onBlur}
-          className={cn(
-            "w-full appearance-none rounded-lg border shadow-theme-xs placeholder:text-gray-400 focus:outline-hidden focus:ring-3 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30",
-            compact ? "h-9 px-3 py-1.5 pr-9 text-theme-sm" : "h-11 px-4 py-2.5 pr-11 text-sm",
-            error
-              ? "border-error-500 text-error-800 focus:ring-error-500/10 dark:border-error-500 dark:text-error-400"
-              : "border-gray-300 focus:border-brand-300 focus:ring-brand-500/10 dark:border-gray-700 dark:focus:border-brand-800",
-            selectedValue ? "text-gray-800 dark:text-white/90" : "text-gray-400 dark:text-gray-400",
-            className,
-          )}
-          value={selectedValue}
-          onChange={(event) => onChange?.(event.target.value)}
+          className={className}
         >
-          {placeholder ? (
-            <option value="" disabled={required} className="text-gray-700 dark:bg-gray-900 dark:text-gray-400">
-              {resolvedOptions.length === 0 ? "No hay opciones disponibles" : placeholder}
-            </option>
-          ) : null}
-          {resolvedOptions.map((option) => (
-            <option key={option.value} value={option.value} className="text-gray-700 dark:bg-gray-900 dark:text-gray-400">
+          <SelectValue
+            placeholder={vacio ? "No hay opciones disponibles" : placeholder}
+            className={cn("block", !seleccion && opcionVacia && "data-placeholder:text-gray-800 dark:data-placeholder:text-white/90")}
+          >
+            {!seleccion && opcionVacia ? etiquetaVacia : undefined}
+          </SelectValue>
+        </SelectTrigger>
+        <SelectContent className="max-w-(--available-width)">
+          {items.map((option) => (
+            <SelectItem key={option.value} value={option.value} className="[&>div]:min-w-0 [&>div]:shrink [&>div]:whitespace-normal">
               {option.label}
-            </option>
+            </SelectItem>
           ))}
-        </select>
-        <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-500 dark:text-gray-400">
-          <Icon name="mdi:chevron-down" size={20} />
-        </span>
-      </div>
-      {hint ? <p className={`mt-1.5 text-xs ${error ? "text-error-500" : "text-gray-500"}`}>{hint}</p> : null}
+        </SelectContent>
+      </TemplateSelect>
+      <FieldHint error={error}>{hint}</FieldHint>
     </div>
   );
 }

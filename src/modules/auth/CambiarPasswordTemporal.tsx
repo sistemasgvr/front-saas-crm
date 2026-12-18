@@ -41,7 +41,7 @@ export default function CambiarPasswordTemporal() {
   return (
     <div className="flex w-full flex-col justify-center p-3 lg:w-1/2 lg:p-12">
       <div className="mx-auto w-full max-w-md space-y-6">
-        <h1 className="text-2xl font-semibold text-gray-800 dark:text-white">
+        <h1 className="text-heading-six font-semibold text-gray-800 sm:text-heading-five dark:text-white/90">
           Cambia tu contraseña
         </h1>
         <p className="text-sm text-gray-500">
@@ -84,11 +84,12 @@ export default function CambiarPasswordTemporal() {
               />
             </div>
             {error && (
-              <p role="alert" className="text-sm text-error-600">
+              <p role="alert" className="text-sm text-red-600">
                 {error}
               </p>
             )}
             <Button
+              className="w-full"
               type="submit"
               loading={pending}
               startIcon={<Icon name="mdi:lock-check-outline" size={18} />}
@@ -98,6 +99,7 @@ export default function CambiarPasswordTemporal() {
           </fieldset>
         </form>
         <Button
+          className="w-full"
           variant="outline"
           disabled={pending}
           startIcon={<Icon name="mdi:logout" size={18} />}

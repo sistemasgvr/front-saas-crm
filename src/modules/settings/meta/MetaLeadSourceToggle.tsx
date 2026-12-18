@@ -1,5 +1,6 @@
 "use client";
 
+import Button from "@/src/components/ui/button/Button";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Switch from "@/src/components/form/switch/Switch";
 import { getMetaLeadSources } from "./queries";
@@ -37,9 +38,9 @@ export default function MetaLeadSourceToggle({ tipo, id, nombre, paginaId, label
 
   if (query.isError) {
     return (
-      <button type="button" onClick={() => query.refetch()} className="text-theme-sm font-medium text-error-500 hover:underline">
+      <Button variant="link" size="sm" onClick={() => query.refetch()}>
         Reintentar
-      </button>
+      </Button>
     );
   }
 
@@ -52,7 +53,7 @@ export default function MetaLeadSourceToggle({ tipo, id, nombre, paginaId, label
         disabled={!origen || mutation.isPending}
         onChange={() => mutation.mutate()}
       />
-      {paginaDesactivada && <p className="text-theme-xs text-warning-500">Bloqueado por la página</p>}
+      {paginaDesactivada && <p className="text-xs text-amber-500">Bloqueado por la página</p>}
     </div>
   );
 }

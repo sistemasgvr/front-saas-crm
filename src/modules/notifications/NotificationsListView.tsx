@@ -1,5 +1,6 @@
 "use client";
 
+import { tdClass, thClass } from "@/src/components/ui/TableCard";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
@@ -59,7 +60,7 @@ export default function NotificationsListView() {
   return (
     <div>
       <div data-tour="notifications-page" className="mb-6 flex items-center justify-between">
-        <h1 className="text-title-sm font-semibold text-gray-800 dark:text-white/90">Notificaciones</h1>
+        <h1 className="text-heading-five font-semibold text-gray-800 dark:text-white/90">Notificaciones</h1>
         <ActionButton
           action={async () => {
             await markAllNotificationsReadAction();
@@ -81,26 +82,26 @@ export default function NotificationsListView() {
         <QueryError error={error} />
       ) : (
         <>
-          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
             <div className="max-w-full overflow-x-auto">
               <Table>
-                <TableHeader className="border-b border-gray-100 dark:border-gray-800">
+                <TableHeader className="border-b border-gray-100 dark:border-white/5">
                   <TableRow>
-                    <TableCell isHeader className="px-5 py-3 text-start text-theme-xs font-medium text-gray-500">
+                    <TableCell isHeader className={thClass}>
                       Notificación
                     </TableCell>
-                    <TableCell isHeader className="px-5 py-3 text-start text-theme-xs font-medium text-gray-500">
+                    <TableCell isHeader className={thClass}>
                       Fecha
                     </TableCell>
-                    <TableCell isHeader className="px-5 py-3 text-start text-theme-xs font-medium text-gray-500">
+                    <TableCell isHeader className={thClass}>
                       Estado
                     </TableCell>
                   </TableRow>
                 </TableHeader>
-                <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
+                <TableBody className="divide-y divide-gray-100 dark:divide-white/5">
                   {data?.data.length === 0 && (
                     <tr>
-                      <td colSpan={3} className="px-5 py-8 text-center text-theme-sm text-gray-500">
+                      <td colSpan={3} className="px-5 py-8 text-center text-sm text-gray-500">
                         No hay notificaciones.
                       </td>
                     </tr>
@@ -109,25 +110,25 @@ export default function NotificationsListView() {
                     <TableRow
                       key={item.id}
                       onClick={() => abrirNotificacion(item)}
-                      className="cursor-pointer hover:bg-gray-50 dark:hover:bg-white/[0.03]"
+                      className="cursor-pointer hover:bg-gray-50 dark:hover:bg-white/3"
                     >
-                      <TableCell className="px-5 py-4">
-                        <p className="text-theme-sm font-medium text-gray-800 dark:text-white/90">{item.titulo}</p>
-                        <p className="text-theme-xs text-gray-500">{item.mensaje}</p>
+                      <TableCell className="px-5 py-4 sm:px-6">
+                        <p className="text-sm font-medium text-gray-800 dark:text-white/90">{item.titulo}</p>
+                        <p className="text-xs text-gray-500">{item.mensaje}</p>
                         {item.tipo === "WHATSAPP_MENSAJE" && (item.cantidadNoLeidas ?? 0) > 1 && (
-                          <p className="text-theme-xs font-medium text-brand-500">
+                          <p className="text-xs font-medium text-brand-500">
                             {item.cantidadNoLeidas} mensajes sin leer
                           </p>
                         )}
                       </TableCell>
-                      <TableCell className="px-5 py-4 text-theme-sm text-gray-500">
+                      <TableCell className={tdClass}>
                         {formatearFecha(item.fechaCreacion)}
                       </TableCell>
-                      <TableCell className="px-5 py-4">
+                      <TableCell className="px-5 py-4 sm:px-6">
                         {item.leida ? (
-                          <span className="text-theme-xs text-gray-400">Leída</span>
+                          <span className="text-xs text-gray-400">Leída</span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-theme-xs font-medium text-brand-500">
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-brand-500">
                             <Icon name="mdi:circle" size={8} />
                             Nueva
                           </span>

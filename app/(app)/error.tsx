@@ -1,5 +1,6 @@
 "use client";
 
+import Button from "@/src/components/ui/button/Button";
 import { Icon } from "@/src/components/ui/Icon";
 import { mensajeErrorConsulta } from "@/src/components/ui/PageLoader";
 
@@ -26,28 +27,21 @@ export default function AppError({
       <div
         className={`flex h-12 w-12 items-center justify-center rounded-full ${
           red
-            ? "bg-warning-50 text-warning-600 dark:bg-warning-500/10 dark:text-warning-400"
-            : "bg-error-50 text-error-500 dark:bg-error-500/10"
+            ? "bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400"
+            : "bg-red-50 text-red-500 dark:bg-red-500/10"
         }`}
       >
         <Icon name={red ? "mdi:cloud-off-outline" : "mdi:alert-circle-outline"} size={24} />
       </div>
       <div className="max-w-sm space-y-1">
-        <p className="text-theme-sm font-medium text-gray-800 dark:text-white/90">
+        <p className="text-sm font-medium text-gray-800 dark:text-white/90">
           {red ? "Servidor no disponible" : "Algo salió mal"}
         </p>
-        <p className="text-theme-xs text-gray-500 dark:text-gray-400" role="alert">
+        <p className="text-xs text-gray-500 dark:text-gray-400" role="alert">
           {mensajeErrorConsulta(error)}
         </p>
       </div>
-      <button
-        type="button"
-        onClick={reset}
-        className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-2 text-theme-sm font-medium text-white transition hover:bg-brand-600"
-      >
-        <Icon name="mdi:refresh" size={16} />
-        Reintentar
-      </button>
+      <Button size="sm" startIcon={<Icon name="mdi:refresh" size={16} />} onClick={reset}>Reintentar</Button>
     </div>
   );
 }

@@ -420,7 +420,7 @@ export default function DashboardView({
       ) : (
         embudoData && (
           <section className="mb-6">
-            <h2 className="mb-3 text-theme-sm font-semibold text-gray-800 dark:text-white/90">
+            <h2 className="mb-3 text-sm font-semibold text-gray-800 dark:text-white/90">
               Embudo de gestión
             </h2>
             <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:gap-3">
@@ -447,12 +447,12 @@ export default function DashboardView({
             </div>
 
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-              <div className="rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-white/[0.03]">
-                <h3 className="mb-2 text-theme-sm font-semibold text-gray-800 dark:text-white/90">
+              <div className="rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-white/3">
+                <h3 className="mb-2 text-sm font-semibold text-gray-800 dark:text-white/90">
                   Leads por etapa
                 </h3>
                 {!embudoConDatos ? (
-                  <p className="text-theme-sm text-gray-500 dark:text-gray-400">
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
                     Sin leads en el rango seleccionado.
                   </p>
                 ) : (
@@ -465,12 +465,12 @@ export default function DashboardView({
                 )}
               </div>
 
-              <div className="rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-white/[0.03]">
-                <h3 className="mb-2 text-theme-sm font-semibold text-gray-800 dark:text-white/90">
+              <div className="rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-white/3">
+                <h3 className="mb-2 text-sm font-semibold text-gray-800 dark:text-white/90">
                   Tiempo promedio en etapa
                 </h3>
                 {!embudoConDatos ? (
-                  <p className="text-theme-sm text-gray-500 dark:text-gray-400">
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
                     Sin datos de historial en el rango.
                   </p>
                 ) : (
@@ -480,13 +480,13 @@ export default function DashboardView({
                       .map((p) => (
                         <li
                           key={p.estadoGestion}
-                          className="flex items-center justify-between gap-2 text-theme-sm text-gray-700 dark:text-gray-300"
+                          className="flex items-center justify-between gap-2 text-sm text-gray-700 dark:text-gray-300"
                         >
                           <span className="truncate">{p.etiqueta}</span>
                           <span className="shrink-0 tabular-nums text-gray-500 dark:text-gray-400">
                             {formatearHoras(p.horasPromedio)}
                             {p.total > 0 ? (
-                              <span className="ml-2 text-theme-xs text-gray-400">
+                              <span className="ms-2 text-xs text-gray-400">
                                 ({p.total})
                               </span>
                             ) : null}
@@ -503,15 +503,15 @@ export default function DashboardView({
                 {embudoData.porTipoLead.map((t) => (
                   <div
                     key={t.tipoLead ?? "null"}
-                    className="rounded-xl border border-gray-200 bg-white px-3.5 py-3 dark:border-gray-800 dark:bg-white/[0.03]"
+                    className="rounded-xl border border-gray-200 bg-white px-3.5 py-3 dark:border-gray-800 dark:bg-white/3"
                   >
-                    <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
                       {t.etiquetaTipo}
                     </p>
-                    <p className="text-theme-sm font-semibold text-gray-800 dark:text-white/90">
+                    <p className="text-sm font-semibold text-gray-800 dark:text-white/90">
                       {t.total.toLocaleString("es-PE")} leads
                     </p>
-                    <p className="mt-1 text-theme-xs text-gray-500 dark:text-gray-400">
+                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                       Contacto {formatearPorcentaje(t.tasaContacto)} · Ganado{" "}
                       {formatearPorcentaje(t.conversionGanado)}
                     </p>
@@ -530,13 +530,13 @@ export default function DashboardView({
       ) : (
         adsKpisQuery.data &&
         (adsKpisQuery.data.spend === null ? (
-          <p className="mb-6 text-theme-sm text-gray-500 dark:text-gray-400">
+          <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
             Sin datos de inversión para conjunto/anuncio — Insights solo se
             sincroniza a nivel cuenta o campaña.
           </p>
         ) : adsKpisQuery.data.spend === 0 &&
           adsKpisQuery.data.impressions === 0 ? (
-          <p className="mb-6 text-theme-sm text-gray-500 dark:text-gray-400">
+          <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
             Sin métricas Meta sincronizadas en este periodo — sincroniza desde
             el perfil de la cuenta publicitaria.
           </p>
@@ -595,12 +595,12 @@ export default function DashboardView({
       ) : (
         seriesData && (
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-            <div className="rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-white/[0.03] lg:col-span-2">
-              <h2 className="mb-2 text-theme-sm font-semibold text-gray-800 dark:text-white/90">
+            <div className="rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-white/3 lg:col-span-2">
+              <h2 className="mb-2 text-sm font-semibold text-gray-800 dark:text-white/90">
                 Leads por día
               </h2>
               {seriesData.porDia.every((p) => p.total === 0) ? (
-                <p className="text-theme-sm text-gray-500 dark:text-gray-400">
+                <p className="text-sm text-gray-500 dark:text-gray-400">
                   Sin leads en el rango seleccionado.
                 </p>
               ) : (
@@ -614,14 +614,14 @@ export default function DashboardView({
             </div>
 
             {adsSeriesData && adsSeriesData.porDia.length > 0 && (
-              <div className="rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-white/[0.03] lg:col-span-2">
-                <h2 className="mb-2 text-theme-sm font-semibold text-gray-800 dark:text-white/90">
+              <div className="rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-white/3 lg:col-span-2">
+                <h2 className="mb-2 text-sm font-semibold text-gray-800 dark:text-white/90">
                   {adsSeriesData.porCuenta && adsSeriesData.porCuenta.length > 1
                     ? "Inversión por día (por cuenta)"
                     : "Inversión por día"}
                 </h2>
                 {adsSeriesData.porDia.every((p) => p.spend === 0) ? (
-                  <p className="text-theme-sm text-gray-500 dark:text-gray-400">
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
                     Sin inversión sincronizada en el rango seleccionado.
                   </p>
                 ) : adsSeriesData.porCuenta &&
@@ -655,12 +655,12 @@ export default function DashboardView({
               </div>
             )}
 
-            <div className="rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-white/[0.03]">
-              <h2 className="mb-2 text-theme-sm font-semibold text-gray-800 dark:text-white/90">
+            <div className="rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-white/3">
+              <h2 className="mb-2 text-sm font-semibold text-gray-800 dark:text-white/90">
                 Leads por campaña
               </h2>
               {seriesData.porCampana.length === 0 ? (
-                <p className="text-theme-sm text-gray-500 dark:text-gray-400">
+                <p className="text-sm text-gray-500 dark:text-gray-400">
                   Sin datos en el rango seleccionado.
                 </p>
               ) : (
@@ -672,12 +672,12 @@ export default function DashboardView({
               )}
             </div>
 
-            <div className="rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-white/[0.03]">
-              <h2 className="mb-2 text-theme-sm font-semibold text-gray-800 dark:text-white/90">
+            <div className="rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-white/3">
+              <h2 className="mb-2 text-sm font-semibold text-gray-800 dark:text-white/90">
                 Leads por anuncio
               </h2>
               {seriesData.porAnuncio.length === 0 ? (
-                <p className="text-theme-sm text-gray-500 dark:text-gray-400">
+                <p className="text-sm text-gray-500 dark:text-gray-400">
                   Sin datos en el rango seleccionado.
                 </p>
               ) : (
@@ -690,12 +690,12 @@ export default function DashboardView({
             </div>
 
             {inmueblesHabilitado && (
-              <div className="rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-white/[0.03] lg:col-span-2">
-                <h2 className="mb-2 text-theme-sm font-semibold text-gray-800 dark:text-white/90">
+              <div className="rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-white/3 lg:col-span-2">
+                <h2 className="mb-2 text-sm font-semibold text-gray-800 dark:text-white/90">
                   Top inmuebles por interés
                 </h2>
                 {topInmuebles.length === 0 ? (
-                  <p className="text-theme-sm text-gray-500 dark:text-gray-400">
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
                     Sin leads vinculados a inmuebles en el rango.
                   </p>
                 ) : (
@@ -714,10 +714,10 @@ export default function DashboardView({
                       {topInmuebles.map((p, idx) => (
                         <li
                           key={p.id}
-                          className="flex items-center justify-between gap-2 text-theme-sm text-gray-700 dark:text-gray-300"
+                          className="flex items-center justify-between gap-2 text-sm text-gray-700 dark:text-gray-300"
                         >
                           <span className="truncate">
-                            <span className="mr-2 tabular-nums text-gray-400">
+                            <span className="me-2 tabular-nums text-gray-400">
                               {idx + 1}.
                             </span>
                             {p.nombre}

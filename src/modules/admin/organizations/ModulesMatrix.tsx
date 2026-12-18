@@ -126,7 +126,7 @@ export default function ModulesMatrix({
             key={grupo.id}
             className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-800"
           >
-            <header className="flex flex-wrap items-center justify-between gap-3 bg-gray-50 px-4 py-3 dark:bg-white/[0.02]">
+            <header className="flex flex-wrap items-center justify-between gap-3 bg-gray-50 px-4 py-3 dark:bg-white/2">
               <div className="flex min-w-0 items-center gap-3">
                 <Avatar
                   name={grupo.nombre}
@@ -136,7 +136,7 @@ export default function ModulesMatrix({
                 />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-theme-sm font-semibold text-gray-800 dark:text-white/90">
+                    <h3 className="text-sm font-semibold text-gray-800 dark:text-white/90">
                       {grupo.nombre}
                     </h3>
                     <Badge
@@ -155,7 +155,7 @@ export default function ModulesMatrix({
                           : "Inactivo"}
                     </Badge>
                   </div>
-                  <p className="mt-0.5 text-theme-xs text-gray-500 dark:text-gray-400">
+                  <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
                     {activos} de {filas.length} módulos activos
                   </p>
                 </div>
@@ -183,17 +183,17 @@ export default function ModulesMatrix({
                         className={m.habilitado ? "" : "opacity-50"}
                       />
                       <div className="min-w-0">
-                        <p className="text-theme-sm font-medium text-gray-800 dark:text-white/90">
+                        <p className="text-sm font-medium text-gray-800 dark:text-white/90">
                           {m.nombre}
                         </p>
                         {m.descripcion && (
-                          <p className="mt-0.5 text-theme-xs text-gray-500 dark:text-gray-400">
+                          <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
                             {m.descripcion}
                           </p>
                         )}
                         {m.requiere.length > 0 && (
                           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                            <span className="text-theme-xs text-gray-500 dark:text-gray-400">
+                            <span className="text-xs text-gray-500 dark:text-gray-400">
                               Requiere
                             </span>
                             {m.requiere.map((c) => (
@@ -220,7 +220,7 @@ export default function ModulesMatrix({
                     </div>
                   </div>
                   {m.codigo === "AUTOMATIZACIONES" && (
-                    <div className="mt-3 border-l-2 border-gray-100 pl-4 sm:ml-11 dark:border-gray-800">
+                    <div className="mt-3 border-s-2 border-gray-100 ps-4 sm:ms-11 dark:border-gray-800">
                       <WhatsappBotPanel
                         id={organizacionId}
                         activa={activa}

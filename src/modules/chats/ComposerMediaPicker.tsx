@@ -163,7 +163,7 @@ export function ComposerMediaPicker({
   return createPortal(
     <div
       ref={panelRef}
-      className="fixed z-99999 flex w-[350px] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-lg dark:border-gray-700 dark:bg-gray-900"
+      className="fixed z-99999 flex w-[350px] max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-theme-lg dark:border-gray-800 dark:bg-[#1E2635]"
       style={{ top: pos.top, bottom: pos.bottom, left: pos.left }}
     >
       <div className="min-h-0 flex-1" style={{ height: ALTO_CONTENIDO }}>
@@ -195,10 +195,10 @@ export function ComposerMediaPicker({
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
               <Icon name="mdi:gif" size={36} className="text-gray-400" />
-              <p className="text-theme-sm font-medium text-gray-800 dark:text-white/90">
+              <p className="text-sm font-medium text-gray-800 dark:text-white/90">
                 Falta la API key de GIFs
               </p>
-              <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+              <p className="text-xs text-gray-500 dark:text-gray-400">
                 Configura <code className="text-brand-500">NEXT_PUBLIC_KLIPY_API_KEY</code> en el
                 entorno del front (gratis en Klipy Partner Panel).
               </p>
@@ -210,7 +210,7 @@ export function ComposerMediaPicker({
             <div className="thin-scrollbar min-h-0 flex-1 overflow-y-auto p-2">
               {favoritos.length > 0 && (
                 <div className="mb-3">
-                  <p className="mb-1.5 px-1 text-theme-xs font-medium text-gray-500 dark:text-gray-400">
+                  <p className="mb-1.5 px-1 text-xs font-medium text-gray-500 dark:text-gray-400">
                     Favoritos
                   </p>
                   <div className="grid grid-cols-4 gap-1.5">
@@ -246,7 +246,7 @@ export function ComposerMediaPicker({
                               window.dispatchEvent(new Event("crm-sticker-favoritos-changed"));
                             });
                           }}
-                          className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-black/50 text-white opacity-0 transition group-hover:opacity-100"
+                          className="absolute inset-e-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-black/50 text-white opacity-0 transition group-hover:opacity-100"
                         >
                           <Icon name="mdi:close" size={12} />
                         </button>
@@ -256,7 +256,7 @@ export function ComposerMediaPicker({
                 </div>
               )}
 
-              <p className="mb-1.5 px-1 text-theme-xs font-medium text-gray-500 dark:text-gray-400">
+              <p className="mb-1.5 px-1 text-xs font-medium text-gray-500 dark:text-gray-400">
                 Pack del CRM
               </p>
               <div className="grid grid-cols-4 gap-1.5">
@@ -293,7 +293,7 @@ export function ComposerMediaPicker({
         )}
       </div>
 
-      <div className="flex shrink-0 items-center justify-around border-t border-gray-100 bg-gray-50 px-2 py-1.5 dark:border-gray-800 dark:bg-gray-950">
+      <div className="flex shrink-0 items-center justify-around border-t border-gray-100 px-2 py-1.5 dark:border-gray-800">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -303,7 +303,7 @@ export function ComposerMediaPicker({
             aria-label={t.label}
             className={`flex h-10 w-12 items-center justify-center rounded-lg transition ${
               tab === t.id
-                ? "bg-white text-brand-500 shadow-theme-xs dark:bg-gray-800"
+                ? "bg-brand-50 text-brand-500 dark:bg-brand-500/15 dark:text-brand-400"
                 : "text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white/90"
             }`}
           >

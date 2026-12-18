@@ -2,8 +2,12 @@
 
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Dropdown } from "@/src/components/ui/dropdown/Dropdown";
-import { DropdownItem } from "@/src/components/ui/dropdown/DropdownItem";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/src/components/tailadmin/dropdown";
 import TableAction from "@/src/components/ui/TableAction";
 import { queryKeys } from "@/src/lib/query/keys";
 import { unwrapAction } from "@/src/lib/action-result";
@@ -65,39 +69,34 @@ export default function LeadAssignmentActions({
         />
       )}
       {esAdmin && (
-        <div className="relative">
-          <TableAction
-            icon="mdi:account-arrow-right-outline"
-            label="Asignar a…"
-            disabled={ocupado}
-            className="dropdown-toggle"
-            onClick={() => setAsignarAbierto((v) => !v)}
+        <DropdownMenu open={asignarAbierto} onOpenChange={setAsignarAbierto}>
+          <DropdownMenuTrigger
+            render={<TableAction icon="mdi:account-arrow-right-outline" label="Asignar a…" disabled={ocupado} />}
           />
-          <Dropdown isOpen={asignarAbierto} onClose={() => setAsignarAbierto(false)} className="w-56">
+          <DropdownMenuContent align="end" className="max-h-80 w-56 overflow-y-auto">
             {asignablesQuery.isLoading ? (
-              <p className="px-4 py-3 text-theme-sm text-gray-500">Cargando…</p>
+              <p className="px-3 py-2.5 text-sm text-gray-500 dark:text-gray-400">Cargando…</p>
             ) : asignablesQuery.isError ? (
-              <button type="button" className="px-4 py-3 text-left text-theme-sm" onClick={() => void asignablesQuery.refetch()}>
+              <DropdownMenuItem closeOnClick={false} onClick={() => void asignablesQuery.refetch()}>
                 No se pudo cargar a los asesores. Reintentar.
-              </button>
+              </DropdownMenuItem>
             ) : !asignablesQuery.data || asignablesQuery.data.length === 0 ? (
-              <p className="px-4 py-3 text-theme-sm text-gray-500">Sin miembros en la organización.</p>
+              <p className="px-3 py-2.5 text-sm text-gray-500 dark:text-gray-400">Sin miembros en la organización.</p>
             ) : (
               asignablesQuery.data.map((usuario) => (
-                <DropdownItem
+                <DropdownMenuItem
                   key={usuario.id}
-                  onClick={() => {
-                    setAsignarAbierto(false);
-                    asignar.mutate({ usuarioId: usuario.id, asesorEsperadoId: asignado?.id ?? null }, { onError: alFallar });
-                  }}
-                  className={usuario.id === asignado?.id ? "font-medium text-brand-500" : ""}
+                  onClick={() =>
+                    asignar.mutate({ usuarioId: usuario.id, asesorEsperadoId: asignado?.id ?? null }, { onError: alFallar })
+                  }
+                  className={usuario.id === asignado?.id ? "text-brand-500 dark:text-brand-400" : undefined}
                 >
                   {usuario.nombre}
-                </DropdownItem>
+                </DropdownMenuItem>
               ))
             )}
-          </Dropdown>
-        </div>
+          </DropdownMenuContent>
+        </DropdownMenu>
       )}
       {esAdmin && asignado && (
         <TableAction

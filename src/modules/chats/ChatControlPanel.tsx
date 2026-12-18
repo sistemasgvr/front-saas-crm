@@ -11,9 +11,12 @@ import {
 import { toast } from "sonner";
 import Button from "@/src/components/ui/button/Button";
 import Modal from "@/src/components/ui/modal/Modal";
+import ModalFooter from "@/src/components/ui/modal/ModalFooter";
 import { Icon } from "@/src/components/ui/Icon";
 import Select from "@/src/components/form/Select";
 import ModalHeading from "@/src/components/ui/modal/ModalHeading";
+import TableAction from "@/src/components/ui/TableAction";
+import { DropdownMenuItem, DropdownMenuSeparator } from "@/src/components/tailadmin/dropdown";
 import { queryKeys } from "@/src/lib/query/keys";
 import { getBotPreferencias } from "@/src/modules/settings/automations/bot-actions";
 import type { ConversacionResumen } from "./types";
@@ -227,8 +230,7 @@ export default function ChatControlPanel({
       : chat.lead?.asignado
         ? `Atención humana · Asignado a ${chat.lead.asignado.nombre}`
         : "Atención del equipo humano";
-  const iconClass =
-    "hidden h-9 w-9 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 disabled:opacity-40 xl:flex dark:text-gray-400 dark:hover:bg-white/5";
+  const iconClass = "hidden size-10 @xl:inline-flex";
   return (
     <>
       <div className="contents" aria-label="Control de atención">
@@ -257,97 +259,47 @@ export default function ChatControlPanel({
           )}
         </button>
         {puedeTomar && (
-          <button
-            type="button"
-            className={iconClass}
-            title="Atender yo"
-            aria-label="Atender yo"
-            disabled={cambio.isPending || query.isError}
-            onClick={() => abrir("tomar")}
-          >
-            <Icon name="mdi:hand-front-right-outline" size={20} />
-          </button>
+          <TableAction icon="mdi:hand-front-right-outline" label="Atender yo" disabled={cambio.isPending || query.isError} onClick={() => abrir("tomar")} className={iconClass} />
         )}
         {puedeAsumirHumano && (
-          <button
-            type="button"
-            className={iconClass}
-            title="Tomar chat del asesor"
-            aria-label="Tomar chat del asesor"
-            disabled={cambio.isPending || query.isError}
-            onClick={() => abrir("humano")}
-          >
-            <Icon name="mdi:hand-front-left-outline" size={20} />
-          </button>
+          <TableAction icon="mdi:hand-front-left-outline" label="Tomar chat del asesor" disabled={cambio.isPending || query.isError} onClick={() => abrir("humano")} className={iconClass} />
         )}
         {c?.modoAtencion !== "BOT_ACTIVO" && preferencias.data?.autorizado && (
-          <button
-            type="button"
-            className={iconClass}
-            title={
+          <TableAction icon="mdi:robot-outline" label={
               puedeBot
                 ? "Asignar al bot"
                 : !botDisponible
                   ? "Bot pendiente de conexión por la plataforma"
                   : "No tienes permiso para asignar el bot"
-            }
-            aria-label="Asignar al bot"
-            disabled={!puedeBot || cambio.isPending}
-            onClick={() => abrir("bot")}
-          >
-            <Icon name="mdi:robot-outline" size={20} />
-          </button>
+            } disabled={!puedeBot || cambio.isPending} onClick={() => abrir("bot")} className={iconClass} />
         )}
         {puedeTransferir && (
-          <button
-            type="button"
-            className={iconClass}
-            title="Transferir atención"
-            aria-label="Transferir atención"
-            disabled={cambio.isPending || query.isError}
-            onClick={() => abrir("transferir")}
-          >
-            <Icon name="mdi:account-switch-outline" size={20} />
-          </button>
+          <TableAction icon="mdi:account-switch-outline" label="Transferir atención" disabled={cambio.isPending || query.isError} onClick={() => abrir("transferir")} className={iconClass} />
         )}
-        <button
-          type="button"
-          className={iconClass}
-          title="Historial de atención"
-          aria-label="Historial de atención"
-          onClick={() => abrir("historial")}
-        >
-          <Icon name="mdi:history" size={20} />
-        </button>
+        <TableAction icon="mdi:history" label="Historial de atención" onClick={() => abrir("historial")} className={iconClass} />
         {renderOpciones(
           <>
             {puedeAsumirHumano && (
-              <button
-                type="button"
-                className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm hover:bg-gray-100 dark:hover:bg-white/5"
+              <DropdownMenuItem
                 disabled={cambio.isPending || query.isError}
                 onClick={() => abrir("humano")}
               >
-                <Icon name="mdi:hand-front-left-outline" size={18} />
+                <Icon name="mdi:hand-front-left-outline" size={20} />
                 Tomar chat del asesor
-              </button>
+              </DropdownMenuItem>
             )}
             {puedeTomar && (
-              <button
-                type="button"
-                className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm hover:bg-gray-100 dark:hover:bg-white/5"
+              <DropdownMenuItem
                 disabled={cambio.isPending || query.isError}
                 onClick={() => abrir("tomar")}
               >
-                <Icon name="mdi:hand-front-right-outline" size={18} />
+                <Icon name="mdi:hand-front-right-outline" size={20} />
                 Atender yo
-              </button>
+              </DropdownMenuItem>
             )}
             {c?.modoAtencion !== "BOT_ACTIVO" &&
               preferencias.data?.autorizado && (
-                <button
-                  type="button"
-                  className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm hover:bg-gray-100 disabled:opacity-40 dark:hover:bg-white/5"
+                <DropdownMenuItem
                   disabled={!puedeBot || cambio.isPending}
                   title={
                     !botDisponible
@@ -356,30 +308,26 @@ export default function ChatControlPanel({
                   }
                   onClick={() => abrir("bot")}
                 >
-                  <Icon name="mdi:robot-outline" size={18} />
+                  <Icon name="mdi:robot-outline" size={20} />
                   Asignar al bot
-                </button>
+                </DropdownMenuItem>
               )}
             {puedeTransferir && (
-              <button
-                type="button"
-                className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm hover:bg-gray-100 dark:hover:bg-white/5"
+              <DropdownMenuItem
                 disabled={cambio.isPending || query.isError}
                 onClick={() => abrir("transferir")}
               >
-                <Icon name="mdi:account-switch-outline" size={18} />
+                <Icon name="mdi:account-switch-outline" size={20} />
                 Transferir atención
-              </button>
+              </DropdownMenuItem>
             )}
-            <button
-              type="button"
-              className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm hover:bg-gray-100 dark:hover:bg-white/5"
+            <DropdownMenuItem
               onClick={() => abrir("historial")}
             >
-              <Icon name="mdi:history" size={18} />
+              <Icon name="mdi:history" size={20} />
               Historial de atención
-            </button>
-            <div className="my-1 border-t border-gray-100 dark:border-gray-800" />
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
           </>,
         )}
       </div>
@@ -402,16 +350,16 @@ export default function ChatControlPanel({
                       : "Historial de atención"} />
         }
         footer={modal === "humano" || modal === "tomar" || modal === "bot" || modal === "transferir" ? (
-          <div className="flex flex-wrap justify-end gap-2 px-5 py-4">
+          <ModalFooter>
             <Button size="sm" variant="outline" disabled={cambio.isPending} onClick={() => setModal(null)}>Cancelar</Button>
             <Button size="sm" startIcon={<Icon name="mdi:check" size={16} />} loading={cambio.isPending}
               disabled={query.isError || (modal === "humano" ? !puedeAsumirHumano : modal === "tomar" ? !puedeTomar : modal === "bot" ? !puedeBot : !destino || !puedeTransferir || asesores.isError)}
               onClick={() => cambio.mutate(modal)}>
               {modal === "humano" ? "Confirmar toma del chat" : modal === "tomar" ? "Confirmar atención humana" : modal === "bot" ? "Confirmar asignación al bot" : "Confirmar transferencia"}
             </Button>
-          </div>
+          </ModalFooter>
         ) : modal === "detalle" && c && !query.isError ? (
-                <div className="flex flex-wrap justify-end gap-2 px-5 py-4">
+                <ModalFooter>
                   {puedeAsumirHumano && (
                     <Button size="sm" startIcon={<Icon name="mdi:hand-back-right-outline" size={16} />} onClick={() => abrir("humano")}>
                       Tomar chat del asesor
@@ -450,11 +398,11 @@ export default function ChatControlPanel({
                   >
                     Historial
                   </Button>
-                </div>
+                </ModalFooter>
         ) : undefined}
-        className="max-w-xl"
+        className="sm:max-w-xl"
       >
-        <div className="space-y-4 p-5 text-sm text-gray-700 dark:text-gray-300">
+        <div className="space-y-4 px-6 py-2 text-sm text-gray-700 dark:text-gray-300">
           {modal === "detalle" &&
             (query.isError ? (
               <div role="alert">

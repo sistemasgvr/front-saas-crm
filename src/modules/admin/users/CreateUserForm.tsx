@@ -51,7 +51,7 @@ export default function CreateUserForm({ organizaciones }: { organizaciones: Org
   return (
     <form onSubmit={handleSubmit((values) => mutation.mutate(values))} className="space-y-6" noValidate>
       <fieldset disabled={mutation.isPending} className="space-y-6">
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/3">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
               <Label htmlFor="nombre" required>Nombre</Label>
@@ -112,7 +112,7 @@ export default function CreateUserForm({ organizaciones }: { organizaciones: Org
           </div>
         </div>
 
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/3">
           <h2 className="mb-5 text-lg font-semibold text-gray-800 dark:text-white/90">Asignar a empresa (opcional)</h2>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
@@ -159,7 +159,7 @@ export default function CreateUserForm({ organizaciones }: { organizaciones: Org
           <Button type="submit" size="sm" loading={mutation.isPending} startIcon={<Icon name="mdi:account-plus" size={18} />}>
             {mutation.isPending ? "Creando…" : "Crear usuario"}
           </Button>
-          <Link href="/admin/users" className="inline-flex items-center text-theme-sm text-gray-500">
+          <Link href="/admin/users" className="inline-flex items-center text-sm text-gray-500">
             Cancelar
           </Link>
         </div>

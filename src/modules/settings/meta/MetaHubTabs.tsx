@@ -21,7 +21,7 @@ export default function MetaHubTabs() {
           <Link
             key={tab.href}
             href={tab.href}
-            className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-2.5 text-theme-sm font-medium transition-colors ${
+            className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
               active
                 ? "border-brand-500 text-brand-500"
                 : "border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"

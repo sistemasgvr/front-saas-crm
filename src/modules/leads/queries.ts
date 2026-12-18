@@ -33,7 +33,7 @@ export async function getLeads(filtro: FiltroLeads): Promise<ListaLeadsResultado
   if (filtro.estadoGestion) params.set("estadoGestion", filtro.estadoGestion);
   if (filtro.tipoLead) params.set("tipoLead", filtro.tipoLead);
   params.set("page", String(filtro.page));
-  params.set("pageSize", String(PAGE_SIZE));
+  params.set("pageSize", String(filtro.pageSize ?? PAGE_SIZE));
   return apiFetch<ListaLeadsResultado>(`/leads?${params.toString()}`);
 }
 

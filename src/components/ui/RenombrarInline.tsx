@@ -3,8 +3,10 @@
 import { useState } from "react";
 import Button from "@/src/components/ui/button/Button";
 import Input from "@/src/components/form/input/InputField";
-import { Icon } from "@/src/components/ui/Icon";
+import TableAction from "@/src/components/ui/TableAction";
 import Modal from "@/src/components/ui/modal/Modal";
+import ModalFooter from "@/src/components/ui/modal/ModalFooter";
+import ModalHeading from "@/src/components/ui/modal/ModalHeading";
 
 /** Lápiz + modal pequeño para renombrar leads / chats. */
 export default function RenombrarInline({
@@ -49,8 +51,9 @@ export default function RenombrarInline({
 
   return (
     <>
-      <button
-        type="button"
+      <TableAction
+        icon="mdi:pencil-outline"
+        label={ariaLabel}
         disabled={disabled}
         onClick={() => {
           // Cada apertura parte del nombre vigente y sin errores previos.
@@ -58,62 +61,39 @@ export default function RenombrarInline({
           setError(null);
           setOpen(true);
         }}
-        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-white/10 dark:hover:text-gray-200"
-        aria-label={ariaLabel}
-        title={ariaLabel}
-      >
-        <Icon name="mdi:pencil-outline" size={16} />
-      </button>
+        className="size-8"
+      />
 
       <Modal
         open={open}
         onClose={() => {
           if (!loading) setOpen(false);
         }}
-        className="max-w-sm"
+        className="sm:max-w-sm"
         showCloseButton={!loading}
-        header={
-          <div className="px-5 pb-1 pt-5">
-            <h3 className="text-base font-semibold text-gray-800 dark:text-white/90">
-              {titulo}
-            </h3>
-          </div>
-        }
+        header={<ModalHeading title={titulo} />}
         footer={
-          <div className="flex justify-end gap-2 px-5 py-4">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={loading}
-              onClick={() => setOpen(false)}
-            >
+          <ModalFooter>
+            <Button size="sm" variant="outline" disabled={loading} onClick={() => setOpen(false)}>
               Cancelar
             </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="primary"
-              loading={loading}
-              onClick={() => void guardar()}
-            >
+            <Button size="sm" loading={loading} onClick={() => void guardar()}>
               Guardar
             </Button>
-          </div>
+          </ModalFooter>
         }
       >
-        <div className="space-y-2 px-5 pb-2">
+        <div className="px-6 py-1">
           <Input
             value={valor}
             onChange={(e) => setValor(e.target.value)}
             placeholder="Nombre"
+            aria-label="Nombre"
             disabled={loading}
             autoComplete="off"
             error={Boolean(error)}
+            hint={error ?? undefined}
           />
-          {error ? (
-            <p className="text-theme-xs text-error-500">{error}</p>
-          ) : null}
         </div>
       </Modal>
     </>

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { queryKeys } from "@/src/lib/query/keys";
 import { getMeQuery } from "@/src/modules/auth/queries";
@@ -44,7 +43,7 @@ export default function SettingsView() {
 
   if (!canEdit || !meQuery.data) {
     return (
-      <p className="text-theme-sm text-gray-500 dark:text-gray-400">
+      <p className="text-sm text-gray-500 dark:text-gray-400">
         Tu rol no tiene permisos de configuración. Pide acceso a un
         administrador de la empresa.
       </p>
@@ -82,14 +81,12 @@ export default function SettingsView() {
           preview="Gestiona los usuarios de tu empresa."
           defaultOpen={false}
         >
-          <Link href="/settings/users">
-            <Button
+          <Button href="/settings/users"
               size="sm"
               startIcon={<Icon name="mdi:account-group-outline" size={18} />}
             >
               Gestionar usuarios
             </Button>
-          </Link>
         </CollapsibleSection>
       )}
       {roles && (
@@ -100,14 +97,12 @@ export default function SettingsView() {
           preview="Crea roles y ajusta sus permisos."
           defaultOpen={false}
         >
-          <Link href="/settings/roles">
-            <Button
+          <Button href="/settings/roles"
               size="sm"
               startIcon={<Icon name="mdi:shield-account-outline" size={18} />}
             >
               Gestionar roles
             </Button>
-          </Link>
         </CollapsibleSection>
       )}
       {empresa &&
@@ -126,7 +121,7 @@ export default function SettingsView() {
             <OrganizationSettingsForm org={orgQuery.data} />
           </CollapsibleSection>
         ) : (
-          <p className="text-theme-sm text-gray-500 dark:text-gray-400">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             No se pudieron cargar los datos de la empresa.
           </p>
         ))}

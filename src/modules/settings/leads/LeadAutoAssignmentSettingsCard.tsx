@@ -1,5 +1,7 @@
 "use client";
 
+import TableAction from "@/src/components/ui/TableAction";
+import Input from "@/src/components/form/input/InputField";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -200,7 +202,7 @@ export default function LeadAutoAssignmentSettingsCard() {
       <div className="flex flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Switch label="Habilitar" checked={form.habilitado} onChange={(checked) => setForm((f) => ({ ...f, habilitado: checked }))} />
-          <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+          <p className="text-xs text-gray-500 dark:text-gray-400">
             Próximo lead:{" "}
             <span className="font-semibold text-brand-600 dark:text-brand-400">
               {form.habilitado ? (siguienteDestinoId ? asignablesById.get(siguienteDestinoId) ?? "—" : "Sin cupo disponible") : "—"}
@@ -218,7 +220,7 @@ export default function LeadAutoAssignmentSettingsCard() {
           </div>
 
           {form.usuarioIds.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-gray-200 px-3 py-4 text-theme-sm text-gray-500 dark:border-gray-800 dark:text-gray-400">
+            <p className="rounded-lg border border-dashed border-gray-200 px-3 py-4 text-sm text-gray-500 dark:border-gray-800 dark:text-gray-400">
               Aún no hay asesores. Agrégalos uno a uno en el orden en que deben recibir leads.
             </p>
           ) : (
@@ -226,50 +228,27 @@ export default function LeadAutoAssignmentSettingsCard() {
               {form.usuarioIds.map((id, idx) => (
                 <li
                   key={id}
-                  className="flex flex-wrap items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 dark:border-gray-800 dark:bg-white/[0.03]"
+                  className="flex flex-wrap items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 dark:border-gray-800 dark:bg-white/3"
                 >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-50 text-theme-xs font-semibold text-brand-600 dark:bg-brand-500/10 dark:text-brand-400">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-600 dark:bg-brand-500/10 dark:text-brand-400">
                     {idx + 1}
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-theme-sm text-gray-800 dark:text-white/90">
+                  <span className="min-w-0 flex-1 truncate text-sm text-gray-800 dark:text-white/90">
                     {asignablesById.get(id) ?? "—"}
                   </span>
                   <div className="flex items-center gap-2">
-                    <label htmlFor={`limite-${id}`} className="text-theme-xs text-gray-500">Máximo por día</label>
-                    <input id={`limite-${id}`} type="number" min={1} step={1} placeholder="Sin límite"
+                    <label htmlFor={`limite-${id}`} className="text-xs text-gray-500">Máximo por día</label>
+                    <Input compact id={`limite-${id}`} type="number" min={1} step={1} placeholder="Sin límite"
                       value={form.limitesDiarios[id] ?? ""}
                       onChange={(event) => setForm((f) => ({ ...f, limitesDiarios: { ...f.limitesDiarios, [id]: event.target.value } }))}
-                      className="w-28 rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-theme-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                      className="w-28"
                     />
-                    <span className="text-theme-xs text-gray-500">{configQuery.data?.asignadosHoy?.[id] ?? 0} hoy</span>
+                    <span className="text-xs text-gray-500">{configQuery.data?.asignadosHoy?.[id] ?? 0} hoy</span>
                   </div>
                   <div className="flex shrink-0 items-center gap-0.5">
-                    <button
-                      type="button"
-                      disabled={idx === 0}
-                      aria-label="Subir en el orden"
-                      className="rounded-md p-1 text-gray-400 hover:bg-white hover:text-gray-700 disabled:opacity-30 dark:hover:bg-white/10 dark:hover:text-gray-200"
-                      onClick={() => setForm((f) => ({ ...f, usuarioIds: moverItem(f.usuarioIds, idx, -1) }))}
-                    >
-                      <Icon name="mdi:chevron-up" size={18} />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={idx === form.usuarioIds.length - 1}
-                      aria-label="Bajar en el orden"
-                      className="rounded-md p-1 text-gray-400 hover:bg-white hover:text-gray-700 disabled:opacity-30 dark:hover:bg-white/10 dark:hover:text-gray-200"
-                      onClick={() => setForm((f) => ({ ...f, usuarioIds: moverItem(f.usuarioIds, idx, 1) }))}
-                    >
-                      <Icon name="mdi:chevron-down" size={18} />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Quitar de la lista"
-                      className="rounded-md p-1 text-gray-400 hover:bg-error-50 hover:text-error-600 dark:hover:bg-error-500/10 dark:hover:text-error-400"
-                      onClick={() => quitarUsuario(id)}
-                    >
-                      <Icon name="mdi:close" size={18} />
-                    </button>
+                    <TableAction icon="mdi:chevron-up" label="Subir en el orden" disabled={idx === 0} onClick={() => setForm((f) => ({ ...f, usuarioIds: moverItem(f.usuarioIds, idx, -1) }))} />
+                    <TableAction icon="mdi:chevron-down" label="Bajar en el orden" disabled={idx === form.usuarioIds.length - 1} onClick={() => setForm((f) => ({ ...f, usuarioIds: moverItem(f.usuarioIds, idx, 1) }))} />
+                    <TableAction icon="mdi:close" label="Quitar de la lista" variant="danger" onClick={() => quitarUsuario(id)} />
                   </div>
                 </li>
               ))}
@@ -300,15 +279,15 @@ export default function LeadAutoAssignmentSettingsCard() {
           </div>
         </div>
 
-        <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+        <p className="text-xs text-gray-500 dark:text-gray-400">
           Deja el máximo vacío para recibir leads sin límite. Solo cuentan las asignaciones automáticas.
           Los cupos se reinician a medianoche (hora de Lima). Al agotarse, se salta al usuario;
           si nadie tiene cupo, los leads quedan sin asignar para gestión manual.
         </p>
-        {!limitesValidos && <p role="alert" className="text-theme-xs text-error-600">Los máximos deben ser números enteros mayores que cero.</p>}
+        {!limitesValidos && <p role="alert" className="text-xs text-red-600">Los máximos deben ser números enteros mayores que cero.</p>}
         <div className="flex flex-wrap items-center justify-end gap-2">
           {hayCambios ? (
-            <p role="status" className="mr-auto flex items-center gap-1.5 text-theme-xs font-medium text-warning-600 dark:text-warning-400">
+            <p role="status" className="me-auto flex items-center gap-1.5 text-xs font-medium text-amber-600 dark:text-amber-400">
               <Icon name="mdi:alert-circle-outline" size={16} />
               Cambios sin guardar: el reparto sigue con la configuración anterior hasta que guardes.
             </p>

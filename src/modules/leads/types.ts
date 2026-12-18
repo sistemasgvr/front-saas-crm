@@ -303,4 +303,6 @@ export interface FiltroLeads {
   estadoGestion?: string;
   tipoLead?: string;
   page: number;
+  /** Por defecto 20. */
+  pageSize?: number;
 }

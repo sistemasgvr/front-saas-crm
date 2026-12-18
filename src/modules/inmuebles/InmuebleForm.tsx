@@ -106,7 +106,7 @@ export default function InmuebleForm({
       noValidate
     >
       <fieldset disabled={!hydrated || mutation.isPending} className="space-y-6">
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/3">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
               <Label htmlFor="codigo" required>Código</Label>
@@ -231,7 +231,7 @@ export default function InmuebleForm({
         </div>
 
         {mutation.isError ? (
-          <p role="alert" className="text-theme-sm text-error-600 dark:text-error-400">
+          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
             {errorMessage(mutation.error)}
           </p>
         ) : null}
@@ -243,7 +243,7 @@ export default function InmuebleForm({
           {mutation.isPending ? null : (
             <Link
               href={inmueble ? `/inmuebles/${inmueble.id}` : "/inmuebles"}
-              className="text-theme-sm text-gray-500 underline-offset-2 hover:underline dark:text-gray-400"
+              className="text-sm text-gray-500 underline-offset-2 hover:underline dark:text-gray-400"
             >
               Cancelar
             </Link>

@@ -8,7 +8,7 @@ import EntityCell from "@/src/components/ui/avatar/EntityCell";
 import Button from "@/src/components/ui/button/Button";
 import EmptyState from "@/src/components/ui/EmptyState";
 import { Icon } from "@/src/components/ui/Icon";
-import MobileCard from "@/src/components/ui/MobileCard";
+import MobileCard, { desktopTableClass, mobileCardsClass } from "@/src/components/ui/MobileCard";
 import Pagination from "@/src/components/ui/Pagination";
 import { PageLoader, QueryError } from "@/src/components/ui/PageLoader";
 import TableAction from "@/src/components/ui/TableAction";
@@ -110,7 +110,7 @@ export default function MetaAdAccountsListView() {
         <QueryError error={error} />
       ) : (
         <>
-        <div className="space-y-3 md:hidden">
+        <div className={mobileCardsClass}>
           {accounts.length === 0 ? (
             <TableCard>
               <EmptyState
@@ -148,7 +148,7 @@ export default function MetaAdAccountsListView() {
           )}
           {paginacion}
         </div>
-        <div className="hidden md:block">
+        <div className={desktopTableClass}>
         <TableCard footer={paginacion}>
           <Table>
             <TableHeader className={theadClass}>

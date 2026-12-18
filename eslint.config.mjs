@@ -25,6 +25,11 @@ const eslintConfig = defineConfig([
     rules: { "@typescript-eslint/no-require-imports": "off" },
   },
   {
+    // Copia literal de TailAdmin (scripts/sync-tailadmin.cjs): no se edita a mano.
+    files: ["src/components/tailadmin/**"],
+    rules: { "react-hooks/set-state-in-effect": "off" },
+  },
+  {
     // Convención del proyecto: prefijo _ = parámetro/variable sin usar a propósito.
     rules: {
       "@typescript-eslint/no-unused-vars": [

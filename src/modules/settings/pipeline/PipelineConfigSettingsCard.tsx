@@ -1,5 +1,7 @@
 "use client";
 
+import SegmentedTabs from "@/src/components/ui/SegmentedTabs";
+import TableAction from "@/src/components/ui/TableAction";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -190,7 +192,7 @@ function EmbudoEditor({
 
   return (
     <div className="space-y-4">
-      <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+      <p className="text-xs text-gray-500 dark:text-gray-400">
         Embudo <strong className="font-medium text-gray-700 dark:text-gray-200">{ETIQUETA_TIPO[tipo]}</strong>
         : define estados y a cuáles puede pasar cada uno. Los cierres no tienen salidas.
       </p>
@@ -203,19 +205,19 @@ function EmbudoEditor({
           return (
             <li
               key={codigo}
-              className="rounded-lg border border-gray-200 bg-gray-50/80 p-3 dark:border-gray-800 dark:bg-white/[0.02]"
+              className="rounded-lg border border-gray-200 bg-gray-50/80 p-3 dark:border-gray-800 dark:bg-white/2"
             >
               <div className="flex flex-wrap items-start gap-2">
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <code className="rounded bg-white px-1.5 py-0.5 text-theme-xs font-semibold text-gray-800 dark:bg-gray-900 dark:text-white/90">
+                    <code className="rounded bg-white px-1.5 py-0.5 text-xs font-semibold text-gray-800 dark:bg-gray-900 dark:text-white/90">
                       {codigo}
                     </code>
                     {protegido ? (
-                      <span className="text-theme-xs text-gray-400">Obligatorio</span>
+                      <span className="text-xs text-gray-400">Obligatorio</span>
                     ) : null}
                     {esTerminal ? (
-                      <span className="text-theme-xs text-gray-400">Terminal</span>
+                      <span className="text-xs text-gray-400">Terminal</span>
                     ) : null}
                   </div>
                   <div className="max-w-xs">
@@ -230,40 +232,19 @@ function EmbudoEditor({
                 <div className="flex shrink-0 gap-1">
                   {!esTerminal && codigo !== "NUEVO" ? (
                     <>
-                      <button
-                        type="button"
-                        title="Subir"
-                        className="rounded-md p-1.5 text-gray-400 hover:bg-white hover:text-gray-700 dark:hover:bg-white/10"
-                        onClick={() => mover(codigo, -1)}
-                      >
-                        <Icon name="mdi:chevron-up" size={18} />
-                      </button>
-                      <button
-                        type="button"
-                        title="Bajar"
-                        className="rounded-md p-1.5 text-gray-400 hover:bg-white hover:text-gray-700 dark:hover:bg-white/10"
-                        onClick={() => mover(codigo, 1)}
-                      >
-                        <Icon name="mdi:chevron-down" size={18} />
-                      </button>
+                      <TableAction icon="mdi:chevron-up" label="Subir" onClick={() => mover(codigo, -1)} />
+                      <TableAction icon="mdi:chevron-down" label="Bajar" onClick={() => mover(codigo, 1)} />
                     </>
                   ) : null}
                   {!protegido ? (
-                    <button
-                      type="button"
-                      title="Quitar estado"
-                      className="rounded-md p-1.5 text-error-500 hover:bg-error-50 dark:hover:bg-error-500/10"
-                      onClick={() => quitarEstado(codigo)}
-                    >
-                      <Icon name="mdi:trash-can-outline" size={18} />
-                    </button>
+                    <TableAction icon="mdi:trash-can-outline" label="Quitar estado" variant="danger" onClick={() => quitarEstado(codigo)} />
                   ) : null}
                 </div>
               </div>
 
               {!esTerminal ? (
                 <div className="mt-3">
-                  <p className="mb-1.5 text-theme-xs font-medium text-gray-600 dark:text-gray-300">
+                  <p className="mb-1.5 text-xs font-medium text-gray-600 dark:text-gray-300">
                     Puede pasar a
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -276,7 +257,7 @@ function EmbudoEditor({
                             key={destino}
                             type="button"
                             onClick={() => toggleDestino(codigo, destino)}
-                            className={`rounded-full border px-2.5 py-1 text-theme-xs transition ${
+                            className={`rounded-full border px-2.5 py-1 text-xs transition ${
                               activo
                                 ? "border-brand-400 bg-brand-50 text-brand-700 dark:border-brand-500/50 dark:bg-brand-500/10 dark:text-brand-300"
                                 : "border-gray-200 bg-white text-gray-500 hover:border-gray-300 dark:border-gray-700 dark:bg-transparent dark:text-gray-400"
@@ -289,7 +270,7 @@ function EmbudoEditor({
                   </div>
                 </div>
               ) : (
-                <p className="mt-2 text-theme-xs text-gray-400">Sin salidas (estado final).</p>
+                <p className="mt-2 text-xs text-gray-400">Sin salidas (estado final).</p>
               )}
             </li>
           );
@@ -297,7 +278,7 @@ function EmbudoEditor({
       </ul>
 
       <div className="rounded-lg border border-dashed border-gray-300 p-3 dark:border-gray-700">
-        <p className="mb-2 text-theme-xs font-medium text-gray-700 dark:text-gray-200">Añadir estado</p>
+        <p className="mb-2 text-xs font-medium text-gray-700 dark:text-gray-200">Añadir estado</p>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
           <div className="min-w-0 flex-1">
             <Label htmlFor={`new-code-${tipo}`}>Código</Label>
@@ -457,7 +438,7 @@ export default function PipelineConfigSettingsCard() {
     >
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-theme-sm text-gray-600 dark:text-gray-400">
+          <p className="text-sm text-gray-600 dark:text-gray-400">
             Elige el tipo de lead y edita sus etapas. Pulsa una etapa destino para activar o desactivar la transición.
           </p>
           <HelpTooltip
@@ -466,31 +447,12 @@ export default function PipelineConfigSettingsCard() {
           />
         </div>
 
-        <div
-          className="flex flex-wrap gap-1 rounded-lg border border-gray-200 bg-gray-50 p-1 dark:border-gray-800 dark:bg-white/[0.02]"
-          role="tablist"
-          aria-label="Tipo de embudo"
-        >
-          {TIPOS.map((tipo) => {
-            const activo = tipoActivo === tipo;
-            return (
-              <button
-                key={tipo}
-                type="button"
-                role="tab"
-                aria-selected={activo}
-                onClick={() => setTipoActivo(tipo)}
-                className={`rounded-md px-3 py-1.5 text-theme-sm font-medium transition ${
-                  activo
-                    ? "bg-white text-gray-900 shadow-theme-xs dark:bg-gray-900 dark:text-white"
-                    : "text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
-                }`}
-              >
-                {ETIQUETA_TIPO[tipo]}
-              </button>
-            );
-          })}
-        </div>
+        <SegmentedTabs
+          ariaLabel="Tipo de embudo"
+          value={tipoActivo}
+          onChange={setTipoActivo}
+          options={TIPOS.map((tipo) => ({ value: tipo, label: ETIQUETA_TIPO[tipo] }))}
+        />
 
         <EmbudoEditor
           tipo={tipoActivo}
@@ -513,7 +475,7 @@ export default function PipelineConfigSettingsCard() {
         />
 
         {(errorLocal || errorValidacion) && (
-          <p className="text-theme-sm text-error-600 dark:text-error-400">
+          <p className="text-sm text-red-600 dark:text-red-400">
             {errorLocal ?? errorValidacion}
           </p>
         )}

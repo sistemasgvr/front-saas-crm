@@ -1,9 +1,8 @@
 import { redirect } from "next/navigation";
 import { getMeSafe } from "@/src/lib/auth";
-import { SidebarProvider } from "@/src/components/layout/SidebarContext";
+import { SidebarProvider } from "@/src/components/tailadmin/sidebar";
 import Sidebar, { type NavItem } from "@/src/components/layout/Sidebar";
 import Header from "@/src/components/layout/Header";
-import Backdrop from "@/src/components/layout/Backdrop";
 import AppShell from "@/src/components/layout/AppShell";
 import BackendUnavailable from "@/src/components/ui/BackendUnavailable";
 
@@ -31,9 +30,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <SidebarProvider>
-      <div className="min-h-screen xl:flex">
         <Sidebar items={ADMIN_NAV} homeHref="/admin/organizations" sectionTitle="Plataforma" />
-        <Backdrop />
         <AppShell
           header={
             <Header
@@ -47,7 +44,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         >
           {children}
         </AppShell>
-      </div>
     </SidebarProvider>
   );
 }

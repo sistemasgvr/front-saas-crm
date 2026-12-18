@@ -364,14 +364,14 @@ function renderBloques(bloques: Bloque[]): ReactNode[] {
         return (
           <blockquote
             key={k}
-            className="my-0.5 border-l-[3px] border-current/35 pl-2 opacity-95"
+            className="my-0.5 border-s-[3px] border-current/35 ps-2 opacity-95"
           >
             {renderLineasConSaltos(b.lineas, k)}
           </blockquote>
         );
       case "ul":
         return (
-          <ul key={k} className="my-0.5 list-disc space-y-0.5 pl-4">
+          <ul key={k} className="my-0.5 list-disc space-y-0.5 ps-4">
             {b.items.map((item, j) => (
               <li key={`${k}-${j}`}>{renderInline(item, `${k}-u${j}`)}</li>
             ))}
@@ -379,7 +379,7 @@ function renderBloques(bloques: Bloque[]): ReactNode[] {
         );
       case "ol":
         return (
-          <ol key={k} className="my-0.5 list-decimal space-y-0.5 pl-4">
+          <ol key={k} className="my-0.5 list-decimal space-y-0.5 ps-4">
             {b.items.map((item, j) => (
               <li key={`${k}-${j}`}>{renderInline(item, `${k}-o${j}`)}</li>
             ))}

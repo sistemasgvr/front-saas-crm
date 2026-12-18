@@ -10,12 +10,12 @@ const CONTACTO = "sistemas.gvrpe@gmail.com";
 
 export default function TerminosPage() {
   return (
-    <article className="space-y-6 text-theme-sm leading-relaxed text-gray-700 dark:text-gray-300">
+    <article className="space-y-6 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
       <div>
         <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">
           Condiciones del servicio
         </h1>
-        <p className="mt-2 text-theme-xs text-gray-500">Última actualización: 11 de septiembre de 2026</p>
+        <p className="mt-2 text-xs text-gray-500">Última actualización: 11 de septiembre de 2026</p>
       </div>
 
       <section className="space-y-2">
@@ -42,7 +42,7 @@ export default function TerminosPage() {
 
       <section className="space-y-2">
         <h2 className="text-base font-semibold text-gray-900 dark:text-white">3. Cuentas y acceso</h2>
-        <ul className="list-disc space-y-1 pl-5">
+        <ul className="list-disc space-y-1 ps-5">
           <li>Debes proporcionar información veraz y mantener la confidencialidad de tus credenciales.</li>
           <li>Eres responsable de la actividad realizada con tu cuenta y de los usuarios que invites.</li>
           <li>Nos reservamos el derecho de suspender cuentas por abuso, fraude o incumplimiento.</li>
@@ -52,7 +52,7 @@ export default function TerminosPage() {
       <section className="space-y-2">
         <h2 className="text-base font-semibold text-gray-900 dark:text-white">4. Uso aceptable</h2>
         <p>Te comprometes a no:</p>
-        <ul className="list-disc space-y-1 pl-5">
+        <ul className="list-disc space-y-1 ps-5">
           <li>Violar leyes, políticas de Meta/WhatsApp o derechos de terceros.</li>
           <li>Enviar spam, phishing o contenido ilícito a través del canal de mensajería.</li>
           <li>Intentar vulnerar la seguridad, el multi-tenant o las APIs del Servicio.</li>

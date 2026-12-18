@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import MetricCard from "@/src/components/common/MetricCard";
-import Input from "@/src/components/form/input/InputField";
+import SearchInput from "@/src/components/form/input/SearchInput";
 import Badge from "@/src/components/ui/badge/Badge";
 import Button from "@/src/components/ui/button/Button";
 import EmptyState from "@/src/components/ui/EmptyState";
@@ -50,24 +50,14 @@ export default function GuideCenter() {
       </PageHeader>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-md">
-          <label htmlFor="buscar-recorrido" className="sr-only">
-            Buscar un recorrido
-          </label>
-          <Icon
-            name="mdi:magnify"
-            size={20}
-            className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-gray-400"
-          />
-          <Input
-            id="buscar-recorrido"
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar: leads, transferir, agenda…"
-            className="pl-11"
-          />
-        </div>
+        <SearchInput
+          id="buscar-recorrido"
+          aria-label="Buscar un recorrido"
+          value={search}
+          onChange={setSearch}
+          placeholder="Buscar: leads, transferir, agenda…"
+          className="w-full sm:max-w-md"
+        />
         <div className="sm:w-60">
           <MetricCard
             label="Recorridos completados"
@@ -137,14 +127,9 @@ export default function GuideCenter() {
                                 : "Iniciar"}
                           </Button>
                           {progress && !progress.completed && (
-                            <button
-                              type="button"
-                              disabled={busy}
-                              onClick={() => void start(g.id)}
-                              className="text-theme-xs font-medium text-gray-500 hover:text-brand-500 disabled:opacity-50 dark:text-gray-400"
-                            >
+                            <Button variant="link" size="sm" disabled={busy} onClick={() => void start(g.id)}>
                               Desde el inicio
-                            </button>
+                            </Button>
                           )}
                         </>
                       )
@@ -157,7 +142,7 @@ export default function GuideCenter() {
       ))}
 
       {filtered.length === 0 && (
-        <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+        <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
           <EmptyState
             icon="mdi:map-search-outline"
             title="No encontramos recorridos con esa búsqueda"

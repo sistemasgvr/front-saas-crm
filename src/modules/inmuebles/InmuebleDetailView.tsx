@@ -57,7 +57,7 @@ function InteresadosSection({ inmuebleId }: { inmuebleId: string }) {
 
   const offset = (page - 1) * (query.data?.pageSize ?? 10);
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+    <section className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/3">
       <div className="mb-4 flex items-start gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">
           <Icon name="mdi:account-star-outline" size={20} />
@@ -66,7 +66,7 @@ function InteresadosSection({ inmuebleId }: { inmuebleId: string }) {
           <h2 className="text-base font-semibold text-gray-800 dark:text-white/90">
             Interesados
           </h2>
-          <p className="mt-0.5 text-theme-xs text-gray-500 dark:text-gray-400">
+          <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
             Ordenados por probabilidad de adquisición (el #1 es el más cercano a cerrar).
           </p>
         </div>
@@ -77,7 +77,7 @@ function InteresadosSection({ inmuebleId }: { inmuebleId: string }) {
       ) : query.isError ? (
         <QueryError error={query.error} />
       ) : !query.data?.data.length ? (
-        <p className="rounded-xl border border-dashed border-gray-200 px-4 py-8 text-center text-theme-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
+        <p className="rounded-xl border border-dashed border-gray-200 px-4 py-8 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
           Aún no hay leads con interés o visitas a este inmueble.
         </p>
       ) : (
@@ -85,7 +85,7 @@ function InteresadosSection({ inmuebleId }: { inmuebleId: string }) {
           {query.data.data.map((item: InmuebleInteresadoRankeado, index: number) => (
             <li key={item.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
               <span
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-theme-sm font-semibold ${
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
                   offset + index === 0
                     ? "bg-brand-500 text-white"
                     : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"
@@ -98,7 +98,7 @@ function InteresadosSection({ inmuebleId }: { inmuebleId: string }) {
                 <div className="flex flex-wrap items-center gap-2">
                   <Link
                     href={`/leads/${item.id}`}
-                    className="truncate text-theme-sm font-medium text-gray-800 hover:text-brand-600 dark:text-white/90 dark:hover:text-brand-400"
+                    className="truncate text-sm font-medium text-gray-800 hover:text-brand-600 dark:text-white/90 dark:hover:text-brand-400"
                   >
                     {item.nombre}
                   </Link>
@@ -110,7 +110,7 @@ function InteresadosSection({ inmuebleId }: { inmuebleId: string }) {
                     estado={item.estadoGestion}
                   />
                 </div>
-                <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-theme-xs text-gray-500 dark:text-gray-400">
+                <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-gray-500 dark:text-gray-400">
                   {item.telefono ? <span>{item.telefono}</span> : null}
                   {item.motivoRanking?.length ? (
                     <span className="truncate">{item.motivoRanking.slice(0, 2).join(" · ")}</span>
@@ -119,7 +119,7 @@ function InteresadosSection({ inmuebleId }: { inmuebleId: string }) {
               </div>
               <Link
                 href={`/leads/${item.id}`}
-                className="shrink-0 self-center text-theme-xs font-medium text-brand-600 hover:underline dark:text-brand-400"
+                className="shrink-0 self-center text-xs font-medium text-brand-600 hover:underline dark:text-brand-400"
               >
                 Ver lead
               </Link>
@@ -187,7 +187,7 @@ export default function InmuebleDetailView({
             {puedeEditar ? (
             <Link
               href={`/inmuebles/${row.id}/editar`}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-theme-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-white/[0.03] dark:text-gray-300"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-white/3 dark:text-gray-300"
             >
               <Icon name="mdi:pencil-outline" size={18} />
               Editar
@@ -211,7 +211,7 @@ export default function InmuebleDetailView({
 
       <InteresadosSection inmuebleId={row.id} />
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+      <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/3">
         <div className="mb-4 flex flex-wrap gap-2">
           <Badge size="sm" color={colorEstado(row.estadoInmueble)}>
             {etiquetaEstadoInmueble(row.estadoInmueble)}
@@ -226,33 +226,33 @@ export default function InmuebleDetailView({
 
         <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <dt className="text-theme-xs text-gray-500">Zona</dt>
-            <dd className="mt-0.5 text-theme-sm text-gray-800 dark:text-white/90">
+            <dt className="text-xs text-gray-500">Zona</dt>
+            <dd className="mt-0.5 text-sm text-gray-800 dark:text-white/90">
               {row.zona || "—"}
             </dd>
           </div>
           <div>
-            <dt className="text-theme-xs text-gray-500">Dirección</dt>
-            <dd className="mt-0.5 text-theme-sm text-gray-800 dark:text-white/90">
+            <dt className="text-xs text-gray-500">Dirección</dt>
+            <dd className="mt-0.5 text-sm text-gray-800 dark:text-white/90">
               {row.direccion || "—"}
             </dd>
           </div>
           <div>
-            <dt className="text-theme-xs text-gray-500">Precio</dt>
-            <dd className="mt-0.5 text-theme-sm text-gray-800 dark:text-white/90">
+            <dt className="text-xs text-gray-500">Precio</dt>
+            <dd className="mt-0.5 text-sm text-gray-800 dark:text-white/90">
               {formatearPrecioInmueble(row.precio, row.moneda)}
             </dd>
           </div>
           <div>
-            <dt className="text-theme-xs text-gray-500">Moneda</dt>
-            <dd className="mt-0.5 text-theme-sm text-gray-800 dark:text-white/90">
+            <dt className="text-xs text-gray-500">Moneda</dt>
+            <dd className="mt-0.5 text-sm text-gray-800 dark:text-white/90">
               {row.moneda}
             </dd>
           </div>
           {row.notas ? (
             <div className="sm:col-span-2">
-              <dt className="text-theme-xs text-gray-500">Notas</dt>
-              <dd className="mt-0.5 whitespace-pre-wrap text-theme-sm text-gray-800 dark:text-white/90">
+              <dt className="text-xs text-gray-500">Notas</dt>
+              <dd className="mt-0.5 whitespace-pre-wrap text-sm text-gray-800 dark:text-white/90">
                 {row.notas}
               </dd>
             </div>

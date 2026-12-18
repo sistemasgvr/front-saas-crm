@@ -22,7 +22,7 @@ interface TableSectionCardProps {
  */
 export default function TableSectionCard({ title, desc, help, actions, children, footer }: TableSectionCardProps) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white px-4 pb-3 pt-4 dark:border-gray-800 dark:bg-white/[0.03] sm:px-6">
+    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white px-4 pb-3 pt-4 dark:border-gray-800 dark:bg-white/3 sm:px-6">
       <div className="flex flex-col gap-2 mb-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
@@ -41,15 +41,15 @@ export default function TableSectionCard({ title, desc, help, actions, children,
 
 /**
  * Clases de `RecentOrders` (template) para las tablas de `TableSectionCard`.
- * Agregado al template: `pr-4` entre columnas y `whitespace-nowrap` (con muchas
+ * Agregado al template: `pe-4` entre columnas y `whitespace-nowrap` (con muchas
  * columnas las celdas quedaban pegadas y las fechas partidas).
  */
 export const sectionTheadClass = "border-gray-100 dark:border-gray-800 border-y";
 export const sectionTbodyClass = "divide-y divide-gray-100 dark:divide-gray-800";
 export const sectionThClass =
-  "py-3 pr-4 last:pr-0 whitespace-nowrap font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400";
+  "py-3 pe-4 last:pe-0 whitespace-nowrap font-medium text-gray-500 text-start text-xs dark:text-gray-400";
 export const sectionThClassEnd =
-  "py-3 pr-4 last:pr-0 whitespace-nowrap font-medium text-gray-500 text-end text-theme-xs dark:text-gray-400";
-export const sectionTdClass = "py-3 pr-4 last:pr-0 whitespace-nowrap text-gray-500 text-theme-sm dark:text-gray-400";
+  "py-3 pe-4 last:pe-0 whitespace-nowrap font-medium text-gray-500 text-end text-xs dark:text-gray-400";
+export const sectionTdClass = "py-3 pe-4 last:pe-0 whitespace-nowrap text-gray-500 text-sm dark:text-gray-400";
 /** Primera columna (nombre): puede ocupar varias líneas; limita su ancho con un wrapper `max-w-*`. */
-export const sectionTdPrimaryClass = "py-3 pr-4";
+export const sectionTdPrimaryClass = "py-3 pe-4";

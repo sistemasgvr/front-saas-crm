@@ -1,69 +1,73 @@
-import React, { ReactNode } from "react";
+"use client";
+
+import type { ComponentProps, ReactNode } from "react";
+import Link from "next/link";
+import { Button as TemplateButton } from "@/src/components/tailadmin/button";
 import { Spinner } from "@/src/components/ui/Spinner";
 
-interface ButtonProps {
-  children: ReactNode;
-  type?: "button" | "submit";
-  /** Id del <form> que envía cuando el botón vive fuera de él (footer de Modal). */
-  form?: string;
-  size?: "sm" | "md";
-  variant?: "primary" | "outline" | "danger";
+type TemplateProps = ComponentProps<typeof TemplateButton>;
+
+const VARIANTES = {
+  primary: "default",
+  outline: "outline",
+  danger: "destructive",
+  ghost: "ghost",
+  link: "link",
+} as const;
+
+const TAMANOS = {
+  xs: "sm",
+  sm: "default",
+  md: "lg",
+  "icon-xs": "icon-xs",
+  "icon-sm": "icon-sm",
+  icon: "icon",
+  "icon-lg": "icon-lg",
+} as const;
+
+export type ButtonVariant = keyof typeof VARIANTES;
+export type ButtonSize = keyof typeof TAMANOS;
+
+export interface ButtonProps extends Omit<TemplateProps, "variant" | "size" | "render" | "nativeButton" | "className"> {
+  children?: ReactNode;
+  size?: ButtonSize;
+  variant?: ButtonVariant;
   startIcon?: ReactNode;
   endIcon?: ReactNode;
-  onClick?: () => void;
-  disabled?: boolean;
   loading?: boolean;
   className?: string;
+  /** Con `href` se dibuja como enlace (no metas un Button dentro de un Link). */
+  href?: string;
 }
 
-const Button: React.FC<ButtonProps> = ({
+/** Botón de TailAdmin con estado de carga, iconos y enlace. */
+export default function Button({
   children,
   type = "button",
-  form,
   size = "md",
   variant = "primary",
   startIcon,
   endIcon,
-  onClick,
-  className = "",
   disabled = false,
   loading = false,
-}) => {
-  const sizeClasses = {
-    sm: "px-4 py-3 text-sm",
-    md: "px-5 py-3.5 text-sm",
-  };
-
-  const variantClasses = {
-    primary: "bg-brand-500 text-white shadow-theme-xs hover:bg-brand-600 disabled:bg-brand-300",
-    outline:
-      "bg-white text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-400 dark:ring-gray-700 dark:hover:bg-white/[0.03] dark:hover:text-gray-300",
-    danger:
-      "bg-error-500 text-white shadow-theme-xs hover:bg-error-600 disabled:bg-error-300 dark:bg-error-500 dark:hover:bg-error-600",
-  };
-
-  const isDisabled = disabled || loading;
+  href,
+  ...props
+}: ButtonProps) {
+  const enlace = href && !disabled && !loading;
 
   return (
-    <button
-      type={type}
-      form={form}
-      className={`inline-flex items-center justify-center font-medium gap-2 rounded-lg transition ${className} ${sizeClasses[size]} ${variantClasses[variant]} ${
-        isDisabled ? "cursor-not-allowed opacity-50" : ""
-      }`}
-      onClick={onClick}
-      disabled={isDisabled}
-      aria-busy={loading}
+    <TemplateButton
+      {...props}
+      type={enlace ? undefined : type}
+      variant={VARIANTES[variant]}
+      size={TAMANOS[size]}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      {...(enlace ? { nativeButton: false, render: <Link href={href} /> } : {})}
     >
-      {loading ? (
-        <Spinner size={16} />
-      ) : (
-        startIcon && <span className="flex items-center">{startIcon}</span>
-      )}
-      {children}
-      {!loading && endIcon && <span className="flex items-center">{endIcon}</span>}
-    </button>
+      {loading ? <Spinner /> : startIcon}
+      {loading && size.startsWith("icon") ? null : children}
+      {loading ? null : endIcon}
+    </TemplateButton>
   );
-};
-
-export default Button;
+}

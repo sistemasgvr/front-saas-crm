@@ -1,5 +1,6 @@
-import React, { FC, ReactNode } from 'react';
-import { cn } from '@/src/lib/cn';
+import type { ReactNode } from "react";
+import { Label as TemplateLabel } from "@/src/components/tailadmin/label";
+import { cn } from "@/src/lib/cn";
 
 interface LabelProps {
   htmlFor?: string;
@@ -9,20 +10,16 @@ interface LabelProps {
   required?: boolean;
 }
 
-const Label: FC<LabelProps> = ({ htmlFor, children, className, required = false }) => {
+/** Etiqueta de campo con los estilos de `FieldLabel` en los formularios de TailAdmin. */
+export default function Label({ children, className, required = false, ...props }: LabelProps) {
   return (
-    <label
-      htmlFor={htmlFor}
-      className={cn('mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400', className)}
-    >
+    <TemplateLabel {...props} className={cn("mb-2 block leading-snug text-gray-700 dark:text-gray-300", className)}>
       {children}
       {required ? (
-        <span className="ml-0.5 text-error-500" aria-hidden="true">
-          *
+        <span className="text-red-500" aria-hidden="true">
+          {" "}*
         </span>
       ) : null}
-    </label>
+    </TemplateLabel>
   );
-};
-
-export default Label;
+}

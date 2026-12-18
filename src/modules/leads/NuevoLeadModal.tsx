@@ -9,6 +9,7 @@ import Select from "@/src/components/form/Select";
 import HelpTooltip from "@/src/components/ui/HelpTooltip";
 import { Icon } from "@/src/components/ui/Icon";
 import Modal from "@/src/components/ui/modal/Modal";
+import ModalHeading from "@/src/components/ui/modal/ModalHeading";
 import ModalFooter from "@/src/components/ui/modal/ModalFooter";
 import SelectSearch from "@/src/components/ui/filters/SelectSearch";
 import { unwrapAction } from "@/src/lib/action-result";
@@ -119,19 +120,9 @@ export default function NuevoLeadModal({
     <Modal
       open={open}
       onClose={crear.isPending ? () => undefined : onClose}
-      className="max-w-lg"
+      className="sm:max-w-lg"
       header={
-        <div className="flex items-start gap-3 px-5 py-4 pr-12">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400">
-            <Icon name="mdi:account-plus-outline" size={22} />
-          </span>
-          <div>
-            <h3 className="text-base font-semibold text-gray-800 dark:text-white/90">Nuevo lead</h3>
-            <p className="mt-1 text-theme-sm text-gray-500 dark:text-gray-400">
-              Registro manual — entra al pipeline como Nuevo.
-            </p>
-          </div>
-        </div>
+        <ModalHeading icon="mdi:account-plus-outline" title="Nuevo lead" description="Registro manual — entra al pipeline como Nuevo." />
       }
       footer={
         <ModalFooter error={error}>
@@ -201,7 +192,6 @@ export default function NuevoLeadModal({
           </Label>
           <Select
             id="nuevo-lead-fuente"
-            compact
             value={fuente}
             placeholder="Sin especificar"
             options={FUENTES_LEAD_MANUAL.map((f) => ({ value: f.value, label: f.label }))}
@@ -212,7 +202,6 @@ export default function NuevoLeadModal({
           <Label htmlFor="nuevo-lead-tipo">Tipo</Label>
           <Select
             id="nuevo-lead-tipo"
-            compact
             value={tipoLead}
             placeholder="Sin clasificar"
             options={TIPOS_LEAD_INMOBILIARIA.map((t) => ({ value: t, label: ETIQUETA_TIPO_LEAD[t] ?? t }))}
@@ -235,7 +224,6 @@ export default function NuevoLeadModal({
           {puedeAsignar ? (
             <SelectSearch
               id="nuevo-lead-asesor"
-              compact
               value={asignadoUsuarioId}
               options={opcionesAsesor}
               placeholder={asignablesQuery.isLoading ? "Cargando…" : "Sin asignar (pool)"}
@@ -243,7 +231,7 @@ export default function NuevoLeadModal({
               onChange={setAsignadoUsuarioId}
             />
           ) : (
-            <p className="flex h-9 items-center gap-1.5 text-theme-sm text-gray-600 dark:text-gray-300">
+            <p className="flex h-11 items-center gap-1.5 text-sm text-gray-600 dark:text-gray-300">
               <Icon name="mdi:account-check-outline" size={16} className="text-gray-400" />
               Tú
             </p>
@@ -254,7 +242,6 @@ export default function NuevoLeadModal({
             <Label htmlFor="nuevo-lead-inmueble">Inmueble de interés</Label>
             <SelectSearch
               id="nuevo-lead-inmueble"
-              compact
               value={inmuebleInteresId}
               options={opcionesInmueble}
               placeholder={

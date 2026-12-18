@@ -1,5 +1,6 @@
 "use client";
 
+import Button from "@/src/components/ui/button/Button";
 import {
   createContext,
   useCallback,
@@ -13,7 +14,6 @@ import {
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { puedeVerConfiguracion } from "@/src/lib/permisos";
-import Link from "next/link";
 import type { Driver, DriveStep } from "driver.js";
 import { toast } from "sonner";
 import { Icon } from "@/src/components/ui/Icon";
@@ -209,6 +209,19 @@ export default function GuideProvider({
                 expanded.push(toggle);
               }
             }
+            // La cabecera fija taparía un objetivo que quedó arriba del todo.
+            const target = s.target ? visible(s.target) : undefined;
+            const header = visible('[data-tour="app-header"]');
+            if (target && header && !header.contains(target) && header.contains(
+              document.elementFromPoint(
+                target.getBoundingClientRect().left + 8,
+                Math.max(target.getBoundingClientRect().top, 0) + 4,
+              ),
+            ))
+              window.scrollBy({
+                top: target.getBoundingClientRect().top - header.getBoundingClientRect().bottom - 16,
+                behavior: "instant",
+              });
           },
         }));
         // Los pasos sin objetivo o con un control no disponible se explican en el centro.
@@ -339,7 +352,7 @@ export default function GuideProvider({
         !storage.welcomeSeen &&
         pathname !== "/ayuda" && (
           <aside
-            className="fixed bottom-4 left-4 right-4 z-[100000] max-w-sm rounded-2xl border border-brand-100 bg-white p-4 shadow-lg sm:left-auto sm:right-6 dark:border-gray-700 dark:bg-gray-900"
+            className="fixed bottom-4 inset-s-4 inset-e-4 z-[100000] max-w-sm rounded-2xl border border-gray-200 bg-white p-4 shadow-theme-lg sm:inset-s-auto sm:inset-e-6 dark:border-gray-800 dark:bg-[#1E2635]"
             aria-label="Bienvenida al CRM"
           >
             <div className="flex items-start gap-3">
@@ -352,25 +365,13 @@ export default function GuideProvider({
                 <p className="font-semibold text-gray-800 dark:text-white">
                   Conoce tu CRM, paso a paso
                 </p>
-                <p className="mt-1 text-theme-sm text-gray-500 dark:text-gray-400">
+                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
                   Elige una tarea y aprende a usarla a tu ritmo. Puedes repetir
                   las guías cuando quieras.
                 </p>
-                <div className="mt-3 flex gap-4 text-theme-sm">
-                  <Link
-                    href="/ayuda"
-                    onClick={dismissWelcome}
-                    className="font-medium text-brand-600 dark:text-brand-400"
-                  >
-                    Ver recorridos
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={dismissWelcome}
-                    className="text-gray-500 dark:text-gray-400"
-                  >
-                    Más adelante
-                  </button>
+                <div className="mt-3 flex flex-wrap gap-3">
+                  <Button href="/ayuda" size="sm" onClick={dismissWelcome}>Ver recorridos</Button>
+                  <Button variant="outline" size="sm" onClick={dismissWelcome}>Más adelante</Button>
                 </div>
               </div>
             </div>
@@ -378,25 +379,21 @@ export default function GuideProvider({
         )}
       {busy && (
         <div
-          className="fixed bottom-4 right-4 z-[100001] rounded-xl bg-gray-900 px-4 py-3 text-sm text-white shadow-lg"
+          className="fixed bottom-4 inset-e-4 z-[100001] rounded-xl bg-gray-900 px-4 py-3 text-sm text-white shadow-theme-lg"
           role="status"
         >
           Preparando recorrido…{" "}
-          <button
-            type="button"
-            className="ml-3 underline"
-            onClick={() => {
+          <Button variant="link" size="sm" onClick={() => {
               pending.current?.abort();
               setBusy(false);
-            }}
-          >
+            }} className="ms-3 text-white underline dark:text-white">
             Cancelar
-          </button>
+          </Button>
         </div>
       )}
       {selectedGuide && !busy && (
         <aside
-          className="fixed bottom-4 left-4 right-4 z-[100000] rounded-xl border border-brand-200 bg-white p-4 shadow-lg sm:left-auto sm:right-6 sm:max-w-md dark:border-gray-700 dark:bg-gray-900"
+          className="fixed bottom-4 inset-s-4 inset-e-4 z-[100000] rounded-xl border border-gray-200 bg-white p-4 shadow-theme-lg sm:inset-s-auto sm:inset-e-6 sm:max-w-md dark:border-gray-800 dark:bg-[#1E2635]"
           aria-label="Elegir registro para el recorrido"
           role="status"
         >
@@ -410,13 +407,9 @@ export default function GuideProvider({
               ? "Abre su ficha y entra en Editar; la guía comenzará automáticamente."
               : "La guía comenzará automáticamente al abrir su detalle."}
           </p>
-          <button
-            type="button"
-            onClick={() => setSelection(null)}
-            className="mt-2 text-sm font-medium text-brand-600 dark:text-brand-400"
-          >
+          <Button variant="link" size="sm" onClick={() => setSelection(null)} className="mt-2">
             Cancelar recorrido
-          </button>
+          </Button>
         </aside>
       )}
       {children}

@@ -25,9 +25,9 @@ export default function ConsultarEstadoEliminacionForm() {
   return (
     <form
       onSubmit={consultar}
-      className="space-y-3 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03]"
+      className="space-y-3 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/3"
     >
-      <label htmlFor="codigo-eliminacion" className="block text-theme-sm font-medium text-gray-800 dark:text-white/90">
+      <label htmlFor="codigo-eliminacion" className="block text-sm font-medium text-gray-800 dark:text-white/90">
         Código de confirmación
       </label>
       <Input
@@ -37,7 +37,7 @@ export default function ConsultarEstadoEliminacionForm() {
         placeholder="Pega aquí el código que te enviaron"
         autoComplete="off"
       />
-      {error ? <p className="text-theme-xs text-error-500">{error}</p> : null}
+      {error ? <p className="text-xs text-red-500">{error}</p> : null}
       <Button type="submit" size="sm">
         Ver estado
       </Button>

@@ -85,16 +85,16 @@ export default function NotificationPermissionCard() {
 
   if (permiso === "no-soportado") {
     return (
-      <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+      <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-6 dark:border-gray-800 dark:bg-white/3">
         <div className="flex items-start gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-500 dark:bg-brand-500/15 dark:text-brand-400">
             <Icon name="mdi:cellphone" size={18} />
           </span>
           <div className="min-w-0">
-            <p className="text-theme-sm font-medium text-gray-800 dark:text-white/90">
+            <p className="text-sm font-medium text-gray-800 dark:text-white/90">
               Notificaciones en este dispositivo
             </p>
-            <p className="mt-1 max-w-md text-theme-xs text-gray-500 dark:text-gray-400">
+            <p className="mt-1 max-w-md text-xs text-gray-500 dark:text-gray-400">
               En iPhone: toca Compartir, elige &quot;Agregar a pantalla de inicio&quot; y abre el CRM
               desde ese icono. En Android, usa Chrome y activa el permiso cuando se solicite.
             </p>
@@ -105,17 +105,17 @@ export default function NotificationPermissionCard() {
   }
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+    <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-6 dark:border-gray-800 dark:bg-white/3">
       <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-500 dark:bg-brand-500/15 dark:text-brand-400">
             <Icon name="mdi:bell-ring-outline" size={18} />
           </span>
           <div className="min-w-0">
-            <p className="text-theme-sm font-medium text-gray-800 dark:text-white/90">
+            <p className="text-sm font-medium text-gray-800 dark:text-white/90">
               Notificaciones del sistema
             </p>
-            <p className="mt-1 max-w-md text-theme-xs text-gray-500 dark:text-gray-400">
+            <p className="mt-1 max-w-md text-xs text-gray-500 dark:text-gray-400">
               WhatsApp, leads y recordatorios de agenda
               {soportaWebPush()
                 ? " — también con el CRM cerrado o en segundo plano."
@@ -129,7 +129,7 @@ export default function NotificationPermissionCard() {
 
         {permiso === "granted" ? (
           <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <span className="flex items-center gap-1.5 text-theme-xs font-medium text-success-600 dark:text-success-500">
+            <span className="flex items-center gap-1.5 text-xs font-medium text-green-600 dark:text-green-500">
               <Icon name="mdi:check-circle" size={16} />
               Activadas
             </span>
@@ -147,7 +147,7 @@ export default function NotificationPermissionCard() {
             ) : null}
           </div>
         ) : permiso === "denied" ? (
-          <span className="shrink-0 text-theme-xs text-gray-400">
+          <span className="shrink-0 text-xs text-gray-400">
             Bloqueadas — habilítalas en los ajustes del navegador para este sitio.
           </span>
         ) : (

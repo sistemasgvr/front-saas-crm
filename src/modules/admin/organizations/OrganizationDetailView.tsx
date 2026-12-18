@@ -50,23 +50,23 @@ export default function OrganizationDetailView({ id }: { id: string }) {
         )}
       </PageHeader>
 
-      <div className="flex items-center gap-4 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+      <div className="flex items-center gap-4 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3">
         <Avatar name={org.nombre} src={org.logoUrl} shape="rounded" size="xl" icon="mdi:office-building-outline" />
         <div className="min-w-0">
           <p className="truncate text-lg font-semibold text-gray-800 dark:text-white/90">{org.nombre}</p>
-          <p className="truncate text-theme-sm text-gray-500">{org.slug}</p>
+          <p className="truncate text-sm text-gray-500">{org.slug}</p>
           <div className="mt-2">
             <StatusBadge active={org.estado === 1} activeLabel="Activa" inactiveLabel="Desactivada" />
           </div>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+      <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/3">
         <h2 className="mb-5 text-lg font-semibold text-gray-800 dark:text-white/90">Datos</h2>
         <EditOrganizationForm org={org} />
       </div>
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+      <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/3">
         <h2 className="mb-5 text-lg font-semibold text-gray-800 dark:text-white/90">Módulos</h2>
         <ModulesMatrix organizacionId={org.id} activa={org.estado === 1} modulos={modulesQuery.data ?? []} />
       </div>

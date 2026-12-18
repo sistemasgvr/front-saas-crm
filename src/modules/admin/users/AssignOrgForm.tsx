@@ -46,7 +46,7 @@ export default function AssignOrgForm({
 
   if (options.length === 0) {
     return (
-      <p className="text-theme-sm text-gray-500">
+      <p className="text-sm text-gray-500">
         {cargandoEmpresas ? "Cargando empresas…" : "No hay empresas disponibles para asignar."}
       </p>
     );

@@ -1,10 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useId, useState } from "react";
 import Badge, { type BadgeColor } from "@/src/components/ui/badge/Badge";
 import HelpTooltip from "@/src/components/ui/HelpTooltip";
 import { Icon } from "@/src/components/ui/Icon";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/src/components/tailadmin/collapsible";
+import { ChevronDownIcon } from "@/src/components/tailadmin/icons";
 
 export default function CollapsibleSection({
   title,
@@ -29,66 +30,53 @@ export default function CollapsibleSection({
   defaultOpen?: boolean;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
-  const panelId = useId();
-
-  const toggle = () => setOpen((prev) => !prev);
-
   return (
-    <div data-tour-section={title} className="overflow-visible rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
-      <div className="flex items-start gap-2 p-4 md:p-5">
-        <button
-          type="button"
-          onClick={toggle}
-          aria-expanded={open}
-          aria-controls={panelId}
-          className="flex min-w-0 flex-1 items-start gap-3 text-left transition"
-        >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 dark:bg-gray-800">
-            <Icon name={icon} size={18} className="text-gray-600 dark:text-gray-300" />
+    <Collapsible
+      defaultOpen={defaultOpen}
+      data-tour-section={title}
+      className="group/section rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3"
+    >
+      <div className="flex items-center gap-2 p-4 sm:px-6">
+        <CollapsibleTrigger className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg text-start outline-hidden focus-visible:ring-3 focus-visible:ring-brand-500/20">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800">
+            <Icon name={icon} size={20} className="text-gray-800 dark:text-white/90" />
           </span>
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-semibold text-gray-800 dark:text-white/90">{title}</h2>
+          <span className="min-w-0 flex-1">
+            <span className="flex flex-wrap items-center gap-2">
+              <span role="heading" aria-level={2} className="text-base font-medium text-gray-800 dark:text-white/90">
+                {title}
+              </span>
               {badge ? (
                 <Badge color={badgeColor} size="sm">
                   {badge}
                 </Badge>
               ) : null}
-            </div>
-            {open && description ? (
-              <p className="mt-0.5 text-theme-xs text-gray-500 dark:text-gray-400">{description}</p>
-            ) : preview ? (
-              <p className="mt-0.5 truncate text-theme-sm text-gray-500 dark:text-gray-400">{preview}</p>
-            ) : description ? (
-              <p className="mt-0.5 truncate text-theme-xs text-gray-500 dark:text-gray-400">{description}</p>
+            </span>
+            {preview || description ? (
+              <span className="mt-0.5 block truncate text-sm text-gray-500 group-data-open/section:whitespace-normal dark:text-gray-400">
+                {preview ? (
+                  <>
+                    <span className="group-data-open/section:hidden">{preview}</span>
+                    {description ? <span className="hidden group-data-open/section:inline">{description}</span> : null}
+                  </>
+                ) : (
+                  description
+                )}
+              </span>
             ) : null}
-          </div>
-        </button>
-        {help ? (
-          <div className="mt-1 shrink-0">
-            <HelpTooltip content={help} placement="bottom" align="end" />
-          </div>
-        ) : null}
-        <button
-          type="button"
-          onClick={toggle}
-          aria-expanded={open}
-          aria-controls={panelId}
-          aria-label={open ? `Cerrar ${title}` : `Abrir ${title}`}
-          className="mt-1 shrink-0 rounded-md p-0.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/10 dark:hover:text-gray-300"
+          </span>
+        </CollapsibleTrigger>
+        {help ? <HelpTooltip content={help} placement="bottom" align="end" /> : null}
+        <CollapsibleTrigger
+          aria-label={`Abrir o cerrar ${title}`}
+          className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gray-500 outline-hidden hover:bg-gray-50 focus-visible:ring-3 focus-visible:ring-brand-500/20 dark:text-gray-400 dark:hover:bg-white/5"
         >
-          <Icon name={open ? "mdi:chevron-up" : "mdi:chevron-down"} size={22} />
-        </button>
+          <ChevronDownIcon className="size-5 transition-transform duration-200 group-data-open/section:rotate-180" />
+        </CollapsibleTrigger>
       </div>
-      {open ? (
-        <div
-          id={panelId}
-          className="border-t border-gray-100 px-4 pb-4 pt-4 dark:border-gray-800 md:px-5 md:pb-5"
-        >
-          {children}
-        </div>
-      ) : null}
-    </div>
+      <CollapsibleContent>
+        <div className="border-t border-gray-100 p-4 sm:p-6 dark:border-gray-800">{children}</div>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }

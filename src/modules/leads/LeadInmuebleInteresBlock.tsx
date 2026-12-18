@@ -61,7 +61,7 @@ export default function LeadInmuebleInteresBlock({
   return (
     <div data-tour="lead-property" className="mt-5 border-t border-gray-100 pt-5 dark:border-gray-800">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="flex items-center gap-1.5 text-theme-sm font-semibold text-gray-800 dark:text-white/90">
+        <p className="flex items-center gap-1.5 text-sm font-semibold text-gray-800 dark:text-white/90">
           <Icon
             name="mdi:home-city-outline"
             size={18}
@@ -129,7 +129,7 @@ export default function LeadInmuebleInteresBlock({
           {inmueblesHabilitado ? (
             <Link
               href={`/inmuebles/${inmuebleInteres.id}`}
-              className="inline-flex max-w-full items-center gap-1.5 text-theme-sm font-medium text-brand-600 hover:underline dark:text-brand-400"
+              className="inline-flex max-w-full items-center gap-1.5 text-sm font-medium text-brand-600 hover:underline dark:text-brand-400"
             >
               <Icon name="mdi:home-outline" size={16} className="shrink-0" />
               <span className="truncate">
@@ -137,13 +137,13 @@ export default function LeadInmuebleInteresBlock({
               </span>
             </Link>
           ) : (
-            <p className="text-theme-sm text-gray-700 dark:text-gray-200">
+            <p className="text-sm text-gray-700 dark:text-gray-200">
               {etiquetaInmueble(inmuebleInteres)}
             </p>
           )}
         </div>
       ) : (
-        <p className="text-theme-sm text-gray-500 dark:text-gray-400">
+        <p className="text-sm text-gray-500 dark:text-gray-400">
           Sin inmueble vinculado
         </p>
       )}

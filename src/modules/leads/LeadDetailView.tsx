@@ -86,10 +86,10 @@ function Campo({
         <Icon name={icon} size={compact ? 16 : 18} />
       </span>
       <div className="min-w-0">
-        <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+        <p className="text-xs text-gray-500 dark:text-gray-400">
           {label}
         </p>
-        <p className="break-words text-theme-sm text-gray-800 dark:text-white/90">
+        <p className="break-words text-sm text-gray-800 dark:text-white/90">
           {value}
         </p>
       </div>
@@ -109,7 +109,7 @@ function SeccionFija({
   children: ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03] md:p-5">
+    <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/3 md:p-5">
       <div className="mb-4 flex items-start gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 dark:bg-brand-500/10">
           <Icon
@@ -123,7 +123,7 @@ function SeccionFija({
             {title}
           </h2>
           {description ? (
-            <p className="mt-0.5 text-theme-xs text-gray-500 dark:text-gray-400">
+            <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
               {description}
             </p>
           ) : null}
@@ -177,16 +177,16 @@ export default function LeadDetailView({
       leadQuery.error instanceof Error ? leadQuery.error.message : "";
     if (message.toLowerCase().includes("no encontrado")) {
       return (
-        <div className="rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+        <div className="rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/3">
           <h1 className="text-lg font-semibold text-gray-800 dark:text-white/90">
             Lead no encontrado
           </h1>
-          <p className="mt-1 text-theme-sm text-gray-500 dark:text-gray-400">
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
             El lead no existe o ya no está disponible en tu organización.
           </p>
           <Link
             href="/leads"
-            className="mt-4 inline-flex items-center gap-1 text-theme-sm text-brand-600 hover:underline dark:text-brand-400"
+            className="mt-4 inline-flex items-center gap-1 text-sm text-brand-600 hover:underline dark:text-brand-400"
           >
             <Icon name="mdi:chevron-left" size={18} />
             Volver a Leads
@@ -215,13 +215,13 @@ export default function LeadDetailView({
     <div data-tour="lead-detail" className="space-y-4">
       <Link
         href="/leads"
-        className="inline-flex items-center gap-1 text-theme-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+        className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
       >
         <Icon name="mdi:chevron-left" size={18} />
         Volver a Leads
       </Link>
 
-      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03] md:p-5">
+      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/3 md:p-5">
         <Avatar name={nombre} size="xl" />
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-1.5">
@@ -256,7 +256,7 @@ export default function LeadDetailView({
             <OrigenLeadBadge origen={lead.origen} />
           </div>
           <div className="mt-2 flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:gap-x-5">
-            <span className="inline-flex items-center gap-1.5 text-theme-sm text-gray-600 dark:text-gray-300">
+            <span className="inline-flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-300">
               <Icon
                 name="mdi:email-outline"
                 size={16}
@@ -265,7 +265,7 @@ export default function LeadDetailView({
               {lead.email ?? "Sin email"}
             </span>
             {lead.telefono ? (
-              <span className="inline-flex items-center gap-1.5 text-theme-sm text-gray-600 dark:text-gray-300">
+              <span className="inline-flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-300">
                 <Icon
                   name="mdi:phone-outline"
                   size={16}
@@ -274,7 +274,7 @@ export default function LeadDetailView({
                 {lead.telefono}
               </span>
             ) : null}
-            <span className="inline-flex items-center gap-1.5 text-theme-sm text-gray-500 dark:text-gray-400">
+            <span className="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400">
               <Icon
                 name="mdi:calendar-clock-outline"
                 size={16}
@@ -294,18 +294,18 @@ export default function LeadDetailView({
         <div data-tour="lead-assignment" className="flex flex-col gap-4 border-t border-gray-100 pt-5 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800">
           <div className="flex flex-wrap items-center gap-3">
             {lead.asignado ? (
-              <span className="inline-flex items-center gap-1.5 text-theme-sm text-gray-700 dark:text-gray-200">
+              <span className="inline-flex items-center gap-1.5 text-sm text-gray-700 dark:text-gray-200">
                 <Icon
                   name="mdi:account-check-outline"
                   size={16}
-                  className="shrink-0 text-success-500"
+                  className="shrink-0 text-green-500"
                 />
                 Asignado a{" "}
                 <span className="font-medium">{lead.asignado.nombre}</span>
                     <AsignadoInactivoAviso asignado={lead.asignado} />
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 text-theme-sm text-warning-500">
+              <span className="inline-flex items-center gap-1.5 text-sm text-amber-500">
                 <Icon
                   name="mdi:account-question-outline"
                   size={16}
@@ -375,7 +375,7 @@ export default function LeadDetailView({
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
-              <p className="flex items-center gap-1.5 text-theme-sm font-semibold text-gray-800 dark:text-white/90">
+              <p className="flex items-center gap-1.5 text-sm font-semibold text-gray-800 dark:text-white/90">
                 <Icon
                   name={
                     ICONO_TIPO_ACCION[lead.proximaAccion.tipo] ??
@@ -387,10 +387,10 @@ export default function LeadDetailView({
                 {ETIQUETA_TIPO_ACCION[lead.proximaAccion.tipo] ??
                   lead.proximaAccion.tipo}
               </p>
-              <p className="mt-1 text-theme-sm text-gray-700 dark:text-gray-200">
+              <p className="mt-1 text-sm text-gray-700 dark:text-gray-200">
                 {lead.proximaAccion.titulo}
               </p>
-              <p className="mt-0.5 text-theme-xs text-gray-500 dark:text-gray-400">
+              <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
                 {formatearFecha(lead.proximaAccion.programadaEn)}
                 {lead.proximaAccion.origen === "visita"
                   ? " · Visita de pipeline"
@@ -400,7 +400,7 @@ export default function LeadDetailView({
             <div className="flex flex-wrap gap-2">
               <Link
                 href="/agenda"
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-theme-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:bg-transparent dark:text-gray-200 dark:hover:bg-white/5"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:bg-transparent dark:text-gray-200 dark:hover:bg-white/5"
               >
                 <Icon name="mdi:calendar-month-outline" size={16} />
                 Ver en agenda
@@ -408,7 +408,7 @@ export default function LeadDetailView({
               {lead.proximaAccion.origen === "visita" ? (
                 <a
                   href="#visitas-agenda"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-500 px-3 py-2 text-theme-sm font-medium text-white transition hover:bg-brand-600"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-500 px-3 py-2 text-sm font-medium text-white transition hover:bg-brand-600"
                 >
                   Ver detalle
                 </a>
@@ -453,7 +453,7 @@ export default function LeadDetailView({
           defaultOpen={respuestas.length > 0 && respuestas.length <= 6}
         >
           {respuestas.length === 0 ? (
-            <p className="text-theme-sm text-gray-500 dark:text-gray-400">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               No hay respuestas de formulario guardadas para este lead.
             </p>
           ) : (
@@ -480,7 +480,7 @@ export default function LeadDetailView({
         >
           <div className="space-y-5">
             <div>
-              <p className="mb-3 text-theme-xs font-medium uppercase tracking-wide text-gray-400">
+              <p className="mb-3 text-xs font-medium uppercase tracking-wide text-gray-400">
                 Publicidad
               </p>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -511,7 +511,7 @@ export default function LeadDetailView({
               </div>
             </div>
             <div className="border-t border-gray-100 pt-4 dark:border-gray-800">
-              <p className="mb-3 text-theme-xs font-medium uppercase tracking-wide text-gray-400">
+              <p className="mb-3 text-xs font-medium uppercase tracking-wide text-gray-400">
                 Trazabilidad
               </p>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

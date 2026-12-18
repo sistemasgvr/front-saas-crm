@@ -5,8 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import Badge from "@/src/components/ui/badge/Badge";
 import { Icon } from "@/src/components/ui/Icon";
-import { Spinner } from "@/src/components/ui/Spinner";
-import { DropdownItem } from "@/src/components/ui/dropdown/DropdownItem";
+import { DropdownMenuItem } from "@/src/components/tailadmin/dropdown";
+import TableAction from "@/src/components/ui/TableAction";
 import { queryKeys } from "@/src/lib/query/keys";
 import { useAppMutation } from "@/src/lib/query/use-app-mutation";
 import { solicitarPermisoLlamadaAction as solicitarPermisoLlamadaActionResult } from "./actions";
@@ -105,25 +105,23 @@ export function ChatCallControls({
     return (
       <>
         {puedeLlamar ? (
-          <DropdownItem
+          <DropdownMenuItem
             onClick={() => void llamar()}
-            className="flex items-center gap-2.5 px-3 py-2.5 text-theme-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5"
           >
-            <Icon name="mdi:phone" size={18} className="text-gray-500" />
+            <Icon name="mdi:phone" size={20} />
             {llamando ? "Llamando…" : "Llamar por WhatsApp"}
-          </DropdownItem>
+          </DropdownMenuItem>
         ) : (
-          <DropdownItem
+          <DropdownMenuItem
             onClick={() => {
               if (!puedeSolicitar) return;
               onMenuClose?.();
               solicitar.mutate();
             }}
-            className="flex items-center gap-2.5 px-3 py-2.5 text-theme-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5"
           >
-            <Icon name="mdi:phone-plus" size={18} className="text-gray-500" />
+            <Icon name="mdi:phone-plus" size={20} />
             Pedir permiso de llamada
-          </DropdownItem>
+          </DropdownMenuItem>
         )}
       </>
     );
@@ -135,31 +133,22 @@ export function ChatCallControls({
         {badge.label}
       </span>
       {puedeLlamar ? (
-        <button
-          type="button"
-          disabled={llamando}
+        <TableAction
+          icon="mdi:phone"
+          label={`Llamar por WhatsApp · ${badge.label}`}
+          loading={llamando}
           onClick={() => void llamar()}
-          className="flex h-10 w-10 items-center justify-center rounded-full text-success-600 transition-colors hover:bg-success-500/10 disabled:opacity-50 dark:text-success-400 dark:hover:bg-success-500/15"
-          aria-label="Llamar por WhatsApp"
-          title={`Llamar · ${badge.label}`}
-        >
-          {llamando ? <Spinner size={18} /> : <Icon name="mdi:phone" size={22} />}
-        </button>
+          className="size-10 text-green-600 hover:bg-green-50 hover:text-green-600 dark:text-green-400 dark:hover:bg-green-500/15 dark:hover:text-green-400"
+        />
       ) : (
-        <button
-          type="button"
-          disabled={!puedeSolicitar || solicitar.isPending || permisoQuery.isLoading}
+        <TableAction
+          icon="mdi:phone-plus"
+          label="Pedir permiso de llamada"
+          disabled={!puedeSolicitar || permisoQuery.isLoading}
+          loading={solicitar.isPending}
           onClick={() => solicitar.mutate()}
-          className="flex h-10 w-10 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 disabled:opacity-50 dark:text-gray-400 dark:hover:bg-white/5"
-          aria-label="Pedir permiso de llamada"
-          title="Pedir permiso de llamada"
-        >
-          {solicitar.isPending ? (
-            <Spinner size={18} />
-          ) : (
-            <Icon name="mdi:phone-plus" size={22} />
-          )}
-        </button>
+          className="size-10"
+        />
       )}
       {!permisoQuery.isLoading ? (
         <Badge color={badge.color} size="sm" className="hidden lg:inline-flex">

@@ -71,8 +71,8 @@ export default function PipelineTimeline({
   const ordenDesc = filas;
 
   return (
-    <div className="relative pl-1">
-      <div className="absolute top-1 bottom-1 left-[15px] w-px bg-gray-200 dark:bg-gray-800" />
+    <div className="relative ps-1">
+      <div className="absolute top-1 bottom-1 inset-s-[15px] w-px bg-gray-200 dark:bg-gray-800" />
       <ul className="space-y-3">
         {ordenDesc.map((fila) => (
           <li key={fila.id} className="relative flex gap-3">
@@ -107,12 +107,12 @@ export default function PipelineTimeline({
                   />
                 </div>
               ) : (
-                <p className="text-theme-sm font-medium text-gray-700 dark:text-gray-200">
+                <p className="text-sm font-medium text-gray-700 dark:text-gray-200">
                   Lead creado
                 </p>
               )}
               {fila.motivoCierre && (
-                <p className="mt-1 text-theme-xs text-gray-500 dark:text-gray-400">
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                   Motivo:{" "}
                   <span className="font-medium text-gray-600 dark:text-gray-300">
                     {fila.motivoCierre}
@@ -120,7 +120,7 @@ export default function PipelineTimeline({
                 </p>
               )}
               {fila.nota && (
-                <p className="mt-0.5 text-theme-xs italic text-gray-400 dark:text-gray-500">
+                <p className="mt-0.5 text-xs italic text-gray-400 dark:text-gray-500">
                   “{fila.nota}”
                 </p>
               )}
@@ -129,7 +129,7 @@ export default function PipelineTimeline({
                   {Object.entries(fila.metadata).map(([clave, valor]) => (
                     <li
                       key={clave}
-                      className="text-theme-xs text-gray-500 dark:text-gray-400"
+                      className="text-xs text-gray-500 dark:text-gray-400"
                     >
                       <span className="font-medium text-gray-600 dark:text-gray-300">
                         {etiquetaMetadata(clave)}:
@@ -140,7 +140,7 @@ export default function PipelineTimeline({
                 </ul>
               )}
               {fila.visita && (
-                <div className="mt-1.5 space-y-1 rounded-lg bg-brand-50/50 px-2.5 py-2 text-theme-xs text-gray-600 dark:bg-brand-500/5 dark:text-gray-300">
+                <div className="mt-1.5 space-y-1 rounded-lg bg-brand-50/50 px-2.5 py-2 text-xs text-gray-600 dark:bg-brand-500/5 dark:text-gray-300">
                   <p>
                     <span className="font-medium">Visita:</span>{" "}
                     {new Date(fila.visita.programadaEn).toLocaleString(
@@ -190,7 +190,7 @@ export default function PipelineTimeline({
                 </div>
               )}
               {fila.calificacion && (
-                <div className="mt-1.5 rounded-lg bg-gray-50 px-2.5 py-2 text-theme-xs text-gray-600 dark:bg-white/5 dark:text-gray-300">
+                <div className="mt-1.5 rounded-lg bg-gray-50 px-2.5 py-2 text-xs text-gray-600 dark:bg-white/5 dark:text-gray-300">
                   {fila.calificacion.zona && (
                     <p>Zona: {fila.calificacion.zona}</p>
                   )}
@@ -202,7 +202,7 @@ export default function PipelineTimeline({
                   )}
                 </div>
               )}
-              <p className="mt-1 text-theme-xs text-gray-400">
+              <p className="mt-1 text-xs text-gray-400">
                 {fila.usuario?.nombre ?? "Sistema"} ·{" "}
                 <span title={formatearFechaCompleta(fila.fechaCreacion)}>
                   {formatearRelativo(fila.fechaCreacion)}

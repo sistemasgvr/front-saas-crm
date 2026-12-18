@@ -19,13 +19,13 @@ interface MobileCardProps {
 
 /**
  * Fila de tabla en formato tarjeta para pantallas chicas. Patrón: la tabla va
- * en `<div className="hidden md:block">` y las tarjetas en
- * `<div className="space-y-3 md:hidden">`.
+ * en `<div className={desktopTableClass}>` y las tarjetas en
+ * `<div className={mobileCardsClass}>`.
  */
 export default function MobileCard({ header, aside, fields = [], actions, className = "" }: MobileCardProps) {
   return (
     <article
-      className={`rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03] ${className}`}
+      className={`rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/3 ${className}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">{header}</div>
@@ -33,11 +33,11 @@ export default function MobileCard({ header, aside, fields = [], actions, classN
       </div>
 
       {fields.length > 0 && (
-        <dl className="mt-3 space-y-2 text-theme-sm text-gray-600 dark:text-gray-300">
+        <dl className="mt-3 space-y-2 text-sm text-gray-600 dark:text-gray-300">
           {fields.map((field) => (
             <div key={field.label} className="flex items-center justify-between gap-3">
               <dt className="shrink-0 text-gray-400">{field.label}</dt>
-              <dd className="flex min-w-0 justify-end text-right">{field.value}</dd>
+              <dd className="flex min-w-0 justify-end text-end">{field.value}</dd>
             </div>
           ))}
         </dl>
@@ -51,3 +51,8 @@ export default function MobileCard({ header, aside, fields = [], actions, classN
     </article>
   );
 }
+
+/** Tarjetas en móvil y, de a dos, en tablet; la tabla completa necesita escritorio. */
+export const mobileCardsClass =
+  "space-y-3 md:grid md:grid-cols-2 md:gap-3 md:space-y-0 lg:hidden md:[&>:only-child]:col-span-2";
+export const desktopTableClass = "hidden lg:block";

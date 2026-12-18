@@ -12,12 +12,12 @@ const CONTACTO = "sistemas.gvrpe@gmail.com";
 
 export default function EliminacionDatosPage() {
   return (
-    <article className="space-y-6 text-theme-sm leading-relaxed text-gray-700 dark:text-gray-300">
+    <article className="space-y-6 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
       <div>
         <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">
           Eliminación de datos
         </h1>
-        <p className="mt-2 text-theme-xs text-gray-500">
+        <p className="mt-2 text-xs text-gray-500">
           Cómo pedir que borremos los datos personales vinculados a nuestra app.
         </p>
       </div>
@@ -32,7 +32,7 @@ export default function EliminacionDatosPage() {
           localiza nuestra app y solicita quitarla o eliminar la actividad asociada.
         </p>
         <p>Cuando Facebook nos notifica esa solicitud, automáticamente:</p>
-        <ul className="list-disc space-y-1 pl-5">
+        <ul className="list-disc space-y-1 ps-5">
           <li>Cerramos tu sesión de conexión con Meta en el CRM.</li>
           <li>Eliminamos tokens y datos de tu usuario de Facebook vinculados a esa conexión.</li>
           <li>Te dejamos un código de confirmación para que puedas verificar el resultado.</li>
@@ -48,7 +48,7 @@ export default function EliminacionDatosPage() {
           tras pedir la eliminación, pégalo aquí para ver si ya se procesó:
         </p>
         <ConsultarEstadoEliminacionForm />
-        <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+        <p className="text-xs text-gray-500 dark:text-gray-400">
           Si no tienes el código, o el resultado no es el esperado, escríbenos a{" "}
           <a className="text-brand-600 underline dark:text-brand-400" href={`mailto:${CONTACTO}`}>
             {CONTACTO}

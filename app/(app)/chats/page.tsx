@@ -7,8 +7,8 @@ export default function ChatsPage() {
         <Icon name="mdi:whatsapp" size={32} className="text-gray-400" />
       </div>
       <div>
-        <p className="text-theme-sm font-medium text-gray-700 dark:text-gray-200">Elige una conversación</p>
-        <p className="text-theme-xs text-gray-400">Selecciona un chat de la lista para ver los mensajes.</p>
+        <p className="text-sm font-medium text-gray-700 dark:text-gray-200">Elige una conversación</p>
+        <p className="text-xs text-gray-400">Selecciona un chat de la lista para ver los mensajes.</p>
       </div>
     </div>
   );

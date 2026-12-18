@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
 import { ThemeProvider } from "@/src/context/ThemeContext";
 import { QueryProvider } from "@/src/lib/query/QueryProvider";
+import { TooltipProvider } from "@/src/components/tailadmin/tooltip";
 import { AppToaster } from "@/src/components/ui/Toaster";
 import "./globals.css";
 
@@ -25,10 +26,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es">
-      <body className={`${outfit.className} dark:bg-gray-900`}>
+      <body className={`relative isolate dark:bg-gray-900 ${outfit.className}`}>
         <ThemeProvider>
           <QueryProvider>
-            {children}
+            <TooltipProvider>{children}</TooltipProvider>
             <AppToaster />
           </QueryProvider>
         </ThemeProvider>

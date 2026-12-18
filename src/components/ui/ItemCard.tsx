@@ -19,13 +19,13 @@ interface ItemCardProps {
 /**
  * Tarjeta de una grilla de elementos (roles, recorridos…). Estilo de las
  * tarjetas del template TailAdmin: rounded-2xl, borde gris, fondo
- * white/[0.03] en oscuro. Agrúpalas con `grid gap-4 md:grid-cols-2 xl:grid-cols-3`.
+ * white/3 en oscuro. Agrúpalas con `grid gap-4 md:grid-cols-2 xl:grid-cols-3`.
  */
 export default function ItemCard({ title, icon, badges, aside, description, footer, dataTour }: ItemCardProps) {
   return (
     <article
       data-tour={dataTour}
-      className="flex flex-col rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"
+      className="flex flex-col rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
@@ -44,7 +44,7 @@ export default function ItemCard({ title, icon, badges, aside, description, foot
         {aside && <div className="flex shrink-0 items-center gap-1">{aside}</div>}
       </div>
 
-      {description && <p className="mt-3 text-theme-sm text-gray-500 dark:text-gray-400">{description}</p>}
+      {description && <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">{description}</p>}
 
       <div className="flex-1" />
 

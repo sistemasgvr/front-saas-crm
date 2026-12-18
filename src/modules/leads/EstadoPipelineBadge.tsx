@@ -16,7 +16,7 @@ export default function EstadoPipelineBadge({
   const meta = usePipelineMeta(tipoLead);
   return (
     <span
-      className={`inline-flex items-center justify-center gap-1 rounded-full px-2.5 py-0.5 text-theme-xs font-medium ${claseEstadoGestion(estado)}`}
+      className={`inline-flex items-center justify-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${claseEstadoGestion(estado)}`}
     >
       {etiquetaEstadoGestion(tipoLead, estado, meta.data)}
     </span>

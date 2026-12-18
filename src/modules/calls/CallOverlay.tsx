@@ -5,8 +5,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import Button from "@/src/components/ui/button/Button";
 import Input from "@/src/components/form/input/InputField";
+import Label from "@/src/components/form/Label";
 import Select from "@/src/components/form/Select";
 import Modal from "@/src/components/ui/modal/Modal";
+import ModalFooter from "@/src/components/ui/modal/ModalFooter";
+import ModalHeading from "@/src/components/ui/modal/ModalHeading";
 import { Icon } from "@/src/components/ui/Icon";
 import { Spinner } from "@/src/components/ui/Spinner";
 import { queryKeys } from "@/src/lib/query/keys";
@@ -298,22 +301,22 @@ export default function CallOverlay() {
     <>
       {visible ? (
         <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[100000] flex justify-center px-3 sm:bottom-6">
-          <div className="pointer-events-auto w-full max-w-md overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-lg dark:border-gray-700 dark:bg-gray-900">
+          <div className="pointer-events-auto w-full max-w-md overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-theme-lg dark:border-gray-800 dark:bg-[#1E2635]">
             <div className="flex items-center gap-3 border-b border-gray-100 px-4 py-3 dark:border-gray-800">
               <span
                 className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
                   fase === "ringing"
-                    ? "animate-pulse bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-400"
+                    ? "animate-pulse bg-green-50 text-green-600 dark:bg-green-500/15 dark:text-green-400"
                     : "bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400"
                 }`}
               >
                 <Icon name="mdi:phone" size={22} />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-theme-sm font-semibold text-gray-800 dark:text-white/90">
+                <p className="truncate text-sm font-semibold text-gray-800 dark:text-white/90">
                   {nombre}
                 </p>
-                <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+                <p className="text-xs text-gray-500 dark:text-gray-400">
                   {fase === "ringing" && "Llamada entrante"}
                   {fase === "connecting" && "Conectando…"}
                   {fase === "outgoing" && "Llamando…"}
@@ -324,7 +327,7 @@ export default function CallOverlay() {
             </div>
 
             {error ? (
-              <p className="border-b border-error-100 bg-error-50 px-4 py-2 text-theme-xs text-error-600 dark:border-error-500/20 dark:bg-error-500/10 dark:text-error-400">
+              <p className="border-b border-red-100 bg-red-50 px-4 py-2 text-xs text-red-600 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-400">
                 {error}
               </p>
             ) : null}
@@ -344,7 +347,7 @@ export default function CallOverlay() {
                 <Button
                   variant="primary"
                   size="sm"
-                  className="flex-1 !bg-success-500 hover:!bg-success-600"
+                  className="flex-1 bg-green-500 hover:bg-green-600 dark:bg-green-500 dark:hover:bg-green-600"
                   disabled={busy}
                   loading={busy}
                   onClick={() => void handleAccept()}
@@ -419,18 +422,11 @@ export default function CallOverlay() {
           setMotivo("");
         }}
         header={
-          <div className="pr-8">
-            <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-              Resumen de llamada
-            </h3>
-            <p className="mt-1 text-theme-sm text-gray-500 dark:text-gray-400">
-              Duración: {formatearDuracionSeg(postCall?.duracionSeg)}
-              {postCall?.nombreContacto ? ` · ${postCall.nombreContacto}` : ""}
-            </p>
-          </div>
+          <ModalHeading title="Resumen de llamada" description={<>Duración: {formatearDuracionSeg(postCall?.duracionSeg)}
+              {postCall?.nombreContacto ? ` · ${postCall.nombreContacto}` : ""}</>} />
         }
         footer={
-          <div className="flex justify-end gap-2">
+          <ModalFooter>
             <Button
               variant="outline"
               size="sm"
@@ -445,14 +441,14 @@ export default function CallOverlay() {
             <Button size="sm" loading={guardandoNota} onClick={() => void guardarPostCall()}>
               Guardar
             </Button>
-          </div>
+          </ModalFooter>
         }
       >
-        <div className="space-y-4 p-1">
+        <div className="space-y-5 px-6 py-2">
           <div>
-            <label className="mb-1.5 block text-theme-sm font-medium text-gray-700 dark:text-gray-300">
+            <Label>
               Motivo
-            </label>
+            </Label>
             <Select
               options={MOTIVOS_POST_LLAMADA.map((m) => ({
                 value: m.value,
@@ -464,9 +460,9 @@ export default function CallOverlay() {
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-theme-sm font-medium text-gray-700 dark:text-gray-300">
+            <Label>
               Nota
-            </label>
+            </Label>
             <Input
               type="text"
               value={nota}

@@ -53,12 +53,12 @@ const RESULTADO_CIERRE: Record<string, { icon: string; clase: string }> = {
   CERRADO_GANADO: {
     icon: "mdi:trophy-outline",
     clase:
-      "bg-success-50 text-success-700 dark:bg-success-500/10 dark:text-success-400",
+      "bg-green-50 text-green-700 dark:bg-green-500/10 dark:text-green-400",
   },
   CERRADO_PERDIDO: {
     icon: "mdi:close-circle-outline",
     clase:
-      "bg-error-50 text-error-700 dark:bg-error-500/10 dark:text-error-400",
+      "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400",
   },
   DESCARTADO: {
     icon: "mdi:cancel",
@@ -255,7 +255,7 @@ export default function LeadPipelinePanel({
       {puedeGestionar && !terminal ? (
         <div className="flex flex-wrap items-center gap-2">
           {necesitaClasificar && (
-            <p className="w-full text-theme-xs font-medium text-amber-700 dark:text-amber-400">
+            <p className="w-full text-xs font-medium text-amber-700 dark:text-amber-400">
               Clasifica el lead (Compra, Venta u Otro) antes de moverlo en el
               embudo.
             </p>
@@ -267,7 +267,7 @@ export default function LeadPipelinePanel({
                 type="button"
                 disabled={gestionar.isPending}
                 onClick={() => solicitarCambioTipo(tipo)}
-                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-theme-xs font-medium transition sm:flex-none sm:py-1.5 ${
+                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition sm:flex-none sm:py-1.5 ${
                   tipoLead === tipo
                     ? "bg-white text-brand-600 shadow-theme-xs dark:bg-gray-800 dark:text-brand-400"
                     : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
@@ -293,7 +293,7 @@ export default function LeadPipelinePanel({
       ) : !puedeGestionar ? (
         tipoLead && (
           <div className="flex items-center gap-2">
-            <span className="text-theme-sm text-gray-500 dark:text-gray-400">
+            <span className="text-sm text-gray-500 dark:text-gray-400">
               Tipo:
             </span>
             <Badge size="sm" color="light">
@@ -314,12 +314,12 @@ export default function LeadPipelinePanel({
           >
             <div className="flex items-center gap-2">
               <Icon name={resultado?.icon ?? "mdi:flag-outline"} size={20} />
-              <p className="text-theme-sm font-semibold">
+              <p className="text-sm font-semibold">
                 {etiquetaEstado(estadoGestion)}
               </p>
               {estadoGestionEn && (
                 <span
-                  className="text-theme-xs opacity-70"
+                  className="text-xs opacity-70"
                   title={formatearFechaCompleta(estadoGestionEn)}
                 >
                   · {formatearRelativo(estadoGestionEn)}
@@ -327,7 +327,7 @@ export default function LeadPipelinePanel({
               )}
             </div>
             {motivoCierre && (
-              <p className="mt-2 text-theme-xs opacity-90">
+              <p className="mt-2 text-xs opacity-90">
                 Motivo: <span className="font-medium">{motivoCierre}</span>
                 {notaCierre ? ` — ${notaCierre}` : ""}
               </p>
@@ -336,16 +336,12 @@ export default function LeadPipelinePanel({
             {puedeGestionar && esAdmin && (
               <div className="mt-3">
                 {!reabrirAbierto ? (
-                  <button
-                    type="button"
-                    onClick={() => setReabrirAbierto(true)}
-                    className="text-theme-xs underline underline-offset-2 opacity-80 hover:opacity-100"
-                  >
+                  <Button variant="link" size="sm" onClick={() => setReabrirAbierto(true)}>
                     Reabrir lead
-                  </button>
+                  </Button>
                 ) : (
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-theme-xs opacity-80">
+                    <span className="text-xs opacity-80">
                       Reabrir hacia:
                     </span>
                     {ESTADOS_REAPERTURA.filter((codigo) => metaQuery.data?.estados.some((e) => e.codigo === codigo)).map((codigo) => (
@@ -362,13 +358,9 @@ export default function LeadPipelinePanel({
                         {etiquetaEstado(codigo)}
                       </Button>
                     ))}
-                    <button
-                      type="button"
-                      onClick={() => setReabrirAbierto(false)}
-                      className="text-theme-xs opacity-70 hover:underline"
-                    >
+                    <Button variant="link" size="sm" onClick={() => setReabrirAbierto(false)}>
                       Cancelar
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>
@@ -385,7 +377,7 @@ export default function LeadPipelinePanel({
                     <Icon name={iconoEstadoGestion(estadoGestion)} size={22} />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
                       Estado del lead
                     </p>
                     <p className="text-base font-semibold text-gray-800 dark:text-white/90">
@@ -393,7 +385,7 @@ export default function LeadPipelinePanel({
                     </p>
                     {estadoGestionEn ? (
                       <p
-                        className="text-theme-xs text-gray-400"
+                        className="text-xs text-gray-400"
                         title={formatearFechaCompleta(estadoGestionEn)}
                       >
                         Desde {formatearRelativo(estadoGestionEn)}
@@ -415,28 +407,18 @@ export default function LeadPipelinePanel({
             </div>
 
             {puedeGestionar && !necesitaClasificar && siguientes.length > 0 && (
-              <div className="rounded-xl border border-gray-200 bg-gray-50/80 p-4 sm:p-5 dark:border-gray-800 dark:bg-white/[0.02]">
-                <p className="mb-3 text-theme-xs font-medium text-gray-500 dark:text-gray-400">
+              <div className="rounded-xl border border-gray-200 bg-gray-50/80 p-4 sm:p-5 dark:border-gray-800 dark:bg-white/2">
+                <p className="mb-3 text-xs font-medium text-gray-500 dark:text-gray-400">
                   Mover a otra etapa
                 </p>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:flex lg:flex-wrap">
                   {siguientes.map((codigo: string) => {
                     const esCierre = esEstadoTerminal(codigo);
                     return (
-                      <button
-                        key={codigo}
-                        type="button"
-                        disabled={gestionar.isPending}
-                        onClick={() => iniciarCambio(codigo)}
-                        className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-theme-sm font-medium transition lg:w-auto ${
-                          esCierre
-                            ? "border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
-                            : "bg-brand-500 text-white hover:bg-brand-600 shadow-theme-xs"
-                        }`}
-                      >
+                      <Button size="sm" variant={esCierre ? "outline" : "primary"} key={codigo} disabled={gestionar.isPending} onClick={() => iniciarCambio(codigo)} className="w-full lg:w-auto">
                         <Icon name={iconoEstadoGestion(codigo)} size={17} />
                         {etiquetaEstado(codigo)}
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
@@ -447,8 +429,8 @@ export default function LeadPipelinePanel({
 
         {/* Form de motivo/nota al pasar a un estado terminal */}
         {destinoCierre && (
-          <div className="mt-4 space-y-2 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-white/[0.03]">
-            <p className="text-theme-xs font-medium text-gray-700 dark:text-gray-200">
+          <div className="mt-4 space-y-2 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-white/3">
+            <p className="text-xs font-medium text-gray-700 dark:text-gray-200">
               Pasar a {etiquetaEstado(destinoCierre)} — hace
               falta un motivo
             </p>
@@ -546,14 +528,14 @@ export default function LeadPipelinePanel({
                 {ETIQUETA_TIPO_LEAD[tipoPendienteConfirmacion ?? ""] ??
                   tipoPendienteConfirmacion}
               </h3>
-              <p className="mt-2 text-theme-sm text-gray-600 dark:text-gray-300">
+              <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
                 El lead está en{" "}
                 <span className="font-medium">
                   {etiquetaEstado(estadoGestion)}
                 </span>
                 . Al cambiar el tipo se hará lo siguiente:
               </p>
-              <ul className="mt-3 list-disc space-y-1.5 pl-5 text-theme-sm text-gray-600 dark:text-gray-300">
+              <ul className="mt-3 list-disc space-y-1.5 ps-5 text-sm text-gray-600 dark:text-gray-300">
                 <li>
                   El embudo volverá a{" "}
                   <span className="font-medium">Contactado</span>
@@ -572,9 +554,9 @@ export default function LeadPipelinePanel({
       {historialQuery.isError && <QueryError error={historialQuery.error} onRetry={() => void historialQuery.refetch()} />}
       {/* Historial paginado */}
       {historialCompleto.length > 0 && (
-        <div className="rounded-xl border border-gray-100 bg-gray-50/50 dark:border-gray-800 dark:bg-white/[0.02]">
+        <div className="rounded-xl border border-gray-100 bg-gray-50/50 dark:border-gray-800 dark:bg-white/2">
           <div className="flex items-center justify-between gap-2 border-b border-gray-100 px-4 py-3 dark:border-gray-800">
-            <p className="flex items-center gap-1.5 text-theme-xs font-semibold uppercase tracking-wide text-gray-400">
+            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400">
               <Icon name="mdi:history" size={14} />
               Actividad reciente
               <span className="rounded-full bg-gray-200/80 px-1.5 py-0.5 text-[10px] font-medium normal-case text-gray-600 dark:bg-gray-700 dark:text-gray-300">

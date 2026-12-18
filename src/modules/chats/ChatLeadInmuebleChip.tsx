@@ -2,8 +2,11 @@
 
 import { useState } from "react";
 import Button from "@/src/components/ui/button/Button";
-import { Icon } from "@/src/components/ui/Icon";
+import TableAction from "@/src/components/ui/TableAction";
+import { cn } from "@/src/lib/cn";
 import Modal from "@/src/components/ui/modal/Modal";
+import ModalHeading from "@/src/components/ui/modal/ModalHeading";
+import ModalFooter from "@/src/components/ui/modal/ModalFooter";
 import { queryKeys } from "@/src/lib/query/keys";
 import { unwrapAction } from "@/src/lib/action-result";
 import { useAppMutation } from "@/src/lib/query/use-app-mutation";
@@ -91,47 +94,30 @@ export default function ChatLeadInmuebleChip({
   return (
     <>
       {showTrigger ? (
-        <button
-          type="button"
+        <TableAction
+          icon={inmuebleInteres ? "mdi:home-outline" : "mdi:home-plus-outline"}
+          label={titulo}
           onClick={() => setModalAbierto(true)}
-          className={
-            triggerClassName ??
-            `flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
-              inmuebleInteres
-                ? "bg-brand-500/10 text-brand-600 dark:text-brand-400"
-                : "text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5"
-            }`
-          }
-          aria-label={titulo}
-          title={titulo}
-        >
-          <Icon
-            name={inmuebleInteres ? "mdi:home-outline" : "mdi:home-plus-outline"}
-            size={22}
-          />
-        </button>
+          className={cn(
+            "size-10",
+            inmuebleInteres && "bg-brand-50 text-brand-500 dark:bg-brand-500/15 dark:text-brand-400",
+            triggerClassName,
+          )}
+        />
       ) : null}
 
       <Modal
         open={modalAbierto}
         onClose={cerrar}
         header={
-          <div className="flex items-start gap-3 px-5 py-4 pr-12">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400">
-              <Icon name="mdi:home-city-outline" size={22} />
-            </span>
-            <div>
-              <h3 className="text-base font-semibold text-gray-800 dark:text-white/90">
-                {inmuebleInteres ? "Cambiar inmueble" : "Asignar inmueble"}
-              </h3>
-              <p className="mt-1 text-theme-sm text-gray-500 dark:text-gray-400">
-                Inmueble de interés del lead vinculado a este chat.
-              </p>
-            </div>
-          </div>
+          <ModalHeading
+            icon="mdi:home-city-outline"
+            title={inmuebleInteres ? "Cambiar inmueble" : "Asignar inmueble"}
+            description="Inmueble de interés del lead vinculado a este chat."
+          />
         }
         footer={
-          <div className="flex flex-wrap justify-end gap-2 px-5 py-3">
+          <ModalFooter>
             <Button type="button" variant="outline" size="sm" onClick={cerrar} disabled={guardar.isPending}>
               Cancelar
             </Button>
@@ -159,10 +145,10 @@ export default function ChatLeadInmuebleChip({
             >
               Guardar
             </Button>
-          </div>
+          </ModalFooter>
         }
       >
-        <div className="px-5 py-4">
+        <div className="px-6 py-2">
           <InmuebleSelect
             inmuebleId={inmuebleId}
             referencia={referencia}

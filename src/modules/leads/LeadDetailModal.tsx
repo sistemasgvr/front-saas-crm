@@ -1,5 +1,6 @@
 "use client";
 
+import { DialogTitle } from "@/src/components/tailadmin/dialog";
 import AsignadoInactivoAviso from "@/src/components/ui/AsignadoInactivoAviso";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -86,16 +87,14 @@ export default function LeadDetailModal({
     <Modal
       open={open}
       onClose={onClose}
-      className="max-w-2xl"
+      className="sm:max-w-2xl"
       header={
         cargado && lead ? (
-          <div className="flex flex-wrap items-start gap-4 p-5 pr-14 sm:p-6 sm:pr-16">
+          <div className="flex flex-wrap items-start gap-4 px-6 pt-6 pb-4 pe-14">
             <Avatar name={nombre} size="lg" />
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 items-center gap-1.5">
-                <h2 className="truncate text-lg font-semibold text-gray-800 dark:text-white/90">
-                  {nombre}
-                </h2>
+                <DialogTitle className="truncate">{nombre}</DialogTitle>
                 {puedeGestionar && leadId ? (
                   <RenombrarInline
                     nombreActual={lead.nombre?.trim() || ""}
@@ -123,7 +122,7 @@ export default function LeadDetailModal({
                 ) : null}
               </div>
               <div className="mt-1.5 flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:gap-x-4">
-                <span className="inline-flex items-center gap-1.5 text-theme-xs text-gray-600 dark:text-gray-300">
+                <span className="inline-flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
                   <Icon
                     name="mdi:email-outline"
                     size={14}
@@ -132,7 +131,7 @@ export default function LeadDetailModal({
                   {lead.email ?? "Sin email"}
                 </span>
                 {lead.telefono ? (
-                  <span className="inline-flex items-center gap-1.5 text-theme-xs text-gray-600 dark:text-gray-300">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
                     <Icon
                       name="mdi:phone-outline"
                       size={14}
@@ -141,7 +140,7 @@ export default function LeadDetailModal({
                     {lead.telefono}
                   </span>
                 ) : null}
-                <span className="inline-flex items-center gap-1.5 text-theme-xs text-gray-500 dark:text-gray-400">
+                <span className="inline-flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
                   <Icon
                     name="mdi:calendar-clock-outline"
                     size={14}
@@ -158,7 +157,7 @@ export default function LeadDetailModal({
         cargado ? (
           <Link
             href={`/leads/${leadId}`}
-            className="flex items-center justify-center gap-1 px-5 py-3 text-theme-xs font-medium text-brand-600 hover:underline dark:text-brand-400"
+            className="flex items-center justify-center gap-1 px-5 py-3 text-xs font-medium text-brand-600 hover:underline dark:text-brand-400"
           >
             Ver ficha completa (respuestas del formulario, origen, visitas)
             <Icon name="mdi:chevron-right" size={16} />
@@ -166,7 +165,7 @@ export default function LeadDetailModal({
         ) : undefined
       }
     >
-      <div className="p-5 sm:p-6">
+      <div className="px-6 py-2">
         {leadQuery.isLoading ? (
           <DetailModalSkeleton />
         ) : leadQuery.isError ? (
@@ -176,18 +175,18 @@ export default function LeadDetailModal({
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap items-center gap-2">
                 {lead.asignado ? (
-                  <span className="inline-flex items-center gap-1.5 text-theme-xs text-gray-700 dark:text-gray-200">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-gray-700 dark:text-gray-200">
                     <Icon
                       name="mdi:account-check-outline"
                       size={14}
-                      className="shrink-0 text-success-500"
+                      className="shrink-0 text-green-500"
                     />
                     Asignado a{" "}
                     <span className="font-medium">{lead.asignado.nombre}</span>
                     <AsignadoInactivoAviso asignado={lead.asignado} />
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 text-theme-xs text-warning-500">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-amber-500">
                     <Icon
                       name="mdi:account-question-outline"
                       size={14}

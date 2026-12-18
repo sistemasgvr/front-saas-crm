@@ -1,9 +1,12 @@
 "use client";
 
+import Label from "@/src/components/form/Label";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Button from "@/src/components/ui/button/Button";
 import Modal from "@/src/components/ui/modal/Modal";
+import ModalFooter from "@/src/components/ui/modal/ModalFooter";
+import ModalHeading from "@/src/components/ui/modal/ModalHeading";
 import Select from "@/src/components/form/Select";
 import Input from "@/src/components/form/input/InputField";
 import TextArea from "@/src/components/form/input/TextArea";
@@ -104,22 +107,15 @@ export default function AgendaItemDetalleModal({
       open={Boolean(item)}
       onClose={onClose}
       header={
-        <div className="p-5 pb-4 pr-14 sm:p-6 sm:pb-4 sm:pr-16">
-          <p className="text-theme-sm font-semibold text-gray-800 dark:text-white/90">
-            {ETIQUETA_TIPO[item.tipo] ?? item.tipo}
-          </p>
-          <p className="mt-1 text-theme-xs text-gray-500 dark:text-gray-400">
-            {ETIQUETA_ESTADO[item.estado] ?? item.estado}
+        <ModalHeading title={ETIQUETA_TIPO[item.tipo] ?? item.tipo} description={<>{ETIQUETA_ESTADO[item.estado] ?? item.estado}
             {item.origen === "visita"
               ? " · Desde pipeline"
-              : " · Actividad de agenda"}
-          </p>
-        </div>
+              : " · Actividad de agenda"}</>} />
       }
       footer={
-        <div className="flex flex-col gap-2 p-4 sm:p-5">
+        <ModalFooter>
           {modoReagendar ? (
-            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <>
               <Button
                 type="button"
                 size="sm"
@@ -139,9 +135,9 @@ export default function AgendaItemDetalleModal({
               >
                 Guardar reagendo
               </Button>
-            </div>
+            </>
           ) : (
-            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+            <>
               <Button
                 type="button"
                 size="sm"
@@ -233,18 +229,18 @@ export default function AgendaItemDetalleModal({
                   </Button>
                 </>
               ) : null}
-            </div>
+            </>
           )}
-        </div>
+        </ModalFooter>
       }
     >
-      <div className="space-y-3 p-5 pt-4 sm:p-6 sm:pt-4">
+      <div className="space-y-4 px-6 py-2">
         {modoReagendar ? (
           <>
             <div>
-              <label className="mb-1.5 block text-theme-xs font-medium text-gray-600 dark:text-gray-300">
+              <Label>
                 Nueva fecha y hora
-              </label>
+              </Label>
               <Input
                 type="datetime-local"
                 value={programadaEn}
@@ -252,9 +248,9 @@ export default function AgendaItemDetalleModal({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-theme-xs font-medium text-gray-600 dark:text-gray-300">
+              <Label>
                 Duración
-              </label>
+              </Label>
               <Select
                 options={DURACIONES}
                 value={duracionMinutos}
@@ -264,22 +260,22 @@ export default function AgendaItemDetalleModal({
           </>
         ) : (
           <>
-            <dl className="space-y-2 text-theme-sm text-gray-700 dark:text-gray-200">
+            <dl className="space-y-2 text-sm text-gray-700 dark:text-gray-200">
               <div>
-                <dt className="text-theme-xs font-medium text-gray-500 dark:text-gray-400">
+                <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">
                   Título
                 </dt>
                 <dd>{item.titulo}</dd>
               </div>
               <div>
-                <dt className="text-theme-xs font-medium text-gray-500 dark:text-gray-400">
+                <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">
                   Lead
                 </dt>
                 <dd>{item.leadNombre ?? "Sin nombre"}</dd>
               </div>
               {item.leadTelefono ? (
                 <div>
-                  <dt className="text-theme-xs font-medium text-gray-500 dark:text-gray-400">
+                  <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">
                     Teléfono
                   </dt>
                   <dd>{item.leadTelefono}</dd>
@@ -287,25 +283,21 @@ export default function AgendaItemDetalleModal({
               ) : null}
               {item.referenciaInmueble ? (
                 <div>
-                  <dt className="text-theme-xs font-medium text-gray-500 dark:text-gray-400">
+                  <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">
                     Inmueble
                   </dt>
                   <dd>
                     {(item.inmueble?.id ?? item.inmuebleId) &&
                     inmueblesHabilitado ? (
-                      <button
-                        type="button"
-                        className="text-left font-medium text-brand-600 hover:underline dark:text-brand-400"
-                        onClick={() =>
+                      <Button variant="link" size="sm" onClick={() =>
                           router.push(
                             `/inmuebles/${item.inmueble?.id ?? item.inmuebleId}`,
                           )
-                        }
-                      >
+                        } className="text-start whitespace-normal">
                         {item.inmueble
                           ? `${item.inmueble.codigo} — ${item.inmueble.titulo}`
                           : item.referenciaInmueble}
-                      </button>
+                      </Button>
                     ) : (
                       item.referenciaInmueble
                     )}
@@ -313,21 +305,21 @@ export default function AgendaItemDetalleModal({
                 </div>
               ) : null}
               <div>
-                <dt className="text-theme-xs font-medium text-gray-500 dark:text-gray-400">
+                <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">
                   Cuándo
                 </dt>
                 <dd>{formatearFecha(item.programadaEn)}</dd>
               </div>
               <div className="flex flex-wrap gap-x-4 gap-y-1">
                 <div>
-                  <dt className="text-theme-xs font-medium text-gray-500 dark:text-gray-400">
+                  <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">
                     Duración
                   </dt>
                   <dd>{item.duracionMinutos} min</dd>
                 </div>
                 {item.modalidad ? (
                   <div>
-                    <dt className="text-theme-xs font-medium text-gray-500 dark:text-gray-400">
+                    <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">
                       Modalidad
                     </dt>
                     <dd>
@@ -336,7 +328,7 @@ export default function AgendaItemDetalleModal({
                   </div>
                 ) : null}
                 <div>
-                  <dt className="text-theme-xs font-medium text-gray-500 dark:text-gray-400">
+                  <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">
                     Asesor
                   </dt>
                   <dd>{item.asignado?.nombre ?? "Sin asignar"}</dd>
@@ -344,7 +336,7 @@ export default function AgendaItemDetalleModal({
               </div>
               {item.nota ? (
                 <div>
-                  <dt className="text-theme-xs font-medium text-gray-500 dark:text-gray-400">
+                  <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">
                     Nota
                   </dt>
                   <dd className="italic">“{item.nota}”</dd>
@@ -353,9 +345,9 @@ export default function AgendaItemDetalleModal({
             </dl>
             {abierta ? (
               <div>
-                <label className="mb-1.5 block text-theme-xs font-medium text-gray-600 dark:text-gray-300">
+                <Label>
                   Comentario al cerrar (opcional)
-                </label>
+                </Label>
                 <TextArea
                   rows={2}
                   placeholder="Resultado o feedback…"

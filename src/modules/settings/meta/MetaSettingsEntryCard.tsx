@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import Badge from "@/src/components/ui/badge/Badge";
 import Button from "@/src/components/ui/button/Button";
@@ -57,11 +56,9 @@ export default function MetaSettingsEntryCard() {
         <Badge color={conectado ? "success" : configurado ? "warning" : "light"} size="sm">
           {estado}
         </Badge>
-        <Link href="/settings/meta" className="shrink-0">
-          <Button type="button" size="sm" variant="outline" startIcon={<Icon name="mdi:cog-outline" size={18} />}>
+        <Button href="/settings/meta" size="sm" variant="outline" startIcon={<Icon name="mdi:cog-outline" size={18} />}>
             Gestionar Meta
           </Button>
-        </Link>
       </div>
     </CollapsibleSection>
   );

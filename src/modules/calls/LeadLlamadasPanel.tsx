@@ -49,23 +49,23 @@ export default function LeadLlamadasPanel({
       {conversacionId ? (
         <Link
           href={`/chats/${conversacionId}`}
-          className="inline-flex items-center gap-1.5 text-theme-sm font-medium text-brand-600 hover:underline dark:text-brand-400"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:underline dark:text-brand-400"
         >
           <Icon name="mdi:phone" size={16} />
           Ir al chat para llamar
         </Link>
       ) : (
-        <p className="text-theme-sm text-gray-500 dark:text-gray-400">
+        <p className="text-sm text-gray-500 dark:text-gray-400">
           Inicia un chat con este lead para poder llamar por WhatsApp.
         </p>
       )}
 
       {query.isLoading ? (
-        <p className="text-theme-sm text-gray-400">Cargando llamadas…</p>
+        <p className="text-sm text-gray-400">Cargando llamadas…</p>
       ) : query.isError ? (
         <QueryError error={query.error} onRetry={() => void query.refetch()} />
       ) : items.length === 0 ? (
-        <p className="text-theme-sm text-gray-500 dark:text-gray-400">
+        <p className="text-sm text-gray-500 dark:text-gray-400">
           Todavía no hay llamadas registradas para este lead.
         </p>
       ) : (
@@ -73,7 +73,7 @@ export default function LeadLlamadasPanel({
           {items.map((l) => (
             <li key={l.id} className="flex items-center justify-between gap-3 py-2.5">
               <div className="min-w-0">
-                <p className="flex items-center gap-1.5 text-theme-sm text-gray-700 dark:text-gray-200">
+                <p className="flex items-center gap-1.5 text-sm text-gray-700 dark:text-gray-200">
                   <Icon
                     name={
                       l.direccion === "SALIENTE"
@@ -87,7 +87,7 @@ export default function LeadLlamadasPanel({
                   <span className="text-gray-400">·</span>
                   {formatearDuracionSeg(l.duracionSeg)}
                 </p>
-                <p className="text-theme-xs text-gray-400">{formatearFecha(l.inicioEn)}</p>
+                <p className="text-xs text-gray-400">{formatearFecha(l.inicioEn)}</p>
               </div>
               <Badge
                 color={

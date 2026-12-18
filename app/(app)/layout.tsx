@@ -4,13 +4,12 @@ import "@/src/modules/guides/guides.css";
 import { redirect } from "next/navigation";
 import { getMeSafe } from "@/src/lib/auth";
 import { getDefaultClientRoute } from "@/src/lib/modules";
-import { SidebarProvider } from "@/src/components/layout/SidebarContext";
+import { SidebarProvider } from "@/src/components/tailadmin/sidebar";
 import Sidebar, {
   type NavGroup,
   type NavItem,
 } from "@/src/components/layout/Sidebar";
 import Header from "@/src/components/layout/Header";
-import Backdrop from "@/src/components/layout/Backdrop";
 import AppShell from "@/src/components/layout/AppShell";
 import BackendUnavailable from "@/src/components/ui/BackendUnavailable";
 
@@ -130,14 +129,12 @@ export default async function AppLayout({
     <PermisosProvider permisos={me.permisos ?? []}>
     <SidebarProvider>
       <GuideProvider me={me}>
-        <div className="min-h-screen xl:flex">
           <Sidebar
             groups={groups}
             homeHref={homeHref}
             logoUrl={me.organizacion?.logoUrl}
             organizationName={me.organizacion?.nombre}
           />
-          <Backdrop />
           <AppShell
             header={
               <Header
@@ -156,7 +153,6 @@ export default async function AppLayout({
           >
             {children}
           </AppShell>
-        </div>
       </GuideProvider>
     </SidebarProvider>
     </PermisosProvider>

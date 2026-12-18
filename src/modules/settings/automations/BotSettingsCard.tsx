@@ -1,4 +1,5 @@
 "use client";
+import OptionTile from "@/src/components/ui/OptionTile";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Icon } from "@/src/components/ui/Icon";
@@ -88,27 +89,20 @@ export default function BotSettingsCard() {
                 },
               ] as const
             ).map((o) => (
-              <button
-                key={o.modo}
-                type="button"
-                aria-pressed={c.modoInicial === o.modo}
-                disabled={
+              <OptionTile selected={c.modoInicial === o.modo} key={o.modo} disabled={
                   mutation.isPending || (o.modo === "BOT" && !c.autorizado)
-                }
-                onClick={() => mutation.mutate(o.modo)}
-                className={`rounded-xl border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50 ${c.modoInicial === o.modo ? "border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300" : "border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900/40 dark:text-gray-200 dark:hover:border-gray-500 dark:hover:bg-white/5"}`}
-              >
+                } onClick={() => mutation.mutate(o.modo)} className="text-start">
                 <span className="flex items-center gap-2 text-sm font-medium">
                   <Icon name={o.icon} size={20} />
                   {o.titulo}
-                  <span className="ml-auto flex h-5 w-5 items-center justify-center">
+                  <span className="ms-auto flex h-5 w-5 items-center justify-center">
                     {c.modoInicial === o.modo && <Icon name="mdi:check-circle" size={16} />}
                   </span>
                 </span>
                 <span className="mt-2 block text-xs text-gray-500 dark:text-gray-400">
                   {o.descripcion}
                 </span>
-              </button>
+              </OptionTile>
             ))}
           </div>
           {c.modoInicial === "BOT" && !c.integracion.operativa && (

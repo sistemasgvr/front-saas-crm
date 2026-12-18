@@ -124,7 +124,7 @@ export default function MetaLeadDiagnosticsPanel({ cuentaId }: { cuentaId: strin
                   <ImportacionBadge activa={pagina.importacion} />
                 </div>
               </div>
-              {pagina.error && <p className="mt-2 text-sm text-warning-500">{pagina.error}</p>}
+              {pagina.error && <p className="mt-2 text-sm text-amber-500">{pagina.error}</p>}
 
               {pagina.formularios.length > 0 && (
                 <ul className="mt-3 divide-y divide-gray-100 border-t border-gray-100 dark:divide-gray-800 dark:border-gray-800">
@@ -132,22 +132,22 @@ export default function MetaLeadDiagnosticsPanel({ cuentaId }: { cuentaId: strin
                     <li key={form.formId} className="py-2.5 text-sm text-gray-500 dark:text-gray-400">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-medium text-gray-800 dark:text-white/90">{form.nombre}</span>
-                        <span className="text-theme-xs">
+                        <span className="text-xs">
                           Meta: {form.leadsMeta ?? "—"} · CRM: {form.leadsCRM}
                         </span>
                       </div>
                       {!form.sincronizado && (
-                        <p className="mt-1 text-theme-xs text-warning-500">Falta sincronizar este formulario desde el perfil de la página.</p>
+                        <p className="mt-1 text-xs text-amber-500">Falta sincronizar este formulario desde el perfil de la página.</p>
                       )}
                       {form.importacion === false && (
-                        <p className="mt-1 text-theme-xs text-warning-500">Importación automática desactivada.</p>
+                        <p className="mt-1 text-xs text-amber-500">Importación automática desactivada.</p>
                       )}
                       {form.leadsMeta !== null && form.leadsMeta > form.leadsCRM && (
-                        <p className="mt-1 text-theme-xs text-warning-500">
+                        <p className="mt-1 text-xs text-amber-500">
                           Meta reporta {form.leadsMeta - form.leadsCRM} registros más. Revisa la selección de campañas o reimporta el formulario.
                         </p>
                       )}
-                      {form.error && <p className="mt-1 text-theme-xs text-warning-500">{form.error}</p>}
+                      {form.error && <p className="mt-1 text-xs text-amber-500">{form.error}</p>}
                     </li>
                   ))}
                 </ul>
@@ -172,10 +172,10 @@ export default function MetaLeadDiagnosticsPanel({ cuentaId }: { cuentaId: strin
                 </span>
                 <SuscripcionBadge suscrito={linea.suscrito} />
               </div>
-              <p className="mt-2 text-theme-xs text-gray-500 dark:text-gray-400">
+              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
                 Último mensaje entrante: {formatearFechaMeta(linea.ultimoMensajeEntranteEn, "Sin mensajes registrados")}
               </p>
-              {linea.error && <p className="mt-1 text-sm text-warning-500">{linea.error}</p>}
+              {linea.error && <p className="mt-1 text-sm text-amber-500">{linea.error}</p>}
             </div>
           ))}
 

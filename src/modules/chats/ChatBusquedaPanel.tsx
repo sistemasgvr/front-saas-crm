@@ -1,5 +1,8 @@
 "use client";
 
+import SearchInput from "@/src/components/form/input/SearchInput";
+import { cn } from "@/src/lib/cn";
+import TableAction from "@/src/components/ui/TableAction";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/src/components/ui/Icon";
 import EmptyState from "@/src/components/ui/EmptyState";
@@ -173,77 +176,43 @@ export function ChatBusquedaPanel({
   return (
     <aside
       ref={panelRef}
-      className={`absolute inset-0 z-30 flex h-full min-h-0 w-full flex-col border-gray-100 bg-white dark:border-gray-800 dark:bg-gray-900 md:static md:z-auto md:w-[360px] md:shrink-0 md:border-l ${
+      className={`absolute inset-0 z-30 flex h-full min-h-0 w-full flex-col border-gray-100 bg-white dark:border-gray-800 dark:bg-gray-900 @2xl:static @2xl:z-auto @2xl:w-[360px] @2xl:shrink-0 @2xl:border-s ${
         entered ? "translate-x-0 opacity-100" : "translate-x-6 opacity-0 md:translate-x-8"
       } transition-[opacity,transform] duration-200 ease-out`}
       aria-label="Buscar mensajes"
     >
       <div className="flex shrink-0 items-center gap-2 border-b border-gray-100 px-3 py-3 dark:border-gray-800">
-        <button
-          type="button"
-          onClick={onClose}
-          className="flex h-10 w-10 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5"
-          aria-label="Cerrar búsqueda"
-        >
-          <Icon name="mdi:close" size={22} />
-        </button>
-        <h2 className="text-theme-sm font-medium text-gray-800 dark:text-white/90">Buscar mensajes</h2>
+        <TableAction icon="mdi:close" label="Cerrar búsqueda" onClick={onClose} />
+        <h2 className="text-sm font-medium text-gray-800 dark:text-white/90">Buscar mensajes</h2>
       </div>
 
       <div className="relative shrink-0 border-b border-gray-100 px-3 py-3 dark:border-gray-800">
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
+          <TableAction icon="mdi:calendar-search" label="Buscar por fecha" className={cn(
+              "size-10",
+              (fecha || calendarioAbierto) && "bg-brand-50 text-brand-500 dark:bg-brand-500/15 dark:text-brand-400",
+            )} onClick={() => {
               setCalendarioAbierto((v) => !v);
               if (!calendarioAbierto && fecha) {
                 const [y, m] = fecha.split("-").map(Number);
                 setVistaMes({ anio: y, mes: m - 1 });
               }
-            }}
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors ${
-              fecha || calendarioAbierto
-                ? "bg-brand-500 text-white"
-                : "text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5"
-            }`}
-            aria-label="Buscar por fecha"
-            aria-expanded={calendarioAbierto}
-            title="Buscar por fecha"
-          >
-            <Icon name="mdi:calendar-search" size={22} />
-          </button>
+            }} aria-expanded={calendarioAbierto} />
 
-          <div className="relative min-w-0 flex-1">
-            <Icon
-              name="mdi:magnify"
-              size={18}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-            />
-            <input
-              ref={inputRef}
-              type="search"
-              value={consulta}
-              onChange={(e) => setConsulta(e.target.value)}
-              placeholder="Busca"
-              aria-label="Buscar por texto"
-              className="h-10 w-full rounded-lg border-0 bg-gray-100 py-2 pl-9 pr-8 text-theme-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:bg-gray-800 dark:text-white/90 dark:placeholder:text-gray-500"
-            />
-            {consulta ? (
-              <button
-                type="button"
-                onClick={() => setConsulta("")}
-                className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-gray-400 hover:bg-gray-200 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-200"
-                aria-label="Limpiar búsqueda"
-              >
-                <Icon name="mdi:close" size={16} />
-              </button>
-            ) : null}
-          </div>
+          <SearchInput
+            ref={inputRef}
+            compact
+            value={consulta}
+            onChange={setConsulta}
+            placeholder="Busca"
+            aria-label="Buscar por texto"
+            className="min-w-0 flex-1"
+          />
         </div>
 
         {fecha ? (
           <div className="mt-2 flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-theme-xs font-medium text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">
               <Icon name="mdi:calendar" size={14} />
               {new Date(`${fecha}T12:00:00`).toLocaleDateString("es-PE", {
                 day: "numeric",
@@ -253,7 +222,7 @@ export function ChatBusquedaPanel({
               <button
                 type="button"
                 onClick={() => setFecha(null)}
-                className="ml-0.5 rounded-full p-0.5 hover:bg-brand-100 dark:hover:bg-brand-500/25"
+                className="ms-0.5 rounded-full p-0.5 hover:bg-brand-100 dark:hover:bg-brand-500/25"
                 aria-label="Quitar filtro de fecha"
               >
                 <Icon name="mdi:close" size={12} />
@@ -263,35 +232,21 @@ export function ChatBusquedaPanel({
         ) : null}
 
         {calendarioAbierto ? (
-          <div className="absolute left-3 right-3 top-[calc(100%-4px)] z-10 rounded-xl border border-gray-200 bg-white p-3 shadow-lg dark:border-gray-700 dark:bg-gray-900">
+          <div className="absolute inset-s-3 inset-e-3 top-[calc(100%-4px)] z-10 rounded-xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-800 dark:bg-[#1E2635]">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <button
-                type="button"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5"
-                aria-label="Mes anterior"
-                onClick={() =>
+              <TableAction icon="mdi:chevron-left" label="Mes anterior" onClick={() =>
                   setVistaMes((v) =>
                     v.mes === 0 ? { anio: v.anio - 1, mes: 11 } : { anio: v.anio, mes: v.mes - 1 },
                   )
-                }
-              >
-                <Icon name="mdi:chevron-left" size={20} />
-              </button>
-              <p className="text-theme-sm font-medium capitalize text-gray-800 dark:text-white/90">
+                } />
+              <p className="text-sm font-medium text-gray-800 first-letter:uppercase dark:text-white/90">
                 {formatearTituloMes(vistaMes.anio, vistaMes.mes)}
               </p>
-              <button
-                type="button"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5"
-                aria-label="Mes siguiente"
-                onClick={() =>
+              <TableAction icon="mdi:chevron-right" label="Mes siguiente" onClick={() =>
                   setVistaMes((v) =>
                     v.mes === 11 ? { anio: v.anio + 1, mes: 0 } : { anio: v.anio, mes: v.mes + 1 },
                   )
-                }
-              >
-                <Icon name="mdi:chevron-right" size={20} />
-              </button>
+                } />
             </div>
 
             <div className="mb-1 grid grid-cols-7 gap-0.5 text-center text-[11px] font-medium text-gray-400">
@@ -315,7 +270,7 @@ export function ChatBusquedaPanel({
                       setFecha(valor);
                       setCalendarioAbierto(false);
                     }}
-                    className={`mx-auto flex h-9 w-9 items-center justify-center rounded-full text-theme-sm transition-colors ${
+                    className={`mx-auto flex h-9 w-9 items-center justify-center rounded-full text-sm transition-colors ${
                       seleccionado
                         ? "bg-brand-500 font-semibold text-white"
                         : esHoy
@@ -338,7 +293,7 @@ export function ChatBusquedaPanel({
             <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-gray-100 text-gray-400 dark:bg-gray-800">
               <Icon name="mdi:magnify" size={28} />
             </div>
-            <p className="text-theme-sm text-gray-500 dark:text-gray-400">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               Busca mensajes por texto o fecha
             </p>
           </div>
@@ -364,18 +319,18 @@ export function ChatBusquedaPanel({
                   <button
                     type="button"
                     onClick={() => onIrAlMensaje(mensaje.id)}
-                    className="flex w-full gap-3 px-4 py-3 text-left transition-colors hover:bg-gray-50 dark:hover:bg-white/[0.04]"
+                    className="flex w-full gap-3 px-4 py-3 text-start transition-colors hover:bg-gray-50 dark:hover:bg-white/4"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="mb-0.5 flex items-baseline justify-between gap-2">
-                        <span className="truncate text-theme-sm font-medium text-gray-800 dark:text-white/90">
+                        <span className="truncate text-sm font-medium text-gray-800 dark:text-white/90">
                           {saliente ? "Tú" : nombreContacto}
                         </span>
                         <span className="shrink-0 text-[11px] text-gray-400">
                           {formatearHoraResultado(mensaje.fechaMensaje)}
                         </span>
                       </div>
-                      <p className="line-clamp-2 text-theme-xs text-gray-500 dark:text-gray-400">
+                      <p className="line-clamp-2 text-xs text-gray-500 dark:text-gray-400">
                         {preview}
                       </p>
                     </div>

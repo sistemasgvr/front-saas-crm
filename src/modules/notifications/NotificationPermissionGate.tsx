@@ -98,11 +98,11 @@ export default function NotificationPermissionGate() {
           <h2 className="mt-5 text-center text-lg font-semibold text-gray-800 dark:text-white/90">
             Notificaciones no disponibles aquí
           </h2>
-          <p className="mt-2 text-center text-theme-sm text-gray-500 dark:text-gray-400">
+          <p className="mt-2 text-center text-sm text-gray-500 dark:text-gray-400">
             En iPhone: toca Compartir, elige &quot;Agregar a pantalla de inicio&quot; y abre el CRM
             desde ese icono para recibir avisos. En Android, usa Chrome.
           </p>
-          <p className="mt-3 text-center text-theme-xs text-gray-400 dark:text-gray-500">
+          <p className="mt-3 text-center text-xs text-gray-400 dark:text-gray-500">
             El sonido y los avisos dentro del CRM siguen funcionando con la pestaña abierta.
           </p>
           <div className="mt-6 flex justify-center">
@@ -124,12 +124,12 @@ export default function NotificationPermissionGate() {
         <h2 className="mt-5 text-center text-lg font-semibold text-gray-800 dark:text-white/90">
           Activa las notificaciones
         </h2>
-        <p className="mt-2 text-center text-theme-sm text-gray-500 dark:text-gray-400">
+        <p className="mt-2 text-center text-sm text-gray-500 dark:text-gray-400">
           Recibe avisos de WhatsApp, leads nuevos y actividades de agenda cercanas — también en el
           teléfono cuando el CRM esté en segundo plano
           {soportaWebPush() ? "" : " (en este navegador solo mientras la pestaña esté abierta)"}.
         </p>
-        <p className="mt-3 text-center text-theme-xs text-gray-400 dark:text-gray-500">
+        <p className="mt-3 text-center text-xs text-gray-400 dark:text-gray-500">
           Tu navegador te pedirá confirmación al pulsar Activar. Puedes hacerlo después desde Perfil.
         </p>
         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">

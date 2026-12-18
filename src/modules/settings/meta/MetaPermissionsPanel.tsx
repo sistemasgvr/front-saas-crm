@@ -57,11 +57,11 @@ function ConfirmOffPanel({ feature, onCancel }: { feature: FeaturePermisoEstado;
   });
 
   return (
-    <div className="mt-2 rounded-lg border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-white/[0.03]">
-      <p className="text-theme-xs text-gray-600 dark:text-gray-300">
+    <div className="mt-2 rounded-lg border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-white/3">
+      <p className="text-xs text-gray-600 dark:text-gray-300">
         ¿Dejar de usar &quot;{feature.label}&quot;? No se volverá a pedir en la próxima solicitud de permisos.
       </p>
-      <div className="mt-2 text-theme-xs text-gray-500 dark:text-gray-400">
+      <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
         <Checkbox
           checked={revocar}
           onChange={setRevocar}
@@ -110,8 +110,8 @@ function FeatureRow({
     <li className="py-2">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-theme-sm text-gray-700 dark:text-gray-300">{feature.label}</p>
-          <p className="text-theme-xs text-gray-500 dark:text-gray-400">{feature.descripcion}</p>
+          <p className="text-sm text-gray-700 dark:text-gray-300">{feature.label}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">{feature.descripcion}</p>
           <p className="mt-0.5 font-mono text-[11px] text-gray-400">
             {feature.estado === "falta" && feature.deseada
               ? `Falta: ${feature.scopesFaltantes.join(", ")}`
@@ -119,9 +119,9 @@ function FeatureRow({
           </p>
           {!requerido && feature.deseada && feature.estado === "falta" && (
             <form action={withFormFeedback(() => grantMetaFeatureAction(feature.id))} className="mt-1">
-              <button type="submit" className="text-theme-xs font-medium text-brand-500 hover:underline">
+              <Button variant="link" size="sm" type="submit">
                 Otorgar en Meta
-              </button>
+              </Button>
             </form>
           )}
         </div>
@@ -130,7 +130,7 @@ function FeatureRow({
             {feature.estado === "ok" ? "OK" : "Falta"}
           </Badge>
           {requerido ? (
-            <span className="text-theme-xs text-gray-400">Requerido</span>
+            <span className="text-xs text-gray-400">Requerido</span>
           ) : (
             <Switch
               label=""
@@ -198,7 +198,7 @@ export default function MetaPermissionsPanel() {
         <PageLoader label="Verificando permisos…" />
       ) : resultado && !resultado.ok ? (
         <div className="space-y-3">
-          <p className="text-sm text-error-500" role="alert">
+          <p className="text-sm text-red-500" role="alert">
             {resultado.message}
           </p>
           <form action={withFormFeedback(requestMetaPermissionsAction)}>
@@ -210,21 +210,21 @@ export default function MetaPermissionsPanel() {
           <div className="space-y-4">
             <div
               className={`rounded-lg px-3 py-3 ${
-                todoOtorgado ? "bg-success-50 dark:bg-success-500/10" : "bg-warning-50 dark:bg-warning-500/10"
+                todoOtorgado ? "bg-green-50 dark:bg-green-500/10" : "bg-amber-50 dark:bg-amber-500/10"
               }`}
             >
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0 text-theme-xs">
+                <div className="min-w-0 text-xs">
                   {!salud.isValid ? (
-                    <p className="font-medium text-error-600 dark:text-error-400">
+                    <p className="font-medium text-red-600 dark:text-red-400">
                       El token de Meta ya no es válido — solicita los permisos de nuevo para restaurar el acceso.
                     </p>
                   ) : todoOtorgado ? (
-                    <p className="font-medium text-success-700 dark:text-success-400">
+                    <p className="font-medium text-green-700 dark:text-green-400">
                       Todos los permisos requeridos están otorgados ({requeridasOk} de {requeridas.length}).
                     </p>
                   ) : (
-                    <p className="font-medium text-warning-700 dark:text-warning-400">
+                    <p className="font-medium text-amber-700 dark:text-amber-400">
                       {salud.scopesRequeridosFaltantes.length > 0
                         ? `Faltan ${salud.scopesRequeridosFaltantes.length} permisos requeridos (${requeridasOk} de ${requeridas.length} OK).`
                         : "Faltan permisos opcionales que activaste."}{" "}
@@ -246,14 +246,14 @@ export default function MetaPermissionsPanel() {
               if (filas.length === 0) return null;
               return (
                 <div key={grupo.id}>
-                  <p className="text-theme-xs font-semibold uppercase tracking-wide text-gray-400">{grupo.titulo}</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">{grupo.titulo}</p>
                   <ul className="divide-y divide-gray-100 dark:divide-gray-800">{filas.map(renderFila)}</ul>
                 </div>
               );
             })}
 
             {opcionales.length > 0 && (
-              <details className="text-theme-xs text-gray-500 dark:text-gray-400">
+              <details className="text-xs text-gray-500 dark:text-gray-400">
                 <summary className="cursor-pointer select-none hover:text-gray-700 dark:hover:text-gray-300">
                   Permisos opcionales (sin funcionalidad en el CRM todavía)
                 </summary>
@@ -261,7 +261,7 @@ export default function MetaPermissionsPanel() {
               </details>
             )}
 
-            <p className="text-theme-xs text-gray-400">{salud.notaAdvancedAccess}</p>
+            <p className="text-xs text-gray-400">{salud.notaAdvancedAccess}</p>
           </div>
         )
       )}

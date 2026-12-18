@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -148,7 +147,7 @@ export default function MetaHubView({ metaCallback }: { metaCallback?: string })
                   Conectar con Meta
                 </Button>
               </form>
-              <details className="text-theme-xs text-gray-500 dark:text-gray-400">
+              <details className="text-xs text-gray-500 dark:text-gray-400">
                 <summary className="cursor-pointer select-none hover:text-gray-700 dark:hover:text-gray-300">
                   ¿Necesitas cambiar el App ID o App Secret?
                 </summary>
@@ -167,21 +166,16 @@ export default function MetaHubView({ metaCallback }: { metaCallback?: string })
                 <InfoItem label="App ID">{connection.appId ?? "—"}</InfoItem>
               </InfoGrid>
               <div className="flex flex-wrap gap-3">
-                <Link href="/settings/meta/pages">
-                  <Button type="button" size="sm" variant="outline" startIcon={<Icon name="mdi:facebook" size={18} />}>
+                <Button href="/settings/meta/pages" size="sm" variant="outline" startIcon={<Icon name="mdi:facebook" size={18} />}>
                     Gestionar páginas
                   </Button>
-                </Link>
-                <Link href="/settings/meta/ad-accounts">
-                  <Button
-                    type="button"
+                <Button href="/settings/meta/ad-accounts"
                     size="sm"
                     variant="outline"
                     startIcon={<Icon name="mdi:bullhorn-outline" size={18} />}
                   >
                     Gestionar cuentas
                   </Button>
-                </Link>
               </div>
             </>
           )}
