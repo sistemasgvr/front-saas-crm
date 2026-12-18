@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/src/compon
 import { Icon } from "@/src/components/ui/Icon";
 import ActionButton from "@/src/components/ui/ActionButton";
 import Pagination from "@/src/components/ui/Pagination";
+import { usePageSize } from "@/src/components/ui/use-page-size";
 import { QueryError } from "@/src/components/ui/PageLoader";
 import { TableRowsSkeleton } from "@/src/components/ui/skeletons";
 import { queryKeys } from "@/src/lib/query/keys";
@@ -27,11 +28,16 @@ function formatearFecha(iso: string) {
 
 export default function NotificationsListView() {
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = usePageSize();
+  const cambiarPageSize = (next: number) => {
+    setPageSize(next);
+    setPage(1);
+  };
   const router = useRouter();
 
   const { data, isLoading, isError, error } = useQuery({
-    queryKey: queryKeys.notifications({ page }),
-    queryFn: () => getNotifications(page),
+    queryKey: queryKeys.notifications({ page, pageSize }),
+    queryFn: () => getNotifications(page, pageSize),
   });
 
   const marcarLeida = useAppMutation({
@@ -147,6 +153,7 @@ export default function NotificationsListView() {
                   total={data.total}
                   totalPages={data.totalPages}
                   onPageChange={setPage}
+                  onPageSizeChange={cambiarPageSize}
                   itemLabel="notificaciones"
                 />
               </div>

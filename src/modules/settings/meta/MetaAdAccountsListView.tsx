@@ -10,6 +10,7 @@ import EmptyState from "@/src/components/ui/EmptyState";
 import { Icon } from "@/src/components/ui/Icon";
 import MobileCard, { desktopTableClass, mobileCardsClass } from "@/src/components/ui/MobileCard";
 import Pagination from "@/src/components/ui/Pagination";
+import { usePageSize } from "@/src/components/ui/use-page-size";
 import { PageLoader, QueryError } from "@/src/components/ui/PageLoader";
 import TableAction from "@/src/components/ui/TableAction";
 import TableCard, {
@@ -52,11 +53,16 @@ function UnlinkAdAccountAction({ id }: { id: string }) {
 
 export default function MetaAdAccountsListView() {
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = usePageSize();
+  const cambiarPageSize = (next: number) => {
+    setPageSize(next);
+    setPage(1);
+  };
   const [vincularAbierto, setVincularAbierto] = useState(false);
 
   const { data, isLoading, isError, error } = useQuery({
-    queryKey: queryKeys.metaAdAccountsVinculadas({ page }),
-    queryFn: () => getMetaAdAccountsVinculadas(page),
+    queryKey: queryKeys.metaAdAccountsVinculadas({ page, pageSize }),
+    queryFn: () => getMetaAdAccountsVinculadas(page, pageSize),
   });
 
   const accounts = data?.data ?? [];
@@ -68,6 +74,7 @@ export default function MetaAdAccountsListView() {
         total={data.total}
         totalPages={data.totalPages}
         onPageChange={setPage}
+        onPageSizeChange={cambiarPageSize}
         itemLabel="cuentas"
       />
     ) : undefined;

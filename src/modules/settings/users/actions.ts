@@ -5,9 +5,9 @@ import { apiFetch, ApiError } from "@/src/lib/api";
 import type { UsuariosEmpresaResponse } from "./types";
 import { runAction } from "@/src/lib/server-action";
 
-export async function getUsuariosEmpresa(params: { page?: number; q?: string; rol?: string; estado?: string } = {}) {
+export async function getUsuariosEmpresa(params: { page?: number; pageSize?: number; q?: string; rol?: string; estado?: string } = {}) {
   return runAction(async () => {
-    const search = new URLSearchParams({ page: String(params.page ?? 1), pageSize: "20" });
+    const search = new URLSearchParams({ page: String(params.page ?? 1), pageSize: String(params.pageSize ?? 20) });
     for (const key of ["q", "rol", "estado"] as const) {
       if (params[key]) search.set(key, params[key]);
     }

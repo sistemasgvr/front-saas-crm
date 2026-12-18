@@ -244,7 +244,7 @@ export default function ModulesView() {
             {visibles.map(renderModulo)}
           </ul>
         )}
-        <Pagination page={page} pageSize={10} total={filas.length} totalPages={totalPages} onPageChange={(next) => setModulePages((prev) => ({ ...prev, [groupId]: next }))} itemLabel="módulos" className="px-5 py-3" />
+        {totalPages > 1 && <Pagination page={page} pageSize={10} total={filas.length} totalPages={totalPages} onPageChange={(next) => setModulePages((prev) => ({ ...prev, [groupId]: next }))} itemLabel="módulos" className="border-t border-gray-100 px-5 py-3 dark:border-gray-800" />}
       </section>
     );
   };
@@ -303,7 +303,7 @@ export default function ModulesView() {
               modulos.filter((m) => m.grupoId === grupo.id),
             ),
           )}
-          <Pagination {...groupPage.pagination} itemLabel="grupos" />
+          {groupPage.pagination.totalPages > 1 && <Pagination {...groupPage.pagination} itemLabel="grupos" />}
           {huerfanos.length > 0 && renderGrupo(null, huerfanos)}
         </div>
       )}

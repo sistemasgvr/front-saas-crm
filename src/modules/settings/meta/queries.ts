@@ -37,8 +37,8 @@ export async function getMetaPermissions(): Promise<ResultadoPermisos> {
   }
 }
 
-export async function getMetaPagesVinculadas(page: number) {
-  return apiFetch<ListaMetaPaginasResultado>(`/meta/pages?page=${page}&pageSize=20`);
+export async function getMetaPagesVinculadas(page: number, pageSize = 20) {
+  return apiFetch<ListaMetaPaginasResultado>(`/meta/pages?page=${page}&pageSize=${pageSize}`);
 }
 
 export async function getMetaPagesAvailable() {
@@ -50,8 +50,8 @@ export async function getMetaPageProfile(id: string) {
   return apiFetch<MetaPaginaPerfil>(`/meta/pages/${id}`);
 }
 
-export async function getMetaAdAccountsVinculadas(page: number) {
-  return apiFetch<ListaMetaCuentasResultado>(`/meta/ad-accounts?page=${page}&pageSize=20`);
+export async function getMetaAdAccountsVinculadas(page: number, pageSize = 20) {
+  return apiFetch<ListaMetaCuentasResultado>(`/meta/ad-accounts?page=${page}&pageSize=${pageSize}`);
 }
 
 export async function getMetaAdAccountsAvailable() {

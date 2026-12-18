@@ -3,6 +3,7 @@
 import { useDeferredValue, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Pagination from "@/src/components/ui/Pagination";
+import { usePageSize } from "@/src/components/ui/use-page-size";
 import Label from "@/src/components/form/Label";
 import Select from "@/src/components/form/Select";
 import Input from "@/src/components/form/input/InputField";
@@ -103,6 +104,11 @@ export default function UsuariosEmpresaView({
   usuarioId: string;
 }) {
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = usePageSize();
+  const cambiarPageSize = (next: number) => {
+    setPageSize(next);
+    setPage(1);
+  };
   const [editor, setEditor] = useState<UsuarioEmpresa | "nuevo" | null>(null);
   const [rolEditor, setRolEditor] = useState("");
   const [estado, setEstado] = useState<UsuarioEmpresa | null>(null);
@@ -113,7 +119,7 @@ export default function UsuariosEmpresaView({
   const busqueda = useDeferredValue(filtros.q ?? "")
     .trim()
     .toLowerCase();
-  const params = { page, q: busqueda, rol: filtros.rol, estado: filtros.estado };
+  const params = { page, pageSize, q: busqueda, rol: filtros.rol, estado: filtros.estado };
   const query = useQuery({ queryKey: [...key, params], queryFn: () => getUsuariosEmpresa(params) });
   const destinos = useQuery({
     queryKey: [...key, "destinos"],
@@ -440,7 +446,7 @@ export default function UsuariosEmpresaView({
           </Table>
         </TableCard>
       </div>
-      <Pagination {...query.data} onPageChange={setPage} itemLabel="usuarios" />
+      <Pagination {...query.data} onPageChange={setPage} onPageSizeChange={cambiarPageSize} itemLabel="usuarios" />
       <Modal
         open={!!editor}
         onClose={() => {

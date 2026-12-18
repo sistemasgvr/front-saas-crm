@@ -37,7 +37,7 @@ export default function MobileCard({ header, aside, fields = [], actions, classN
           {fields.map((field) => (
             <div key={field.label} className="flex items-center justify-between gap-3">
               <dt className="shrink-0 text-gray-400">{field.label}</dt>
-              <dd className="flex min-w-0 justify-end text-end">{field.value}</dd>
+              <dd className="flex min-w-0 justify-end text-end wrap-anywhere">{field.value}</dd>
             </div>
           ))}
         </dl>

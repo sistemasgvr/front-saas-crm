@@ -10,6 +10,7 @@ import type { DynamicFilterFieldDef, DynamicFilterValues } from "@/src/component
 import MobileCard, { desktopTableClass, mobileCardsClass } from "@/src/components/ui/MobileCard";
 import { QueryError } from "@/src/components/ui/PageLoader";
 import Pagination from "@/src/components/ui/Pagination";
+import { usePageSize } from "@/src/components/ui/use-page-size";
 import { TablePageSkeleton } from "@/src/components/ui/skeletons";
 import TableSectionCard, {
   sectionTbodyClass,
@@ -22,7 +23,6 @@ import { queryKeys } from "@/src/lib/query/keys";
 import type { CategoriaBitacora, FiltroBitacora, RegistroBitacora } from "../types";
 import { getAdminOrganizationBitacora } from "./queries";
 
-const PAGE_SIZE = 20;
 
 const CATEGORIAS: { value: CategoriaBitacora; label: string }[] = [
   { value: "configuracion", label: "Configuración" },
@@ -94,10 +94,11 @@ function Accion({ r }: { r: RegistroBitacora }) {
 export default function OrganizationAuditLog({ organizacionId }: { organizacionId: string }) {
   const [values, setValues] = useState<DynamicFilterValues>({});
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = usePageSize();
 
   const filtro: FiltroBitacora = {
     page,
-    pageSize: PAGE_SIZE,
+    pageSize,
     categoria: (values.categoria as CategoriaBitacora | undefined) || undefined,
     usuarioId: values.usuarioId || undefined,
     resultado: (values.resultado as FiltroBitacora["resultado"]) || undefined,
@@ -143,6 +144,10 @@ export default function OrganizationAuditLog({ organizacionId }: { organizacionI
       total={query.data.total}
       totalPages={query.data.totalPages}
       onPageChange={setPage}
+      onPageSizeChange={(next) => {
+        setPageSize(next);
+        setPage(1);
+      }}
       itemLabel="registros"
     />
   ) : null;

@@ -3,8 +3,8 @@
 import { apiFetch } from "@/src/lib/api";
 import type { ListaNotificacionesResultado } from "./types";
 
-export async function getNotifications(page: number) {
-  return apiFetch<ListaNotificacionesResultado>(`/notifications?page=${page}&pageSize=20`);
+export async function getNotifications(page: number, pageSize = 20) {
+  return apiFetch<ListaNotificacionesResultado>(`/notifications?page=${page}&pageSize=${pageSize}`);
 }
 
 export async function getUnreadCount() {

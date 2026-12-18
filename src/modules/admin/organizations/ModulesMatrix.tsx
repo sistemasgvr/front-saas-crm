@@ -234,11 +234,12 @@ export default function ModulesMatrix({
                 </li>
               ))}
             </ul>
-            <Pagination page={page} pageSize={10} total={filas.length} totalPages={totalPages} onPageChange={(next) => setModulePages((prev) => ({ ...prev, [grupo.id]: next }))} itemLabel="módulos" className="px-4 py-3" />
+            {/* Solo con más de una página: si no, se apila con la paginación de grupos. */}
+            {totalPages > 1 && <Pagination page={page} pageSize={10} total={filas.length} totalPages={totalPages} onPageChange={(next) => setModulePages((prev) => ({ ...prev, [grupo.id]: next }))} itemLabel="módulos" className="border-t border-gray-100 px-4 py-3 dark:border-gray-800" />}
           </section>
         );
       })}
-      <Pagination {...groupPage.pagination} itemLabel="grupos" />
+      {groupPage.pagination.totalPages > 1 && <Pagination {...groupPage.pagination} itemLabel="grupos" />}
       <ConfirmModal
         open={!!confirmacion}
         title={

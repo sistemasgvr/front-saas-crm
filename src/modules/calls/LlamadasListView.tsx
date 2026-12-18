@@ -4,6 +4,7 @@ import MetricCard from "@/src/components/common/MetricCard";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Pagination from "@/src/components/ui/Pagination";
+import { usePageSize } from "@/src/components/ui/use-page-size";
 import Badge from "@/src/components/ui/badge/Badge";
 import EmptyState from "@/src/components/ui/EmptyState";
 import MobileCard, { desktopTableClass, mobileCardsClass } from "@/src/components/ui/MobileCard";
@@ -79,6 +80,11 @@ export default function LlamadasListView() {
   const [resultado, setResultado] = useState("");
   const [asesorId, setAsesorId] = useState("");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = usePageSize();
+  const cambiarPageSize = (next: number) => {
+    setPageSize(next);
+    setPage(1);
+  };
 
   const filtro: ListarLlamadasFiltro = useMemo(
     () => ({
@@ -87,8 +93,9 @@ export default function LlamadasListView() {
       resultado: resultado || undefined,
       asesorId: asesorId || undefined,
       page,
+      pageSize,
     }),
-    [desde, hasta, resultado, asesorId, page],
+    [desde, hasta, resultado, asesorId, page, pageSize],
   );
 
   const listQuery = useQuery({
@@ -113,12 +120,11 @@ export default function LlamadasListView() {
 
   const items = listQuery.data?.items ?? [];
   const total = listQuery.data?.total ?? 0;
-  const pageSize = listQuery.data?.pageSize ?? 20;
   const totalPages = listQuery.data?.totalPages ?? 1;
   const metricas = metricasQuery.data;
   const paginacion = (
-    <Pagination page={page} pageSize={pageSize} total={total} totalPages={totalPages}
-      onPageChange={setPage} itemLabel="llamadas" />
+    <Pagination page={page} pageSize={listQuery.data?.pageSize ?? pageSize} total={total} totalPages={totalPages}
+      onPageChange={setPage} onPageSizeChange={cambiarPageSize} itemLabel="llamadas" />
   );
 
   return (

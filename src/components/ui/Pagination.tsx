@@ -96,13 +96,15 @@ export default function Pagination({
               value={String(pageSize)}
               onChange={(value) => onPageSizeChange(Number(value))}
               ariaLabel={`${itemLabel} por página`}
-              className="w-20"
+              className="w-18 data-[size=sm]:h-10 sm:w-20"
             />
           </label>
         ) : null}
-        <p className={cn("min-w-0 text-gray-500 dark:text-gray-400", compact ? "truncate text-xs" : "text-xs sm:text-sm")}>
+        <p className={cn("min-w-0 text-gray-500 dark:text-gray-400", compact ? "truncate text-xs" : "text-xs sm:text-sm", onPageSizeChange && !compact && "whitespace-nowrap")}>
           {compact || onPageSizeChange ? null : "Mostrando "}
-          <Cifra>{desde}</Cifra>–<Cifra>{hasta}</Cifra> de <Cifra>{total}</Cifra> {itemLabel}
+          <Cifra>{desde}</Cifra>–<Cifra>{hasta}</Cifra> de <Cifra>{total}</Cifra>{" "}
+          {/* En teléfono, con el selector al lado, el resumen cabe en una línea sin la etiqueta. */}
+          <span className={onPageSizeChange && !compact ? "hidden sm:inline" : undefined}>{itemLabel}</span>
         </p>
       </div>
 

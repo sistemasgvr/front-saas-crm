@@ -10,6 +10,7 @@ import EmptyState from "@/src/components/ui/EmptyState";
 import { Icon } from "@/src/components/ui/Icon";
 import MobileCard, { desktopTableClass, mobileCardsClass } from "@/src/components/ui/MobileCard";
 import Pagination from "@/src/components/ui/Pagination";
+import { usePageSize } from "@/src/components/ui/use-page-size";
 import { PageLoader, QueryError } from "@/src/components/ui/PageLoader";
 import TableAction from "@/src/components/ui/TableAction";
 import TableCard, {
@@ -53,11 +54,16 @@ function UnlinkPageAction({ id }: { id: string }) {
 
 export default function MetaPagesListView() {
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = usePageSize();
+  const cambiarPageSize = (next: number) => {
+    setPageSize(next);
+    setPage(1);
+  };
   const [vincularAbierto, setVincularAbierto] = useState(false);
 
   const { data, isLoading, isError, error } = useQuery({
-    queryKey: queryKeys.metaPagesVinculadas({ page }),
-    queryFn: () => getMetaPagesVinculadas(page),
+    queryKey: queryKeys.metaPagesVinculadas({ page, pageSize }),
+    queryFn: () => getMetaPagesVinculadas(page, pageSize),
   });
 
   const pages = data?.data ?? [];
@@ -69,6 +75,7 @@ export default function MetaPagesListView() {
         total={data.total}
         totalPages={data.totalPages}
         onPageChange={setPage}
+        onPageSizeChange={cambiarPageSize}
         itemLabel="páginas"
       />
     ) : undefined;

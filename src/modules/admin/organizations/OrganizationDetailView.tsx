@@ -1,11 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import ActionButton from "@/src/components/ui/ActionButton";
 import Avatar from "@/src/components/ui/avatar/Avatar";
 import { StatusBadge } from "@/src/components/ui/badge/Badge";
 import { Icon } from "@/src/components/ui/Icon";
 import PageHeader from "@/src/components/ui/PageHeader";
+import SegmentedTabs from "@/src/components/ui/SegmentedTabs";
 import { PageLoader, QueryError } from "@/src/components/ui/PageLoader";
 import { queryKeys } from "@/src/lib/query/keys";
 import EditOrganizationForm from "./EditOrganizationForm";
@@ -16,8 +18,16 @@ import { getAdminOrganization, getAdminOrganizationModules } from "./queries";
 import { unwrapServerAction } from "@/src/lib/action-result";
 const deactivateOrganizationAction = unwrapServerAction(deactivateOrganizationActionResult);
 
+type Pestana = "datos" | "modulos" | "bitacora";
+
+const PESTANAS: { value: Pestana; label: string; icon: string }[] = [
+  { value: "datos", label: "Datos", icon: "mdi:card-account-details-outline" },
+  { value: "modulos", label: "Módulos", icon: "mdi:puzzle-outline" },
+  { value: "bitacora", label: "Bitácora", icon: "mdi:clipboard-text-clock-outline" },
+];
 
 export default function OrganizationDetailView({ id }: { id: string }) {
+  const [pestana, setPestana] = useState<Pestana>("datos");
   const orgQuery = useQuery({
     queryKey: queryKeys.adminOrganization(id),
     queryFn: () => getAdminOrganization(id),
@@ -61,17 +71,25 @@ export default function OrganizationDetailView({ id }: { id: string }) {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/3">
-        <h2 className="mb-5 text-lg font-semibold text-gray-800 dark:text-white/90">Datos</h2>
-        <EditOrganizationForm org={org} />
-      </div>
+      <div className="space-y-4">
+        <SegmentedTabs ariaLabel="Secciones de la empresa" value={pestana} onChange={setPestana} options={PESTANAS} />
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/3">
-        <h2 className="mb-5 text-lg font-semibold text-gray-800 dark:text-white/90">Módulos</h2>
-        <ModulesMatrix organizacionId={org.id} activa={org.estado === 1} modulos={modulesQuery.data ?? []} />
-      </div>
+        {/* Datos queda montado al cambiar de pestaña: no se pierde lo que se estaba editando. */}
+        <div
+          hidden={pestana !== "datos"}
+          className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-6 dark:border-gray-800 dark:bg-white/3"
+        >
+          <EditOrganizationForm org={org} />
+        </div>
 
-      <OrganizationAuditLog organizacionId={org.id} />
+        {pestana === "modulos" && (
+          <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-6 dark:border-gray-800 dark:bg-white/3">
+            <ModulesMatrix organizacionId={org.id} activa={org.estado === 1} modulos={modulesQuery.data ?? []} />
+          </div>
+        )}
+
+        {pestana === "bitacora" && <OrganizationAuditLog organizacionId={org.id} />}
+      </div>
     </div>
   );
 }
