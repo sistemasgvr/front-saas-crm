@@ -1,16 +1,22 @@
 "use client";
 
+import { fechaRelativaLima } from "@/src/lib/lima-datetime";
 import SearchInput from "@/src/components/form/input/SearchInput";
 import type { MeResponse } from "@/src/lib/auth";
 import AsignadoInactivoAviso from "@/src/components/ui/AsignadoInactivoAviso";
 import Pagination from "@/src/components/ui/Pagination";
 import Link from "next/link";
-import { useDeferredValue, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import Avatar from "@/src/components/ui/avatar/Avatar";
 import EmptyState from "@/src/components/ui/EmptyState";
-import Switch from "@/src/components/form/switch/Switch";
+import DynamicFilters from "@/src/components/ui/filters/DynamicFilters";
+import { countActiveFilters, type DynamicFilterFieldDef, type DynamicFilterValues } from "@/src/components/ui/filters/types";
+import { usePermisos } from "@/src/context/PermisosContext";
+import { getAsignables } from "@/src/modules/leads/queries";
+import { useOpcionesEstadoGestion } from "@/src/modules/leads/use-pipeline-meta";
+import type { ReferenciaNombrada } from "@/src/modules/leads/types";
 import { Icon } from "@/src/components/ui/Icon";
 import { QueryError } from "@/src/components/ui/PageLoader";
 import { Skeleton } from "@/src/components/ui/Skeleton";
@@ -21,22 +27,11 @@ import { textoWhatsAppPlano } from "./texto-whatsapp-plano";
 import { etiquetaConversacion } from "./etiqueta-conversacion";
 import { ControlBadge } from './ChatControlPanel';
 import { useChatBorradores } from "./chat-borradores";
-import { getChatsPage } from "./queries";
+import { getChatsPage, type FiltrosChats } from "./queries";
 
 const INTERVALO_REFRESCO_MS = 45_000;
 
 type Rol = MeResponse["rol"];
-
-function formatearFecha(iso: string | null) {
-  if (!iso) return "";
-  const fecha = new Date(iso);
-  const hoy = new Date();
-  const esHoy = fecha.toDateString() === hoy.toDateString();
-  return fecha.toLocaleString("es-PE", {
-    timeZone: "America/Lima",
-    ...(esHoy ? { timeStyle: "short" as const } : { dateStyle: "short" as const }),
-  });
-}
 
 function ChatsListSkeleton() {
   return (
@@ -59,21 +54,79 @@ function ChatsListSkeleton() {
 
 /** Lista de conversaciones tipo WhatsApp Web — vive en el layout de /chats,
  * así se mantiene montada (sin recargar) al navegar entre conversaciones. */
-export default function ChatsSidebar({ rol: _rol }: { rol: Rol }) {
+export default function ChatsSidebar({ rol: _rol, usuarioId }: { rol: Rol; usuarioId: string }) {
   const [page, setPage] = useState(1);
   const pathname = usePathname();
   const activeId = pathname.match(/^\/chats\/([^/]+)/)?.[1];
-  const [soloMios, setSoloMios] = useState(false);
-  const asignadoFiltro: "todos" | "mios" = soloMios ? "mios" : "todos";
+  // "Solo míos" ahora es la opción "Mis chats" del filtro Asesor.
+  const asignadoFiltro = "todos" as const;
   const [busqueda, setBusqueda] = useState("");
   const busquedaDeferred = useDeferredValue(busqueda);
   const borradores = useChatBorradores();
   const draftIds = Object.entries(borradores)
     .filter(([, value]) => busquedaDeferred.trim() && value?.toLowerCase().includes(busquedaDeferred.trim().toLowerCase()))
     .map(([id]) => id).slice(0, 100).join(",");
+  const puede = usePermisos();
+  const veTodos = puede("chats.ver_todos");
+  const [filtros, setFiltros] = useState<DynamicFilterValues>({});
+  const asesoresQuery = useQuery({
+    queryKey: queryKeys.leadsAsignables,
+    queryFn: getAsignables,
+    // /leads/asignables exige leads.ver_todos o leads.asignar.
+    enabled: veTodos && (puede("leads.ver_todos") || puede("leads.asignar")),
+    staleTime: 60_000,
+  });
+  const opcionesPipeline = useOpcionesEstadoGestion();
+  const campos = useMemo<DynamicFilterFieldDef[]>(
+    () => [
+      {
+        key: "asesor",
+        label: "Asesor",
+        type: "select",
+        searchable: veTodos,
+        placeholder: "Todos",
+        searchPlaceholder: "Buscar asesor...",
+        options: [
+          { value: usuarioId, label: "Mis chats" },
+          { value: "sin_asignar", label: "Sin asignar" },
+          // Elegir a otro asesor solo con "Ver chats de todo el equipo" (el backend lo vuelve a validar).
+          ...(veTodos
+            ? (asesoresQuery.data ?? [])
+                .filter((u: ReferenciaNombrada) => u.id !== usuarioId)
+                .map((u: ReferenciaNombrada) => ({ value: u.id, label: u.nombre }))
+            : []),
+        ],
+      },
+      { key: "desde", label: "Último mensaje desde", type: "datetime" },
+      { key: "hasta", label: "Último mensaje hasta", type: "datetime" },
+      {
+        key: "lectura",
+        label: "Lectura",
+        type: "select",
+        placeholder: "Todos",
+        options: [
+          { value: "no_leidos", label: "No leídos" },
+          { value: "leidos", label: "Leídos" },
+        ],
+      },
+      { key: "estadoGestion", label: "Pipeline", type: "select", placeholder: "Todos", options: opcionesPipeline },
+      {
+        key: "orden",
+        label: "Ordenar por",
+        type: "select",
+        placeholder: "Más recientes",
+        options: [
+          { value: "antiguos", label: "Más antiguos" },
+          { value: "no_leidos", label: "No leídos primero" },
+        ],
+      },
+    ],
+    [veTodos, asesoresQuery.data, opcionesPipeline, usuarioId],
+  );
+  const filtrosActivos = countActiveFilters(filtros) > 0;
   const chatsQuery = useQuery({
-    queryKey: [...queryKeys.whatsappChatsList(asignadoFiltro), { page, q: busquedaDeferred, draftIds }],
-    queryFn: () => getChatsPage(asignadoFiltro, page, busquedaDeferred, draftIds),
+    queryKey: [...queryKeys.whatsappChatsList(asignadoFiltro), { page, q: busquedaDeferred, draftIds, filtros }],
+    queryFn: () => getChatsPage(asignadoFiltro, page, busquedaDeferred, draftIds, filtros as FiltrosChats),
     refetchInterval: () => intervaloDeRespaldo(INTERVALO_REFRESCO_MS),
   });
 
@@ -82,25 +135,25 @@ export default function ChatsSidebar({ rol: _rol }: { rol: Rol }) {
   return (
     <div className="flex h-full flex-col">
       <div className="border-b border-gray-100 px-4 py-3 dark:border-gray-800">
-        <div className="mb-1 flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <h1 className="text-sm font-semibold text-gray-800 dark:text-white/90">Chats</h1>
-            <p className="text-xs text-gray-500 dark:text-gray-400">WhatsApp de tus leads</p>
-          </div>
-          <Switch
-            label={soloMios ? "Solo míos" : "Todos"}
-            checked={soloMios}
-            onChange={(value) => { setPage(1); setSoloMios(value); }}
+        <div className="mb-1 min-w-0">
+          <h1 className="text-sm font-semibold text-gray-800 dark:text-white/90">Chats</h1>
+          <p className="text-xs text-gray-500 dark:text-gray-400">WhatsApp de tus leads</p>
+        </div>
+        <div className="mt-3 flex items-center gap-2">
+          <SearchInput
+            compact
+            value={busqueda}
+            onChange={(value) => { setPage(1); setBusqueda(value); }}
+            placeholder="Buscar un chat"
+            aria-label="Buscar un chat"
+            className="min-w-0 flex-1"
+          />
+          <DynamicFilters
+            fields={campos}
+            values={filtros}
+            onChange={(next) => { setPage(1); setFiltros(next); }}
           />
         </div>
-        <SearchInput
-          compact
-          value={busqueda}
-          onChange={(value) => { setPage(1); setBusqueda(value); }}
-          placeholder="Buscar un chat"
-          aria-label="Buscar un chat"
-          className="mt-3"
-        />
       </div>
 
       <div className="thin-scrollbar flex-1 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch]">
@@ -108,7 +161,15 @@ export default function ChatsSidebar({ rol: _rol }: { rol: Rol }) {
           <ChatsListSkeleton />
         ) : chatsQuery.isError ? (
           <QueryError error={chatsQuery.error} onRetry={() => void chatsQuery.refetch()} />
-        ) : chatsQuery.data?.data.length === 0 ? (
+        ) : chatsQuery.data?.data.length === 0 && filtrosActivos ? (
+          <div className="p-4">
+            <EmptyState
+              icon="mdi:filter-off-outline"
+              title="Sin resultados"
+              description="No hay chats con estos filtros. Prueba quitando alguno."
+            />
+          </div>
+        ) : chatsQuery.data?.data.length === 0 && !busquedaDeferred.trim() ? (
           <div className="p-4">
             <EmptyState
               icon="mdi:whatsapp"
@@ -168,7 +229,7 @@ export default function ChatsSidebar({ rol: _rol }: { rol: Rol }) {
                         ) : null}
                       </div>
                       <span className="shrink-0 text-xs text-gray-400">
-                        {formatearFecha(chat.ultimoMensajeEn)}
+                        {fechaRelativaLima(chat.ultimoMensajeEn)}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-2">

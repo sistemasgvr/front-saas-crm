@@ -17,7 +17,7 @@ export default async function ChatsLayout({ children }: { children: React.ReactN
   }
 
   return (
-    <ChatsShell sidebar={<ChatsSidebar rol={me.rol} />}>
+    <ChatsShell sidebar={<ChatsSidebar rol={me.rol} usuarioId={me.usuario.id} />}>
       {children}
     </ChatsShell>
   );

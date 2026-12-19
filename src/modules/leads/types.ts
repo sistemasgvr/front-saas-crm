@@ -305,4 +305,6 @@ export interface FiltroLeads {
   page: number;
   /** Por defecto 20. */
   pageSize?: number;
+  /** Por fecha de ingreso. Por defecto "recientes". */
+  orden?: "recientes" | "antiguos";
 }

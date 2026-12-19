@@ -25,7 +25,7 @@ const CLIENT_NAV_GROUPS: NavGroup[] = [
         icon: "mdi:view-dashboard-outline",
         path: "/dashboard",
         requiereModulo: "DASHBOARD",
-        requierePermiso: "dashboard.ver",
+        requierePermiso: ["dashboard.ver", "dashboard.atencion", "dashboard.atencion_propia"],
       },
       {
         name: "Leads",
@@ -87,7 +87,10 @@ function filtrarGrupo(
   const items = group.items.filter((item: NavItem) => {
     if (item.requiereModulo && !habilitados.has(item.requiereModulo))
       return false;
-    if (item.requierePermiso && !tienePermiso(permisos, item.requierePermiso))
+    if (
+      item.requierePermiso &&
+      ![item.requierePermiso].flat().some((p) => tienePermiso(permisos, p))
+    )
       return false;
     if (item.path === "/settings" && !puedeVerConfiguracion(permisos))
       return false;

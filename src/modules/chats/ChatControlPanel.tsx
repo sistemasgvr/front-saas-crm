@@ -188,6 +188,9 @@ export default function ChatControlPanel({
     !!c &&
     ["BOT_ACTIVO", "ESPERANDO_HUMANO", "PAUSADO"].includes(c.modoAtencion);
   const puedeTransferir = permiso && c?.modoAtencion === "HUMANO_ACTIVO";
+  // Tomar un chat libre también toma su lead (mismo permiso que en Leads).
+  const tomaLeadLibre =
+    !!chat.lead && !chat.lead.asignadoUsuarioId && puede("leads.reclamar");
   const humano = !!c && ["MANUAL", "HUMANO_ACTIVO"].includes(c.modoAtencion);
   const otroAsesor =
     !!(c?.controlUsuarioId && c.controlUsuarioId !== usuarioId) ||
@@ -486,8 +489,10 @@ export default function ChatControlPanel({
                 envío anterior en curso, esperaremos antes de confirmar.
               </p>
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                La agenda y la asignación del lead se conservan. El bot solo
-                podrá volver mediante una asignación explícita.
+                {tomaLeadLibre
+                  ? "El lead vinculado está sin asignar y quedará asignado a ti. "
+                  : "La agenda y la asignación del lead se conservan. "}
+                El bot solo podrá volver mediante una asignación explícita.
               </p>
             </>
           )}

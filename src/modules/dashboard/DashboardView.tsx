@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import PageHeader from "@/src/components/ui/PageHeader";
@@ -105,9 +105,12 @@ function formatearHoras(horas: number | null) {
 export default function DashboardView({
   usuarioId,
   inmueblesHabilitado = false,
+  pestanas,
 }: {
   usuarioId: string;
   inmueblesHabilitado?: boolean;
+  /** Pestañas General / Atención, debajo del encabezado. */
+  pestanas?: ReactNode;
 }) {
   const searchParams = useSearchParams();
   const puede = usePermisos();
@@ -367,6 +370,8 @@ export default function DashboardView({
           }
         />
       </PageHeader>
+
+      {pestanas}
 
       {(campanasQuery.isError ||
         conjuntosQuery.isError ||

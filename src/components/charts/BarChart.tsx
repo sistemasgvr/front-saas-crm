@@ -12,6 +12,8 @@ interface BarChartProps {
   height?: number;
   /** Forzar barras horizontales (mejor con nombres largos). */
   horizontal?: boolean;
+  /** Formato de los valores en ejes y tooltip (por defecto, entero es-PE). */
+  formatValue?: (valor: number) => string;
 }
 
 function truncarEtiqueta(texto: string, max: number): string {
@@ -40,6 +42,7 @@ export default function BarChart({
   seriesName = "Leads",
   height,
   horizontal: horizontalProp,
+  formatValue = formatearEntero,
 }: BarChartProps) {
   const horizontal = debeSerHorizontal(categories, horizontalProp);
   const maxLabel = horizontal ? 36 : 14;
@@ -76,7 +79,7 @@ export default function BarChart({
       ? {
           categories: etiquetas,
           labels: {
-            formatter: (val) => formatearEntero(Number(val)),
+            formatter: (val) => formatValue(Number(val)),
             style: { fontSize: "11px", colors: ["#6B7280"] },
           },
           axisBorder: { show: false },
@@ -107,7 +110,7 @@ export default function BarChart({
           forceNiceScale: true,
           decimalsInFloat: 0,
           labels: {
-            formatter: (val) => formatearEntero(val),
+            formatter: (val) => formatValue(val),
             style: { fontSize: "11px", colors: ["#6B7280"] },
           },
         },
@@ -120,11 +123,23 @@ export default function BarChart({
       xaxis: { lines: { show: false } },
     },
     fill: { opacity: 1 },
+    // Teléfono: en barras horizontales, menos marcas en el eje (si no, se pisan) y nombres más cortos.
+    responsive: horizontal
+      ? [
+          {
+            breakpoint: 640,
+            options: {
+              xaxis: { tickAmount: 2 },
+              yaxis: { labels: { maxWidth: 96, style: { fontSize: "11px", colors: ["#6B7280"] } } },
+            },
+          },
+        ]
+      : [],
     tooltip: {
       x: {
         formatter: (_val, opts) => categories[opts?.dataPointIndex ?? 0] ?? "",
       },
-      y: { formatter: (val: number) => formatearEntero(val) },
+      y: { formatter: (val: number) => formatValue(val) },
     },
   };
 

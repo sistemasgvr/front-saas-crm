@@ -92,6 +92,37 @@ export default function DynamicFilters({ fields, values, onChange }: DynamicFilt
         />
       );
     }
+    if (field.type === "datetime") {
+      // Fecha obligatoria y hora opcional: sin hora, el filtro cubre el día entero.
+      const [fecha = "", hora = ""] = value.split("T");
+      return (
+        <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] gap-2">
+          <Input
+            type="date"
+            value={fecha}
+            compact
+            aria-label={`${field.label}: fecha`}
+            className="ps-2.5 pe-8"
+            onChange={(event) => {
+              const nueva = event.target.value;
+              setField(field.key, nueva && hora ? `${nueva}T${hora}` : nueva);
+            }}
+          />
+          <Input
+            type="time"
+            value={hora}
+            compact
+            disabled={!fecha}
+            aria-label={`${field.label}: hora (opcional)`}
+            className="ps-2.5 pe-8"
+            onChange={(event) => {
+              const nueva = event.target.value;
+              setField(field.key, nueva ? `${fecha}T${nueva}` : fecha);
+            }}
+          />
+        </div>
+      );
+    }
     if (field.type === "checkbox") {
       return (
         <div className="flex h-9 items-center rounded-lg border border-gray-300 px-3.5 dark:border-gray-700">

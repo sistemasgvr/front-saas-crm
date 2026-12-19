@@ -26,8 +26,18 @@ export async function getTemplates(): Promise<PlantillaWhatsApp[]> {
   return Array.isArray(data) ? data : [];
 }
 
-export async function getChatsPage(asignado: "todos" | "mios", page = 1, q = "", borradores = "") {
+/** Filtros de la bandeja (claves = query params del backend). Vacío = sin filtro. */
+export type FiltrosChats = Partial<Record<"asesor" | "desde" | "hasta" | "lectura" | "estadoGestion" | "orden", string>>;
+
+export async function getChatsPage(
+  asignado: "todos" | "mios",
+  page = 1,
+  q = "",
+  borradores = "",
+  filtros: FiltrosChats = {},
+) {
   const params = new URLSearchParams({ asignado, page: String(page), pageSize: "20", q, borradores });
+  for (const [clave, valor] of Object.entries(filtros)) if (valor) params.set(clave, valor);
   return apiFetch<PaginatedResult<ConversacionResumen>>(`/whatsapp/chats?${params}`);
 }
 

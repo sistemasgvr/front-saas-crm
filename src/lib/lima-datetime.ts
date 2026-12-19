@@ -43,3 +43,42 @@ export function isoADatetimeLocalLima(iso: string): string {
   if (hour === "24") hour = "00";
   return `${get("year")}-${get("month")}-${get("day")}T${hour}:${get("minute")}`;
 }
+
+const DIA_MS = 86_400_000;
+const OFFSET_LIMA_MS = 5 * 3_600_000;
+const HORA_LIMA = new Intl.DateTimeFormat("es-PE", {
+  timeZone: "America/Lima",
+  hour: "numeric",
+  minute: "2-digit",
+});
+const DIA_SEMANA_LIMA = new Intl.DateTimeFormat("es-PE", {
+  timeZone: "America/Lima",
+  weekday: "long",
+});
+const FECHA_LIMA = new Intl.DateTimeFormat("es-PE", {
+  timeZone: "America/Lima",
+  day: "numeric",
+  month: "numeric",
+  year: "numeric",
+});
+
+/** Día calendario de Lima (UTC-5 fijo) como número entero. */
+function diaLima(fecha: Date) {
+  return Math.floor((fecha.getTime() - OFFSET_LIMA_MS) / DIA_MS);
+}
+
+/**
+ * Fecha estilo WhatsApp, en calendario de Lima: hoy → hora ("8:46 a. m."),
+ * ayer → "Ayer", últimos 7 días → nombre del día ("miércoles"), antes → fecha
+ * ("9/12/2026").
+ */
+export function fechaRelativaLima(iso: string | null, ahora = new Date()) {
+  if (!iso) return "";
+  const fecha = new Date(iso);
+  if (Number.isNaN(fecha.getTime())) return "";
+  const dias = diaLima(ahora) - diaLima(fecha);
+  if (dias <= 0) return HORA_LIMA.format(fecha);
+  if (dias === 1) return "Ayer";
+  if (dias < 7) return DIA_SEMANA_LIMA.format(fecha);
+  return FECHA_LIMA.format(fecha);
+}

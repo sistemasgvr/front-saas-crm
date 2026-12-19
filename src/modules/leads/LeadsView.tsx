@@ -38,6 +38,7 @@ import EstadoPipelineBadge from "./EstadoPipelineBadge";
 import OrigenLeadBadge from "./OrigenLeadBadge";
 import { ETIQUETA_TIPO_LEAD } from "./pipeline";
 import { usePermisos } from "@/src/context/PermisosContext";
+import { useOpcionesEstadoGestion } from "./use-pipeline-meta";
 
 
 const fechaLima = new Intl.DateTimeFormat("es-PE", {
@@ -169,6 +170,7 @@ export default function LeadsView({
   const searchParams = useSearchParams();
   const puede = usePermisos();
   const esAdmin = puede("leads.ver_todos");
+  const opcionesPipeline = useOpcionesEstadoGestion();
   const puedeCrear = puede("leads.editar");
   /** Cada apertura monta el modal con una key nueva: formulario limpio. */
   const [nuevoLead, setNuevoLead] = useState({ abierto: false, key: 0 });
@@ -200,6 +202,7 @@ export default function LeadsView({
     asignado: values.asignado || undefined,
     tipoLead: values.tipoLead || undefined,
     estadoGestion: values.estadoGestion || undefined,
+    orden: values.orden === "antiguos" ? ("antiguos" as const) : undefined,
     page,
     pageSize,
   };
@@ -302,8 +305,8 @@ export default function LeadsView({
           label: formulario.nombre,
         })),
       },
-      { key: "fechaDesde", label: "Desde", type: "date" },
-      { key: "fechaHasta", label: "Hasta", type: "date" },
+      { key: "fechaDesde", label: "Ingreso desde", type: "datetime" },
+      { key: "fechaHasta", label: "Ingreso hasta", type: "datetime" },
       {
         key: "tipoLead",
         label: "Tipo",
@@ -320,10 +323,7 @@ export default function LeadsView({
         label: "Pipeline",
         type: "select",
         placeholder: "Todos",
-        options: [
-          { value: "ABIERTOS", label: "Abiertos" },
-          { value: "CERRADOS", label: "Cerrados" },
-        ],
+        options: opcionesPipeline,
       },
       {
         key: "asignado",
@@ -343,6 +343,13 @@ export default function LeadsView({
             : []),
         ],
       },
+      {
+        key: "orden",
+        label: "Ordenar por",
+        type: "select",
+        placeholder: "Más recientes",
+        options: [{ value: "antiguos", label: "Más antiguos" }],
+      },
     ],
     [
       campanasFiltradas,
@@ -353,6 +360,7 @@ export default function LeadsView({
       asignablesQuery.data,
       esAdmin,
       usuarioId,
+      opcionesPipeline,
     ],
   );
 

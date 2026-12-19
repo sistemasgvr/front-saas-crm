@@ -3,7 +3,8 @@ export interface DynamicFilterOption {
   label: string;
 }
 
-export type DynamicFilterFieldType = "text" | "select" | "date" | "checkbox";
+/** `datetime`: fecha y hora opcional → "YYYY-MM-DD" o "YYYY-MM-DDTHH:mm". */
+export type DynamicFilterFieldType = "text" | "select" | "date" | "datetime" | "checkbox";
 
 export interface DynamicFilterFieldDef {
   key: string;

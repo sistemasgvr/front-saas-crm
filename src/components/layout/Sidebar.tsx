@@ -28,8 +28,8 @@ export type NavItem = {
   icon: string;
   path: string;
   requiereModulo?: string;
-  /** Permiso efectivo necesario (ver src/lib/permisos.ts). */
-  requierePermiso?: CodigoPermiso;
+  /** Permiso efectivo necesario (ver src/lib/permisos.ts); con una lista basta uno. */
+  requierePermiso?: CodigoPermiso | CodigoPermiso[];
 };
 
 export type NavGroup = {

@@ -17,11 +17,31 @@ interface AvatarProps {
 
 const ICONO: Record<AvatarSize, number> = { xs: 12, sm: 16, md: 20, lg: 24, xl: 28, "2xl": 36 };
 
+const segmentador =
+  typeof Intl !== "undefined" && "Segmenter" in Intl
+    ? new Intl.Segmenter("es", { granularity: "grapheme" })
+    : null;
+
+/** Primeros caracteres visibles completos: un emoji o una letra con tilde
+ * nunca se cortan a la mitad (eso salía como "�"). */
+function grafemas(texto: string, cantidad: number) {
+  const lista = segmentador
+    ? Array.from(segmentador.segment(texto), (s) => s.segment)
+    : Array.from(texto);
+  return lista.slice(0, cantidad).join("");
+}
+
+/** Iniciales con letras y números; emojis y símbolos del nombre se ignoran.
+ * Si el nombre no tiene ninguna letra, se muestra su primer emoji. */
 function iniciales(name: string) {
-  const partes = name.trim().split(/\s+/).filter(Boolean);
-  if (partes.length === 0) return "?";
-  if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
-  return `${partes[0][0]}${partes[1][0]}`.toUpperCase();
+  const texto = name.trim();
+  const palabras = texto
+    .split(/\s+/)
+    .map((p) => p.replace(/[^\p{L}\p{M}\p{N}]/gu, ""))
+    .filter(Boolean);
+  if (palabras.length === 0) return grafemas(texto, 1) || "?";
+  if (palabras.length === 1) return grafemas(palabras[0], 2).toUpperCase();
+  return `${grafemas(palabras[0], 1)}${grafemas(palabras[1], 1)}`.toUpperCase();
 }
 
 /** Avatar de TailAdmin: imagen y, si falta o falla, icono o iniciales. `2xl` es el de la cabecera de perfil. */
