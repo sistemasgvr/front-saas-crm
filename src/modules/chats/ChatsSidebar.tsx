@@ -149,6 +149,7 @@ export default function ChatsSidebar({ rol: _rol, usuarioId }: { rol: Rol; usuar
             className="min-w-0 flex-1"
           />
           <DynamicFilters
+            compact
             fields={campos}
             values={filtros}
             onChange={(next) => { setPage(1); setFiltros(next); }}

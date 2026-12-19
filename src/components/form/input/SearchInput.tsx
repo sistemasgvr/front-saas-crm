@@ -14,9 +14,10 @@ interface SearchInputProps extends Omit<ComponentProps<"input">, "value" | "onCh
 /** Buscador con lupa y botón para limpiar, sobre el `input-group` de TailAdmin. */
 export default function SearchInput({ value, onChange, compact = false, className, ...props }: SearchInputProps) {
   return (
-    <InputGroup className={cn(compact && "h-10", className)}>
-      <InputGroupAddon>
-        <Icon name="mdi:magnify" size={18} />
+    // Compacto = mismo alto que los demás controles compactos (Input, SelectSearch): h-9.
+    <InputGroup className={cn(compact && "h-9 rounded-lg", className)}>
+      <InputGroupAddon className={cn(compact && "ps-3")}>
+        <Icon name="mdi:magnify" size={compact ? 16 : 18} />
       </InputGroupAddon>
       <InputGroupInput
         {...props}

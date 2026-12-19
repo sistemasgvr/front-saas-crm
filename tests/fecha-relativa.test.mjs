@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fechaRelativaLima } from "../src/lib/lima-datetime.ts";
+import { claveDiaLima, etiquetaDiaLima, fechaRelativaLima } from "../src/lib/lima-datetime.ts";
 
 // Viernes 18/12/2026 10:00 en Lima.
 const ahora = new Date("2026-12-18T10:00:00-05:00");
@@ -27,4 +27,20 @@ test("desde hace 7 días muestra la fecha completa", () => {
 test("vacío o inválido no muestra nada", () => {
   assert.equal(fechaRelativaLima(null, ahora), "");
   assert.equal(fechaRelativaLima("no-fecha", ahora), "");
+});
+
+test("separador de día del chat: Hoy, Ayer, día de la semana y fecha", () => {
+  const s = (lima) => etiquetaDiaLima(new Date(`${lima}-05:00`).toISOString(), ahora);
+  assert.equal(s("2026-12-18T00:05:00"), "Hoy");
+  assert.equal(s("2026-12-17T23:30:00"), "Ayer");
+  assert.equal(s("2026-12-16T12:00:00"), "Miércoles");
+  assert.equal(s("2026-12-12T12:00:00"), "Sábado");
+  assert.equal(s("2026-12-11T12:00:00"), "11/12/2026");
+  assert.equal(etiquetaDiaLima("no-fecha", ahora), "");
+});
+
+test("clave de día agrupa por calendario de Lima", () => {
+  const k = (lima) => claveDiaLima(new Date(`${lima}-05:00`).toISOString());
+  assert.equal(k("2026-12-17T23:30:00"), k("2026-12-17T00:00:00"));
+  assert.notEqual(k("2026-12-17T23:59:00"), k("2026-12-18T00:00:00"));
 });

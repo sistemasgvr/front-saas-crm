@@ -47,3 +47,10 @@ export async function getInmueblesFiltro(): Promise<InmuebleFiltroOption[]> {
     throw error;
   }
 }
+
+/** Plantilla .xlsx para importar inmuebles; el backend la devuelve en base64. */
+export async function getPlantillaImportacionInmuebles() {
+  return apiFetch<{ nombreArchivo: string; mimeType: string; base64: string }>(
+    "/inmuebles/importacion/plantilla",
+  );
+}

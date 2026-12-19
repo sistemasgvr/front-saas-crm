@@ -125,3 +125,27 @@ export function formatearPrecioInmueble(
     return `${moneda} ${precio}`;
   }
 }
+
+/** Importación desde Excel (POST /inmuebles/importacion[/previsualizar]). */
+export interface FilaImportacionObservada {
+  fila: number;
+  codigo: string | null;
+  titulo: string | null;
+  estado: "YA_EXISTE" | "ERROR";
+  errores: { columna: string; mensaje: string }[];
+}
+
+export interface ResumenImportacionInmuebles {
+  totalFilas: number;
+  validas: number;
+  yaExisten: number;
+  conErrores: number;
+  observadas: FilaImportacionObservada[];
+  /** Todas las filas válidas (lo que se creará). */
+  aCrear: { fila: number; codigo: string; titulo: string }[];
+}
+
+export interface ResultadoImportacionInmuebles
+  extends ResumenImportacionInmuebles {
+  creados: number;
+}

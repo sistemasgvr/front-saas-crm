@@ -82,3 +82,26 @@ export function fechaRelativaLima(iso: string | null, ahora = new Date()) {
   if (dias < 7) return DIA_SEMANA_LIMA.format(fecha);
   return FECHA_LIMA.format(fecha);
 }
+
+/** Clave del día calendario de Lima, para agrupar mensajes por día. */
+export function claveDiaLima(iso: string): number | null {
+  const fecha = new Date(iso);
+  return Number.isNaN(fecha.getTime()) ? null : diaLima(fecha);
+}
+
+/**
+ * Separador de día dentro del chat, como WhatsApp: "Hoy", "Ayer", nombre del
+ * día en la última semana ("Miércoles") y, antes, la fecha ("9/12/2026").
+ */
+export function etiquetaDiaLima(iso: string, ahora = new Date()) {
+  const fecha = new Date(iso);
+  if (Number.isNaN(fecha.getTime())) return "";
+  const dias = diaLima(ahora) - diaLima(fecha);
+  if (dias <= 0) return "Hoy";
+  if (dias === 1) return "Ayer";
+  if (dias < 7) {
+    const dia = DIA_SEMANA_LIMA.format(fecha);
+    return dia.charAt(0).toUpperCase() + dia.slice(1);
+  }
+  return FECHA_LIMA.format(fecha);
+}

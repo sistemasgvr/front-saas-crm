@@ -18,6 +18,10 @@ export default function AppShell({ header, children }: { header: ReactNode; chil
         // provoca h-dvh + overflow en Safari/Chrome iOS.
         esChats &&
           "max-md:fixed max-md:inset-0 max-md:z-30 max-md:overflow-hidden max-md:overscroll-none max-md:bg-white max-md:dark:bg-gray-900",
+        // Tablet/escritorio: exactamente el alto de la ventana, para que el panel
+        // de chats (flex-1) llene lo que queda bajo el header. En pantallas muy
+        // bajas el mínimo hace que la página haga scroll en vez de aplastarlo.
+        esChats && "md:h-dvh md:min-h-[600px]",
       )}
     >
       <NotificationPermissionGate />

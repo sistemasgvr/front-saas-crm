@@ -21,6 +21,8 @@ interface DynamicFiltersProps {
   fields: DynamicFilterFieldDef[];
   values: DynamicFilterValues;
   onChange: (values: DynamicFilterValues) => void;
+  /** Botón de 36 px (h-9), a juego con `SearchInput compact`. */
+  compact?: boolean;
 }
 
 function nextValues(current: DynamicFilterValues, key: string, value: string): DynamicFilterValues {
@@ -45,7 +47,7 @@ function agruparCampos(fields: DynamicFilterFieldDef[]): DynamicFilterFieldDef[]
   return rows;
 }
 
-export default function DynamicFilters({ fields, values, onChange }: DynamicFiltersProps) {
+export default function DynamicFilters({ fields, values, onChange, compact = false }: DynamicFiltersProps) {
   const activeCount = countActiveFilters(values);
   const rows = useMemo(() => agruparCampos(fields), [fields]);
 
@@ -175,14 +177,14 @@ export default function DynamicFilters({ fields, values, onChange }: DynamicFilt
           render={
             <Button
               variant="outline"
-              size="sm"
+              size={compact ? (activeCount > 0 ? "xs" : "icon-sm") : "sm"}
               aria-label="Filtros"
               className={cn(
                 activeCount > 0 &&
                   "border-brand-300 bg-brand-50 text-brand-500 hover:bg-brand-50 hover:text-brand-600 dark:border-brand-500/30 dark:bg-brand-500/15 dark:text-brand-400",
               )}
             >
-              <Icon name="mdi:filter-outline" size={20} />
+              <Icon name="mdi:filter-outline" size={compact ? 18 : 20} />
               {activeCount > 0 && <span className="tabular-nums">{activeCount}</span>}
             </Button>
           }

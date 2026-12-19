@@ -7,7 +7,15 @@ import { getMensajesAnteriores } from "./queries";
 import Pagination from "@/src/components/ui/Pagination";
 import { useClientPagination } from "@/src/components/ui/use-client-pagination";
 import { updateChatList, type ChatListCache } from "./chat-list-cache";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { claveDiaLima, etiquetaDiaLima } from "@/src/lib/lima-datetime";
 import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion, useReducedMotion } from "motion/react";
@@ -19,7 +27,8 @@ import type { Gif } from "gif-picker-react";
 import Avatar from "@/src/components/ui/avatar/Avatar";
 import Button from "@/src/components/ui/button/Button";
 import Input from "@/src/components/form/input/InputField";
-import Checkbox from "@/src/components/form/input/Checkbox";
+import { Checkbox as CasillaTemplate } from "@/src/components/tailadmin/checkbox";
+import SearchInput from "@/src/components/form/input/SearchInput";
 import Select from "@/src/components/form/Select";
 import Modal from "@/src/components/ui/modal/Modal";
 import ModalFooter from "@/src/components/ui/modal/ModalFooter";
@@ -124,15 +133,24 @@ const enviarMensajeAction = unwrapServerAction(enviarMensajeActionResult);
 const enviarReaccionAction = unwrapServerAction(enviarReaccionActionResult);
 const enviarUbicacionAction = unwrapServerAction(enviarUbicacionActionResult);
 const enviarContactoAction = unwrapServerAction(enviarContactoActionResult);
-const enviarInteractivoAction = unwrapServerAction(enviarInteractivoActionResult);
-const notificarEscribiendoAction = unwrapServerAction(notificarEscribiendoActionResult);
+const enviarInteractivoAction = unwrapServerAction(
+  enviarInteractivoActionResult,
+);
+const notificarEscribiendoAction = unwrapServerAction(
+  notificarEscribiendoActionResult,
+);
 const bloquearContactoAction = unwrapServerAction(bloquearContactoActionResult);
-const reenviarMensajesLoteAction = unwrapServerAction(reenviarMensajesLoteActionResult);
+const reenviarMensajesLoteAction = unwrapServerAction(
+  reenviarMensajesLoteActionResult,
+);
 const eliminarMensajeAction = unwrapServerAction(eliminarMensajeActionResult);
-const crearLeadDesdeChatAction = unwrapServerAction(crearLeadDesdeChatActionResult);
+const crearLeadDesdeChatAction = unwrapServerAction(
+  crearLeadDesdeChatActionResult,
+);
 const renombrarChatAction = unwrapServerAction(renombrarChatActionResult);
-const markWhatsappNotificationsReadAction = unwrapServerAction(markWhatsappNotificationsReadActionResult);
-
+const markWhatsappNotificationsReadAction = unwrapServerAction(
+  markWhatsappNotificationsReadActionResult,
+);
 
 /** Alineado con multi-forward de WhatsApp y con la validación del action. */
 const MAX_MENSAJES_REENVIAR = 30;
@@ -160,9 +178,26 @@ const ICONO_ESTADO: Record<string, { icon: string; className?: string }> = {
 
 // Límites de carga del original: el backend comprime imágenes y videos antes
 // de validar los límites finales de Meta (5 y 16 MB, respectivamente).
-const LIMITES_MEDIA: Record<string, { nombre: string; maxBytes: number; mimes: string[] }> = {
-  image: { nombre: "imagen", maxBytes: 25 * 1024 * 1024, mimes: ["image/jpeg", "image/png"] },
-  video: { nombre: "video", maxBytes: 100 * 1024 * 1024, mimes: ["video/mp4", "video/3gpp", "video/quicktime", "video/webm", "video/x-msvideo"] },
+const LIMITES_MEDIA: Record<
+  string,
+  { nombre: string; maxBytes: number; mimes: string[] }
+> = {
+  image: {
+    nombre: "imagen",
+    maxBytes: 25 * 1024 * 1024,
+    mimes: ["image/jpeg", "image/png"],
+  },
+  video: {
+    nombre: "video",
+    maxBytes: 100 * 1024 * 1024,
+    mimes: [
+      "video/mp4",
+      "video/3gpp",
+      "video/quicktime",
+      "video/webm",
+      "video/x-msvideo",
+    ],
+  },
   audio: {
     nombre: "audio",
     maxBytes: 16 * 1024 * 1024,
@@ -182,12 +217,18 @@ const LIMITES_MEDIA: Record<string, { nombre: string; maxBytes: number; mimes: s
       "text/plain",
     ],
   },
-  sticker: { nombre: "sticker animado", maxBytes: 500 * 1024, mimes: ["image/webp"] },
+  sticker: {
+    nombre: "sticker animado",
+    maxBytes: 500 * 1024,
+    mimes: ["image/webp"],
+  },
 };
 
 async function validarArchivo(file: File): Promise<string | null> {
   if (file.size === 0) return "Selecciona un archivo con contenido.";
-  const categoria = Object.entries(LIMITES_MEDIA).find(([, l]) => l.mimes.includes(file.type));
+  const categoria = Object.entries(LIMITES_MEDIA).find(([, l]) =>
+    l.mimes.includes(file.type),
+  );
   if (!categoria)
     return `WhatsApp no admite este tipo de archivo (${file.type || "desconocido"})`;
   const [tipo, limite] = categoria;
@@ -195,8 +236,9 @@ async function validarArchivo(file: File): Promise<string | null> {
   if (tipo === "sticker" && file.size > 100 * 1024) {
     // En un WebP animado, la cabecera VP8X tiene activo el bit de animación.
     const cabecera = new Uint8Array(await file.slice(0, 21).arrayBuffer());
-    const animado = new TextDecoder().decode(cabecera.subarray(8, 16)) === "WEBPVP8X"
-      && (cabecera[20] & 0x02) !== 0;
+    const animado =
+      new TextDecoder().decode(cabecera.subarray(8, 16)) === "WEBPVP8X" &&
+      (cabecera[20] & 0x02) !== 0;
     if (!animado) {
       nombre = "sticker estático";
       maxBytes = 100 * 1024;
@@ -206,7 +248,10 @@ async function validarArchivo(file: File): Promise<string | null> {
   if (tipo === "image" || tipo === "video") {
     return `El archivo original supera los ${maxBytes / (1024 * 1024)} MB permitidos para comprimirlo.`;
   }
-  const maximo = tipo === "sticker" ? `${maxBytes / 1024} KB` : `${maxBytes / (1024 * 1024)} MB`;
+  const maximo =
+    tipo === "sticker"
+      ? `${maxBytes / 1024} KB`
+      : `${maxBytes / (1024 * 1024)} MB`;
   return `El archivo supera el límite de WhatsApp de ${maximo} por ${nombre}. Elige un archivo más liviano.`;
 }
 
@@ -295,6 +340,53 @@ function formatearHora(iso: string) {
   });
 }
 
+function formatearSoloHora(iso: string) {
+  return new Date(iso).toLocaleTimeString("es-PE", {
+    timeZone: "America/Lima",
+    timeStyle: "short",
+  });
+}
+
+/** Mensajes consecutivos del mismo día calendario de Lima. */
+function agruparPorDia(mensajes: Mensaje[]) {
+  const grupos: { clave: string; etiqueta: string; mensajes: Mensaje[] }[] = [];
+  let diaAnterior: number | null | undefined;
+  for (const mensaje of mensajes) {
+    const dia = claveDiaLima(mensaje.fechaMensaje);
+    if (grupos.length === 0 || dia !== diaAnterior) {
+      grupos.push({
+        // Solo el día: así, al cargar mensajes anteriores del mismo día, el
+        // grupo no se vuelve a montar.
+        clave: dia === null ? `sin-fecha-${mensaje.id}` : String(dia),
+        etiqueta: etiquetaDiaLima(mensaje.fechaMensaje),
+        mensajes: [],
+      });
+    }
+    grupos[grupos.length - 1].mensajes.push(mensaje);
+    diaAnterior = dia;
+  }
+  return grupos;
+}
+
+/**
+ * Píldora centrada que separa los mensajes por día (Hoy, Ayer, Lunes,
+ * 9/12/2026). Es sticky dentro del grupo de su día: queda fija arriba solo
+ * mientras se ven mensajes de ese día y la del día siguiente la empuja.
+ */
+function SeparadorDia({ etiqueta }: { etiqueta: string }) {
+  return (
+    <div
+      role="separator"
+      aria-label={etiqueta}
+      className="pointer-events-none sticky top-0 z-10 flex justify-center"
+    >
+      <span className="pointer-events-auto rounded-md border border-gray-200 bg-white px-2 py-0.5 text-[11px] font-medium leading-4 text-gray-600 shadow-theme-xs dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
+        {etiqueta}
+      </span>
+    </div>
+  );
+}
+
 function formatearTamano(bytes: number | null) {
   if (!bytes) return "";
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -338,19 +430,13 @@ function ContenidoUbicacion({ ubicacion }: { ubicacion: UbicacionMensaje }) {
       rel="noopener noreferrer"
       className="flex items-center gap-2.5 rounded-lg bg-black/5 px-3 py-2.5 transition hover:bg-black/10 dark:bg-white/10 dark:hover:bg-white/15"
     >
-      <Icon
-        name="mdi:map-marker"
-        size={26}
-        className="shrink-0 text-red-500"
-      />
+      <Icon name="mdi:map-marker" size={26} className="shrink-0 text-red-500" />
       <div className="min-w-0">
         <p className="truncate text-sm font-medium">
           {ubicacion.nombre ?? "Ubicación compartida"}
         </p>
         {ubicacion.direccion && (
-          <p className="truncate text-xs opacity-70">
-            {ubicacion.direccion}
-          </p>
+          <p className="truncate text-xs opacity-70">{ubicacion.direccion}</p>
         )}
         <p className="text-xs opacity-70">Ver en el mapa</p>
       </div>
@@ -370,9 +456,7 @@ function ContenidoContactos({ contactos }: { contactos: ContactoMensaje[] }) {
             <Icon name="mdi:account" size={20} />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium">
-              {contacto.nombre}
-            </p>
+            <p className="truncate text-sm font-medium">{contacto.nombre}</p>
             {contacto.telefonos[0] && (
               <p className="truncate text-xs opacity-70">
                 {contacto.telefonos[0].numero}
@@ -408,9 +492,7 @@ function AvisoMensajeNoDisponibleMeta({
         name="mdi:cloud-off-outline"
         size={18}
         className={`mt-0.5 shrink-0 ${
-          esSaliente
-            ? "text-white/90"
-            : "text-amber-600 dark:text-amber-400"
+          esSaliente ? "text-white/90" : "text-amber-600 dark:text-amber-400"
         }`}
       />
       <div className="min-w-0">
@@ -482,7 +564,10 @@ function ContenidoInteractivo({ interactivo }: { interactivo: Interactivo }) {
           open={listaAbierta}
           onClose={() => setListaAbierta(false)}
           header={
-            <ModalHeading title={interactivo.botonLista ?? "Opciones"} description={interactivo.cuerpo} />
+            <ModalHeading
+              title={interactivo.botonLista ?? "Opciones"}
+              description={interactivo.cuerpo}
+            />
           }
         >
           <div className="space-y-4 px-6 py-2">
@@ -548,7 +633,9 @@ const TIPOS_MEDIA = new Set(["image", "video", "audio", "document", "sticker"]);
  * camino y llega con el aviso "media" del socket, no perdido. */
 const VENTANA_ARCHIVO_EN_CAMINO_MS = 10 * 60_000;
 function archivoEnCamino(fechaMensaje: string): boolean {
-  return Date.now() - new Date(fechaMensaje).getTime() < VENTANA_ARCHIVO_EN_CAMINO_MS;
+  return (
+    Date.now() - new Date(fechaMensaje).getTime() < VENTANA_ARCHIVO_EN_CAMINO_MS
+  );
 }
 
 function ContenidoMedia({
@@ -574,7 +661,9 @@ function ContenidoMedia({
             className={enCamino ? "animate-spin" : undefined}
           />
           {ETIQUETA_TIPO_MEDIA[mensaje.tipo] ?? "Archivo adjunto"}
-          <span className="text-xs opacity-70">{enCamino ? "(cargando…)" : "(no disponible)"}</span>
+          <span className="text-xs opacity-70">
+            {enCamino ? "(cargando…)" : "(no disponible)"}
+          </span>
         </p>
       );
     }
@@ -913,7 +1002,12 @@ function MenuAcciones({
         if (!abierto) onCerrar();
       }}
     >
-      <DropdownMenuContent anchor={anchorRef} side="top" align="end" className="w-52">
+      <DropdownMenuContent
+        anchor={anchorRef}
+        side="top"
+        align="end"
+        className="w-52"
+      >
         {items.map((item) => (
           <DropdownMenuItem
             key={item.label}
@@ -970,7 +1064,13 @@ function MenuAdjuntar({
       }}
     >
       <DropdownMenuTrigger
-        render={<TableAction icon="mdi:plus" label="Adjuntar" className="size-11 [&_svg]:size-6!" />}
+        render={
+          <TableAction
+            icon="mdi:plus"
+            label="Adjuntar"
+            className="size-11 [&_svg]:size-6!"
+          />
+        }
       />
       <DropdownMenuContent side="top" align="start" className="w-60">
         {opciones.map((opcion) => (
@@ -1305,7 +1405,12 @@ function Burbuja({
               editado
             </span>
           )}
-          {formatearHora(mensaje.fechaMensaje)}
+          <time
+            dateTime={mensaje.fechaMensaje}
+            title={formatearHora(mensaje.fechaMensaje)}
+          >
+            {formatearSoloHora(mensaje.fechaMensaje)}
+          </time>
           {esSaliente &&
             (() => {
               const estado = mensaje.estadoEntrega
@@ -1565,7 +1670,13 @@ export default function ChatDetailView({
 
   const chatQuery = useQuery<ConversacionDetalle>({
     queryKey: queryKeys.whatsappChat(id),
-    queryFn: async () => mergeMessageHistory(await getChat(id), queryClient.getQueryData<ConversacionDetalle>(queryKeys.whatsappChat(id))),
+    queryFn: async () =>
+      mergeMessageHistory(
+        await getChat(id),
+        queryClient.getQueryData<ConversacionDetalle>(
+          queryKeys.whatsappChat(id),
+        ),
+      ),
     // Mensajes en vivo vía socket ("whatsapp:chat"); el polling es respaldo
     // y se espacia mientras el socket está conectado.
     staleTime: 5_000,
@@ -1585,14 +1696,24 @@ export default function ChatDetailView({
       const top = list?.scrollTop ?? 0;
       if (current) {
         pegarAlFondoRef.current = false;
-        for (const message of result.mensajes) mensajesVistosRef.current.add(message.id);
+        for (const message of result.mensajes)
+          mensajesVistosRef.current.add(message.id);
       }
-      queryClient.setQueryData<ConversacionDetalle>(queryKeys.whatsappChat(result.id), (previous) => {
-        if (!previous) return previous;
-        const ids = new Set(previous.mensajes.map((message) => message.id));
-        return { ...previous, hayMensajesAnteriores: result.hayMensajesAnteriores,
-          mensajes: [...result.mensajes.filter((message) => !ids.has(message.id)), ...previous.mensajes] };
-      });
+      queryClient.setQueryData<ConversacionDetalle>(
+        queryKeys.whatsappChat(result.id),
+        (previous) => {
+          if (!previous) return previous;
+          const ids = new Set(previous.mensajes.map((message) => message.id));
+          return {
+            ...previous,
+            hayMensajesAnteriores: result.hayMensajesAnteriores,
+            mensajes: [
+              ...result.mensajes.filter((message) => !ids.has(message.id)),
+              ...previous.mensajes,
+            ],
+          };
+        },
+      );
       requestAnimationFrame(() => {
         if (list) list.scrollTop = top + list.scrollHeight - height;
       });
@@ -1645,28 +1766,29 @@ export default function ChatDetailView({
 
     queryClient.setQueriesData<ChatListCache>(
       { queryKey: ["whatsapp", "chats", "list"] },
-      (prev) => updateChatList(prev, (items) => {
-        return items
-          .map((c) =>
-            c.id === id
-              ? {
-                  ...c,
-                  noLeidos: 0,
-                  ultimoMensajeTexto: preview ?? c.ultimoMensajeTexto,
-                  ultimoMensajeEn: ultimo?.fechaMensaje ?? c.ultimoMensajeEn,
-                }
-              : c,
-          )
-          .sort((a, b) => {
-            const ta = a.ultimoMensajeEn
-              ? new Date(a.ultimoMensajeEn).getTime()
-              : 0;
-            const tb = b.ultimoMensajeEn
-              ? new Date(b.ultimoMensajeEn).getTime()
-              : 0;
-            return tb - ta;
-          });
-      }),
+      (prev) =>
+        updateChatList(prev, (items) => {
+          return items
+            .map((c) =>
+              c.id === id
+                ? {
+                    ...c,
+                    noLeidos: 0,
+                    ultimoMensajeTexto: preview ?? c.ultimoMensajeTexto,
+                    ultimoMensajeEn: ultimo?.fechaMensaje ?? c.ultimoMensajeEn,
+                  }
+                : c,
+            )
+            .sort((a, b) => {
+              const ta = a.ultimoMensajeEn
+                ? new Date(a.ultimoMensajeEn).getTime()
+                : 0;
+              const tb = b.ultimoMensajeEn
+                ? new Date(b.ultimoMensajeEn).getTime()
+                : 0;
+              return tb - ta;
+            });
+        }),
     );
     if (unreadInvalidadoParaId.current !== id) {
       unreadInvalidadoParaId.current = id;
@@ -1720,19 +1842,23 @@ export default function ChatDetailView({
     visitasPlantilla.dataUpdatedAt,
   );
   const visitaPlantilla = esPlantillaVisita
-    // El historial está ordenado de la fecha más lejana a la más cercana.
-    ? visitasPlantilla.data?.data
-        .filter((visita) =>
-          visita.estado === "PROGRAMADA" && Date.parse(visita.programadaEn) >= fechaConsultaVisitas,
+    ? // El historial está ordenado de la fecha más lejana a la más cercana.
+      visitasPlantilla.data?.data
+        .filter(
+          (visita) =>
+            visita.estado === "PROGRAMADA" &&
+            Date.parse(visita.programadaEn) >= fechaConsultaVisitas,
         )
         .pop()
     : undefined;
   const inmuebleInteres = leadPlantilla?.inmuebleInteres;
   const inmueblePlantillaId = visitaPlantilla
     ? visitaPlantilla.modalidad === "PRESENCIAL"
-      ? visitaPlantilla.inmueble?.id ?? visitaPlantilla.inmuebleId
+      ? (visitaPlantilla.inmueble?.id ?? visitaPlantilla.inmuebleId)
       : null
-    : esPlantillaVisita ? null : inmuebleInteres?.id;
+    : esPlantillaVisita
+      ? null
+      : inmuebleInteres?.id;
   const inmueblePlantilla = useQuery({
     queryKey: queryKeys.inmueble(inmueblePlantillaId ?? ""),
     queryFn: () => getInmueble(inmueblePlantillaId!),
@@ -1742,23 +1868,38 @@ export default function ChatDetailView({
       !!inmueblePlantillaId &&
       variables.includes("direccion"),
   });
-  const fechaVisita = visitaPlantilla ? new Date(visitaPlantilla.programadaEn) : null;
+  const fechaVisita = visitaPlantilla
+    ? new Date(visitaPlantilla.programadaEn)
+    : null;
   const sugerenciasPlantilla: Record<string, string | undefined | null> = {
-    nombre_cliente: leadPlantilla?.nombre?.trim() || chatQuery.data?.nombreContacto,
+    nombre_cliente:
+      leadPlantilla?.nombre?.trim() || chatQuery.data?.nombreContacto,
     nombre_proyecto: visitaPlantilla
-      ? visitaPlantilla.inmueble?.titulo?.trim() || visitaPlantilla.referenciaInmueble
+      ? visitaPlantilla.inmueble?.titulo?.trim() ||
+        visitaPlantilla.referenciaInmueble
       : inmuebleInteres?.titulo,
     asesor: leadPlantilla?.asignado?.nombre,
-    telefono_contacto: chatQuery.data?.waId ? `+${chatQuery.data.waId}` : undefined,
-    fecha_visita: fechaVisita?.toLocaleDateString("es-PE", { timeZone: "America/Lima", dateStyle: "long" }),
-    hora_visita: fechaVisita?.toLocaleTimeString("es-PE", { timeZone: "America/Lima", timeStyle: "short" }),
+    telefono_contacto: chatQuery.data?.waId
+      ? `+${chatQuery.data.waId}`
+      : undefined,
+    fecha_visita: fechaVisita?.toLocaleDateString("es-PE", {
+      timeZone: "America/Lima",
+      dateStyle: "long",
+    }),
+    hora_visita: fechaVisita?.toLocaleTimeString("es-PE", {
+      timeZone: "America/Lima",
+      timeStyle: "short",
+    }),
     direccion: inmueblePlantilla.data?.direccion,
   };
   const vistaPreviaPlantilla = plantilla?.cuerpoTexto?.replace(
     /\{\{([^{}]+)\}\}/g,
     (_, nombre: string) => {
       const variable = nombre.trim();
-      return valorVariable(variable).trim() || `[${etiquetaVariablePlantilla(variable)}]`;
+      return (
+        valorVariable(variable).trim() ||
+        `[${etiquetaVariablePlantilla(variable)}]`
+      );
     },
   );
 
@@ -1993,12 +2134,23 @@ export default function ChatDetailView({
         );
       })
       .sort((a, b) => {
-        // Seleccionables (ventana 24h) primero
+        // Seleccionables (ventana 24h) primero y, como WhatsApp, los chats
+        // con actividad más reciente arriba.
         if (a.enVentana !== b.enVentana) return a.enVentana ? -1 : 1;
-        return a.etiqueta.localeCompare(b.etiqueta, "es");
+        const ta = a.chat.ultimoMensajeEn
+          ? new Date(a.chat.ultimoMensajeEn).getTime()
+          : 0;
+        const tb = b.chat.ultimoMensajeEn
+          ? new Date(b.chat.ultimoMensajeEn).getTime()
+          : 0;
+        return tb - ta || a.etiqueta.localeCompare(b.etiqueta, "es");
       });
   }, [busquedaDestinoReenvio, chatsQuery.data, id]);
-  const forwardingPage = useClientPagination(destiniosReenvioLista, 20, `${id}:${busquedaDestinoReenvio}`);
+  const forwardingPage = useClientPagination(
+    destiniosReenvioLista,
+    20,
+    `${id}:${busquedaDestinoReenvio}`,
+  );
 
   const bloquear = useAppMutation({
     mutationFn: (bloquearContacto: boolean) =>
@@ -2455,27 +2607,28 @@ export default function ChatDetailView({
     );
     queryClient.setQueriesData<ChatListCache>(
       { queryKey: ["whatsapp", "chats", "list"] },
-      (prev) => updateChatList(prev, (items) => {
-        return items
-          .map((c) =>
-            c.id === id
-              ? {
-                  ...c,
-                  ultimoMensajeTexto: preview ?? c.ultimoMensajeTexto,
-                  ultimoMensajeEn: mensaje.fechaMensaje,
-                }
-              : c,
-          )
-          .sort((a, b) => {
-            const ta = a.ultimoMensajeEn
-              ? new Date(a.ultimoMensajeEn).getTime()
-              : 0;
-            const tb = b.ultimoMensajeEn
-              ? new Date(b.ultimoMensajeEn).getTime()
-              : 0;
-            return tb - ta;
-          });
-      }),
+      (prev) =>
+        updateChatList(prev, (items) => {
+          return items
+            .map((c) =>
+              c.id === id
+                ? {
+                    ...c,
+                    ultimoMensajeTexto: preview ?? c.ultimoMensajeTexto,
+                    ultimoMensajeEn: mensaje.fechaMensaje,
+                  }
+                : c,
+            )
+            .sort((a, b) => {
+              const ta = a.ultimoMensajeEn
+                ? new Date(a.ultimoMensajeEn).getTime()
+                : 0;
+              const tb = b.ultimoMensajeEn
+                ? new Date(b.ultimoMensajeEn).getTime()
+                : 0;
+              return tb - ta;
+            });
+        }),
     );
   }
 
@@ -2529,7 +2682,10 @@ export default function ChatDetailView({
         role="status"
         aria-label="Cargando conversación"
       >
-        <div data-tour="chat-contact" className="flex shrink-0 items-center gap-2 border-b border-gray-100 px-2 py-2.5 dark:border-gray-800 sm:gap-3 sm:px-4 sm:py-3">
+        <div
+          data-tour="chat-contact"
+          className="flex shrink-0 items-center gap-2 border-b border-gray-100 px-2 py-2.5 dark:border-gray-800 sm:gap-3 sm:px-4 sm:py-3"
+        >
           <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
           <div className="min-w-0 flex-1 space-y-2">
             <Skeleton className="h-4 w-40" />
@@ -2568,7 +2724,9 @@ export default function ChatDetailView({
     setValidandoArchivo(true);
     setArchivo(null);
     setErrorArchivo(null);
-    const error = await validarArchivo(file).catch(() => "No se pudo leer el archivo. Vuelve a seleccionarlo.");
+    const error = await validarArchivo(file).catch(
+      () => "No se pudo leer el archivo. Vuelve a seleccionarlo.",
+    );
     if (seleccion !== seleccionArchivoRef.current) return;
     setValidandoArchivo(false);
     setErrorArchivo(error);
@@ -2577,10 +2735,18 @@ export default function ChatDetailView({
 
   return (
     <ChatMediaLightboxProvider conversacionId={id} mensajes={chat.mensajes}>
-      <div data-tour="chat-detail" className="@container relative flex h-full min-h-0 w-full max-w-full overflow-x-hidden">
+      <div
+        data-tour="chat-detail"
+        className="@container relative flex h-full min-h-0 w-full max-w-full overflow-x-hidden"
+      >
         <div className="@container flex min-h-0 min-w-0 max-w-full flex-1 flex-col overflow-x-hidden">
           <div className="flex shrink-0 items-center gap-2 border-b border-gray-100 bg-white px-2 py-2.5 dark:border-gray-800 dark:bg-gray-900 sm:gap-3 sm:px-4 sm:py-3">
-            <TableAction href="/chats" icon="mdi:arrow-left" label="Volver a chats" className="size-10 md:hidden" />
+            <TableAction
+              href="/chats"
+              icon="mdi:arrow-left"
+              label="Volver a chats"
+              className="size-10 md:hidden"
+            />
             <Avatar name={nombre} size="sm" />
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 items-center gap-1.5">
@@ -2655,100 +2821,105 @@ export default function ChatDetailView({
                 cerrarOpciones={() => setMenuAccionesAbierto(false)}
                 renderOpciones={(accionesAtencion) => (
                   <div className="relative order-last">
-                    <DropdownMenu open={menuAccionesAbierto} onOpenChange={setMenuAccionesAbierto}>
+                    <DropdownMenu
+                      open={menuAccionesAbierto}
+                      onOpenChange={setMenuAccionesAbierto}
+                    >
                       <DropdownMenuTrigger
-                        render={<TableAction icon="mdi:dots-vertical" label="Más acciones" className="size-10" />}
+                        render={
+                          <TableAction
+                            icon="mdi:dots-vertical"
+                            label="Más acciones"
+                            className="size-10"
+                          />
+                        }
                       />
-                      <DropdownMenuContent align="end" className="max-h-[70vh] w-64 overflow-y-auto">
-                      {accionesAtencion}
-                      {inmueblesHabilitado &&
-                      chat.lead &&
-                      !chat.lead.asignadoUsuarioId ? (
-                        <DropdownMenuItem
-                          onClick={() => setConfirmacionChat("tomar")}
-                        >
-                          <Icon
-                            name="mdi:hand-front-left-outline"
-                            size={20}
+                      <DropdownMenuContent
+                        align="end"
+                        className="max-h-[70vh] w-64 overflow-y-auto"
+                      >
+                        {accionesAtencion}
+                        {inmueblesHabilitado &&
+                        chat.lead &&
+                        !chat.lead.asignadoUsuarioId ? (
+                          <DropdownMenuItem
+                            onClick={() => setConfirmacionChat("tomar")}
+                          >
+                            <Icon
+                              name="mdi:hand-front-left-outline"
+                              size={20}
+                            />
+                            Tomar lead
+                          </DropdownMenuItem>
+                        ) : null}
+                        {inmueblesHabilitado && !chat.lead ? (
+                          <DropdownMenuItem
+                            onClick={() => setModalCrearLeadAbierto(true)}
+                          >
+                            <Icon name="mdi:account-plus-outline" size={20} />
+                            Crear lead
+                          </DropdownMenuItem>
+                        ) : null}
+                        {inmueblesHabilitado && chat.lead ? (
+                          <DropdownMenuItem
+                            onClick={() => setModalInmuebleAbierto(true)}
+                          >
+                            <Icon
+                              name={
+                                chat.lead.inmuebleInteres
+                                  ? "mdi:home-outline"
+                                  : "mdi:home-plus-outline"
+                              }
+                              size={20}
+                            />
+                            {chat.lead.inmuebleInteres
+                              ? "Cambiar inmueble"
+                              : "Asignar inmueble"}
+                          </DropdownMenuItem>
+                        ) : null}
+                        {inmueblesHabilitado && chat.lead && usuarioId ? (
+                          <DropdownMenuItem
+                            onClick={() => setModalActividadAbierto(true)}
+                          >
+                            <Icon name="mdi:calendar-plus" size={20} />
+                            Registrar actividad
+                          </DropdownMenuItem>
+                        ) : null}
+                        {usaLlamadas && (
+                          <ChatCallControls
+                            puedeSolicitar={!envioBloqueadoPorControl}
+                            beforeSolicitar={asegurarEnvioControl}
+                            conversacionId={id}
+                            nombreContacto={nombre}
+                            waId={chat.waId}
+                            leadId={chat.lead?.id}
+                            variant="menu"
+                            onMenuClose={() => setMenuAccionesAbierto(false)}
                           />
-                          Tomar lead
-                        </DropdownMenuItem>
-                      ) : null}
-                      {inmueblesHabilitado && !chat.lead ? (
+                        )}
                         <DropdownMenuItem
-                          onClick={() => setModalCrearLeadAbierto(true)}
+                          onClick={() => setBusquedaAbierta(true)}
                         >
-                          <Icon
-                            name="mdi:account-plus-outline"
-                            size={20}
-                          />
-                          Crear lead
+                          <Icon name="mdi:magnify" size={20} />
+                          Buscar mensajes
                         </DropdownMenuItem>
-                      ) : null}
-                      {inmueblesHabilitado && chat.lead ? (
                         <DropdownMenuItem
-                          onClick={() => setModalInmuebleAbierto(true)}
+                          onClick={() =>
+                            setConfirmacionChat(
+                              chat.bloqueado ? "desbloquear" : "bloquear",
+                            )
+                          }
                         >
                           <Icon
                             name={
-                              chat.lead.inmuebleInteres
-                                ? "mdi:home-outline"
-                                : "mdi:home-plus-outline"
+                              chat.bloqueado
+                                ? "mdi:lock-open-outline"
+                                : "mdi:block-helper"
                             }
                             size={20}
                           />
-                          {chat.lead.inmuebleInteres
-                            ? "Cambiar inmueble"
-                            : "Asignar inmueble"}
+                          {chat.bloqueado ? "Desbloquear" : "Bloquear"}
                         </DropdownMenuItem>
-                      ) : null}
-                      {inmueblesHabilitado && chat.lead && usuarioId ? (
-                        <DropdownMenuItem
-                          onClick={() => setModalActividadAbierto(true)}
-                        >
-                          <Icon
-                            name="mdi:calendar-plus"
-                            size={20}
-                          />
-                          Registrar actividad
-                        </DropdownMenuItem>
-                      ) : null}
-                      {usaLlamadas && (
-                        <ChatCallControls
-                          puedeSolicitar={!envioBloqueadoPorControl}
-                          beforeSolicitar={asegurarEnvioControl}
-                          conversacionId={id}
-                          nombreContacto={nombre}
-                          waId={chat.waId}
-                          leadId={chat.lead?.id}
-                          variant="menu"
-                          onMenuClose={() => setMenuAccionesAbierto(false)}
-                        />
-                      )}
-                      <DropdownMenuItem
-                        onClick={() => setBusquedaAbierta(true)}
-                      >
-                        <Icon
-                          name="mdi:magnify"
-                          size={20}
-                        />
-                        Buscar mensajes
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => setConfirmacionChat(
-                            chat.bloqueado ? "desbloquear" : "bloquear",
-                          )}
-                      >
-                        <Icon
-                          name={
-                            chat.bloqueado
-                              ? "mdi:lock-open-outline"
-                              : "mdi:block-helper"
-                          }
-                          size={20}
-                        />
-                        {chat.bloqueado ? "Desbloquear" : "Bloquear"}
-                      </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
@@ -2812,15 +2983,24 @@ export default function ChatDetailView({
                 onClick={() => setBusquedaAbierta(true)}
                 className={cn(
                   "hidden size-10 @xl:inline-flex",
-                  busquedaAbierta && "bg-brand-50 text-brand-500 dark:bg-brand-500/15 dark:text-brand-400",
+                  busquedaAbierta &&
+                    "bg-brand-50 text-brand-500 dark:bg-brand-500/15 dark:text-brand-400",
                 )}
               />
 
               <TableAction
-                icon={chat.bloqueado ? "mdi:lock-open-outline" : "mdi:block-helper"}
-                label={chat.bloqueado ? "Desbloquear contacto" : "Bloquear contacto"}
+                icon={
+                  chat.bloqueado ? "mdi:lock-open-outline" : "mdi:block-helper"
+                }
+                label={
+                  chat.bloqueado ? "Desbloquear contacto" : "Bloquear contacto"
+                }
                 loading={bloquear.isPending}
-                onClick={() => setConfirmacionChat(chat.bloqueado ? "desbloquear" : "bloquear")}
+                onClick={() =>
+                  setConfirmacionChat(
+                    chat.bloqueado ? "desbloquear" : "bloquear",
+                  )
+                }
                 className="hidden size-10 @xl:inline-flex"
               />
             </div>
@@ -2852,10 +3032,19 @@ export default function ChatDetailView({
               >
                 {chat.hayMensajesAnteriores && (
                   <div className="text-center">
-                    <Button size="sm" variant="outline" loading={anteriores.isPending} onClick={() => anteriores.mutate()}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      loading={anteriores.isPending}
+                      onClick={() => anteriores.mutate()}
+                    >
                       Cargar mensajes anteriores
                     </Button>
-                    {anteriores.isError && <p role="alert" className="mt-2 text-xs text-red-600">{anteriores.error.message}</p>}
+                    {anteriores.isError && (
+                      <p role="alert" className="mt-2 text-xs text-red-600">
+                        {anteriores.error.message}
+                      </p>
+                    )}
                   </div>
                 )}
                 {usaLlamadas && <ChatLlamadasStrip conversacionId={id} />}
@@ -2864,31 +3053,40 @@ export default function ChatDetailView({
                     Todavía no hay mensajes en esta conversación.
                   </p>
                 ) : (
-                  chat.mensajes.map((mensaje: Mensaje) => (
-                    <Burbuja
-                      key={mensaje.id}
-                      mensaje={mensaje}
-                      conversacionId={id}
-                      puedeEnviar={!envioBloqueadoPorControl}
-                      beforeEnviar={asegurarEnvioControl}
-                      nombreContacto={nombre}
-                      animarEntrada={idsAnimarEntrada.has(mensaje.id)}
-                      resaltado={mensajeResaltadoId === mensaje.id}
-                      modoSeleccion={modoSeleccionReenvio}
-                      seleccionado={idsReenvio.includes(mensaje.id)}
-                      onToggleSeleccion={() =>
-                        toggleSeleccionReenvio(mensaje.id)
-                      }
-                      onResponder={setRespondiendoA}
-                      onReenviar={(m) => {
-                        abrirModalReenvio([m.id]);
-                      }}
-                      onSeleccionarParaReenvio={(m) => {
-                        setModoSeleccionReenvio(true);
-                        setIdsReenvio([m.id]);
-                      }}
-                      onEliminar={(m) => setMensajeAEliminar(m.id)}
-                    />
+                  agruparPorDia(chat.mensajes).map((grupo) => (
+                    <section
+                      key={grupo.clave}
+                      aria-label={grupo.etiqueta}
+                      className="space-y-3"
+                    >
+                      <SeparadorDia etiqueta={grupo.etiqueta} />
+                      {grupo.mensajes.map((mensaje) => (
+                        <Burbuja
+                          key={mensaje.id}
+                          mensaje={mensaje}
+                          conversacionId={id}
+                          puedeEnviar={!envioBloqueadoPorControl}
+                          beforeEnviar={asegurarEnvioControl}
+                          nombreContacto={nombre}
+                          animarEntrada={idsAnimarEntrada.has(mensaje.id)}
+                          resaltado={mensajeResaltadoId === mensaje.id}
+                          modoSeleccion={modoSeleccionReenvio}
+                          seleccionado={idsReenvio.includes(mensaje.id)}
+                          onToggleSeleccion={() =>
+                            toggleSeleccionReenvio(mensaje.id)
+                          }
+                          onResponder={setRespondiendoA}
+                          onReenviar={(m) => {
+                            abrirModalReenvio([m.id]);
+                          }}
+                          onSeleccionarParaReenvio={(m) => {
+                            setModoSeleccionReenvio(true);
+                            setIdsReenvio([m.id]);
+                          }}
+                          onEliminar={(m) => setMensajeAEliminar(m.id)}
+                        />
+                      ))}
+                    </section>
                   ))
                 )}
               </div>
@@ -2907,38 +3105,45 @@ export default function ChatDetailView({
             ) : null}
           </div>
 
+          {modoSeleccionReenvio && (
+            // Como WhatsApp: mientras se eligen mensajes, una barra de una
+            // línea reemplaza al compositor (que se oculta sin desmontarse
+            // para no perder el borrador). Va fuera del fieldset: cancelar o
+            // reenviar a otros chats no depende del control de este chat.
+            <div
+              role="toolbar"
+              aria-label="Mensajes seleccionados"
+              className="flex min-w-0 shrink-0 items-center gap-2 border-t border-gray-100 bg-white px-2 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] dark:border-gray-800 dark:bg-gray-900 sm:px-4"
+            >
+              <TableAction
+                icon="mdi:close"
+                label="Cancelar selección"
+                onClick={salirModoSeleccionReenvio}
+              />
+              <p className="min-w-0 flex-1 truncate text-sm text-gray-700 dark:text-gray-200">
+                <span className="font-medium tabular-nums">
+                  {idsReenvio.length}
+                </span>{" "}
+                seleccionado{idsReenvio.length === 1 ? "" : "s"}
+                <span className="text-xs text-gray-500 dark:text-gray-400">
+                  {" "}
+                  · máx. {MAX_MENSAJES_REENVIAR}
+                </span>
+              </p>
+              <TableAction
+                icon="mdi:share"
+                label="Reenviar"
+                disabled={idsReenvio.length === 0}
+                onClick={() => abrirModalReenvio()}
+              />
+            </div>
+          )}
           <fieldset
             disabled={envioBloqueadoPorControl}
             aria-label="Enviar mensajes"
+            hidden={modoSeleccionReenvio}
             className="min-w-0 shrink-0 border-t border-gray-100 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-gray-800 dark:bg-gray-900 sm:p-4"
           >
-            {modoSeleccionReenvio && (
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-gray-50 px-3 py-2 dark:bg-white/3">
-                <p className="text-sm text-gray-700 dark:text-gray-200">
-                  {idsReenvio.length} seleccionado
-                  {idsReenvio.length === 1 ? "" : "s"} (máx.{" "}
-                  {MAX_MENSAJES_REENVIAR})
-                </p>
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={salirModoSeleccionReenvio}
-                  >
-                    Cancelar
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    disabled={idsReenvio.length === 0}
-                    onClick={() => abrirModalReenvio()}
-                  >
-                    Reenviar
-                  </Button>
-                </div>
-              </div>
-            )}
             {chat.bloqueado ? (
               <p className="flex items-center gap-1.5 text-sm text-red-500">
                 <Icon name="mdi:block-helper" size={16} />
@@ -3067,13 +3272,21 @@ export default function ChatDetailView({
                     </button>
                   </div>
                 )}
-                <div role="status" className="text-xs text-red-500 empty:sr-only">
+                <div
+                  role="status"
+                  className="text-xs text-red-500 empty:sr-only"
+                >
                   {errorArchivo}
                 </div>
-                <div role="status" className="text-xs text-gray-500 empty:sr-only">
-                  {(enviarArchivo.isPending || enviarMediaDirecto.isPending) && archivo
+                <div
+                  role="status"
+                  className="text-xs text-gray-500 empty:sr-only"
+                >
+                  {(enviarArchivo.isPending || enviarMediaDirecto.isPending) &&
+                  archivo
                     ? "Procesando y enviando archivo. Las imágenes y videos se comprimen automáticamente…"
-                    : archivo && /^(image\/(jpeg|png)|video\/)/.test(archivo.type)
+                    : archivo &&
+                        /^(image\/(jpeg|png)|video\/)/.test(archivo.type)
                       ? "Se comprimirá automáticamente al enviar para reducir su peso."
                       : null}
                 </div>
@@ -3309,7 +3522,11 @@ export default function ChatDetailView({
                   value={seleccionPlantilla?.clave ?? ""}
                   disabled={enviar.isPending}
                   onChange={(valor) => {
-                    setSeleccionPlantilla(valor ? { clave: valor, seleccionadaEn: Date.now() } : null);
+                    setSeleccionPlantilla(
+                      valor
+                        ? { clave: valor, seleccionadaEn: Date.now() }
+                        : null,
+                    );
                     setValoresVariables({});
                   }}
                 />
@@ -3318,7 +3535,10 @@ export default function ChatDetailView({
                     {variables.map((nombre, indice) => {
                       const inputId = `chat-plantilla-variable-${indice}`;
                       const valor = valorVariable(nombre);
-                      const sugerencia = Object.hasOwn(sugerenciasPlantilla, nombre)
+                      const sugerencia = Object.hasOwn(
+                        sugerenciasPlantilla,
+                        nombre,
+                      )
                         ? sugerenciasPlantilla[nombre]?.trim()
                         : undefined;
                       return (
@@ -3334,7 +3554,10 @@ export default function ChatDetailView({
                             disabled={enviar.isPending}
                             onChange={(e) => {
                               const valor = e.target.value;
-                              setValoresVariables((prev) => ({ ...prev, [nombre]: valor }));
+                              setValoresVariables((prev) => ({
+                                ...prev,
+                                [nombre]: valor,
+                              }));
                             }}
                           />
                           {sugerencia && !valor.trim() && (
@@ -3342,7 +3565,12 @@ export default function ChatDetailView({
                               type="button"
                               disabled={enviar.isPending}
                               className="block max-w-full break-words text-start text-xs text-brand-700 underline underline-offset-2 dark:text-brand-300"
-                              onClick={() => setValoresVariables((prev) => ({ ...prev, [nombre]: sugerencia }))}
+                              onClick={() =>
+                                setValoresVariables((prev) => ({
+                                  ...prev,
+                                  [nombre]: sugerencia,
+                                }))
+                              }
                             >
                               {nombre === "direccion"
                                 ? `Usar dirección del inmueble (${sugerencia})`
@@ -3359,7 +3587,9 @@ export default function ChatDetailView({
                     {vistaPreviaPlantilla && (
                       <div className="rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-700 dark:bg-white/3 dark:text-gray-300">
                         <p className="mb-1 font-semibold">Vista previa</p>
-                        <p className="whitespace-pre-wrap break-words">{vistaPreviaPlantilla}</p>
+                        <p className="whitespace-pre-wrap break-words">
+                          {vistaPreviaPlantilla}
+                        </p>
                       </div>
                     )}
                     <Button
@@ -3376,7 +3606,10 @@ export default function ChatDetailView({
                             plantillaFormatoParametros:
                               plantilla.formatoParametros,
                             parametros: variables.length
-                              ? variables.map((nombre) => ({ nombre, valor: valorVariable(nombre).trim() }))
+                              ? variables.map((nombre) => ({
+                                  nombre,
+                                  valor: valorVariable(nombre).trim(),
+                                }))
                               : undefined,
                           },
                           {
@@ -3405,9 +3638,7 @@ export default function ChatDetailView({
           <Modal
             open={modalUbicacionAbierto}
             onClose={cerrarModalUbicacion}
-            header={
-              <ModalHeading title="Enviar ubicación" />
-            }
+            header={<ModalHeading title="Enviar ubicación" />}
             footer={
               <ModalFooter>
                 <Button
@@ -3479,9 +3710,7 @@ export default function ChatDetailView({
           <Modal
             open={modalContactoAbierto}
             onClose={cerrarModalContacto}
-            header={
-              <ModalHeading title="Enviar contacto" />
-            }
+            header={<ModalHeading title="Enviar contacto" />}
             footer={
               <ModalFooter>
                 <Button
@@ -3533,9 +3762,7 @@ export default function ChatDetailView({
           <Modal
             open={modalInteractivoAbierto}
             onClose={cerrarModalInteractivo}
-            header={
-              <ModalHeading title="Enviar mensaje interactivo" />
-            }
+            header={<ModalHeading title="Enviar mensaje interactivo" />}
             footer={
               <ModalFooter>
                 <Button
@@ -3591,7 +3818,12 @@ export default function ChatDetailView({
                     },
                   ] as const
                 ).map((op) => (
-                  <OptionTile selected={interSubtipo === op.valor} key={op.valor} onClick={() => setInterSubtipo(op.valor)} className="flex flex-col items-center gap-1 p-2 text-xs">
+                  <OptionTile
+                    selected={interSubtipo === op.valor}
+                    key={op.valor}
+                    onClick={() => setInterSubtipo(op.valor)}
+                    className="flex flex-col items-center gap-1 p-2 text-xs"
+                  >
                     <Icon name={op.icon} size={18} />
                     {op.label}
                   </OptionTile>
@@ -3622,15 +3854,19 @@ export default function ChatDetailView({
                   </p>
                   {interBotones.map((titulo, i) => (
                     <div key={i} className="flex items-center gap-2">
-                      <div className="min-w-0 flex-1"><Input
-                        placeholder={`Botón ${i + 1}`}
-                        value={titulo}
-                        onChange={(e) =>
-                          setInterBotones((prev) =>
-                            prev.map((t, j) => (j === i ? e.target.value : t)),
-                          )
-                        }
-                      /></div>
+                      <div className="min-w-0 flex-1">
+                        <Input
+                          placeholder={`Botón ${i + 1}`}
+                          value={titulo}
+                          onChange={(e) =>
+                            setInterBotones((prev) =>
+                              prev.map((t, j) =>
+                                j === i ? e.target.value : t,
+                              ),
+                            )
+                          }
+                        />
+                      </div>
                       {interBotones.length > 1 && (
                         <button
                           type="button"
@@ -3761,13 +3997,24 @@ export default function ChatDetailView({
             open={modalReenvioAbierto}
             onClose={cerrarModalReenvio}
             header={
-              <ModalHeading title={<>Reenviar {idsReenvio.length} mensaje
-                  {idsReenvio.length === 1 ? "" : "s"}</>} description={<>Elige hasta {MAX_DESTINOS_REENVIAR} chats dentro de la ventana
-                  de 24h
-                  {destinoReenvioIds.length > 0
-                    ? ` · ${destinoReenvioIds.length} seleccionado${destinoReenvioIds.length === 1 ? "" : "s"}`
-                    : ""}
-                  .</>} />
+              <ModalHeading
+                title={
+                  <>
+                    Reenviar {idsReenvio.length} mensaje
+                    {idsReenvio.length === 1 ? "" : "s"}
+                  </>
+                }
+                description={
+                  <>
+                    Elige hasta {MAX_DESTINOS_REENVIAR} chats dentro de la
+                    ventana de 24h
+                    {destinoReenvioIds.length > 0
+                      ? ` · ${destinoReenvioIds.length} seleccionado${destinoReenvioIds.length === 1 ? "" : "s"}`
+                      : ""}
+                    .
+                  </>
+                }
+              />
             }
             footer={
               <ModalFooter>
@@ -3818,13 +4065,14 @@ export default function ChatDetailView({
             }
           >
             <div className="flex max-h-[min(60vh,420px)] flex-col gap-3 px-6 py-2">
-              <Input
-                type="search"
-                placeholder="Buscar chat…"
+              <SearchInput
+                compact
+                placeholder="Buscar chat"
+                aria-label="Buscar chat"
                 value={busquedaDestinoReenvio}
-                onChange={(e) => setBusquedaDestinoReenvio(e.target.value)}
+                onChange={setBusquedaDestinoReenvio}
               />
-              <div className="min-h-0 flex-1 space-y-1 overflow-y-auto rounded-lg border border-gray-200 p-2 dark:border-gray-700">
+              <div className="thin-scrollbar min-h-0 flex-1 overflow-y-auto rounded-lg border border-gray-200 p-1 dark:border-gray-700">
                 {chatsQuery.isLoading ? (
                   <p className="px-2 py-3 text-xs text-gray-500">
                     Cargando chats…
@@ -3844,41 +4092,58 @@ export default function ChatDetailView({
                           (!!chat.lead?.asignadoUsuarioId &&
                             chat.lead.asignadoUsuarioId !== usuarioId)));
                     const disabled = !enVentana || chat.bloqueado || sinControl;
+                    const llenos =
+                      destinoReenvioIds.length >= MAX_DESTINOS_REENVIAR &&
+                      !checked;
+                    const telefono = chat.waId ? `+${chat.waId}` : null;
+                    const detalle = sinControl
+                      ? "Sin control de atención"
+                      : !enVentana
+                        ? "Fuera de la ventana de 24h"
+                        : telefono !== etiqueta
+                          ? telefono
+                          : null;
                     return (
-                      <div
+                      <label
                         key={chat.id}
-                        className={`rounded-md px-2 py-1.5 ${
-                          disabled
-                            ? "opacity-55"
-                            : "hover:bg-gray-50 dark:hover:bg-white/4"
-                        }`}
+                        className={cn(
+                          "flex items-center gap-3 rounded-md px-2 py-1.5",
+                          disabled || llenos
+                            ? "cursor-not-allowed opacity-55"
+                            : "cursor-pointer hover:bg-gray-50 dark:hover:bg-white/4",
+                          checked && "bg-brand-50 dark:bg-brand-500/10",
+                        )}
                       >
-                        <Checkbox
+                        <Avatar name={etiqueta} size="sm" />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm text-gray-800 dark:text-white/90">
+                            {etiqueta}
+                          </span>
+                          {detalle ? (
+                            <span className="block truncate text-xs text-gray-500 dark:text-gray-400">
+                              {detalle}
+                            </span>
+                          ) : null}
+                        </span>
+                        {/* La fila es el <label>: toda ella marca la casilla. */}
+                        <CasillaTemplate
                           id={`reenvio-dest-${chat.id}`}
                           checked={checked}
-                          disabled={
-                            disabled ||
-                            (destinoReenvioIds.length >=
-                              MAX_DESTINOS_REENVIAR &&
-                              !checked)
-                          }
-                          onChange={() => {
+                          disabled={disabled || llenos}
+                          onCheckedChange={() => {
                             if (!disabled) toggleDestinoReenvio(chat.id);
                           }}
-                          label={
-                            sinControl
-                              ? `${etiqueta} · sin control de atención`
-                              : enVentana
-                                ? etiqueta
-                                : `${etiqueta} · fuera de ventana 24h`
-                          }
                         />
-                      </div>
+                      </label>
                     );
                   })
                 )}
               </div>
-              <Pagination {...forwardingPage.pagination} itemLabel="chats" />
+              <Pagination
+                compact
+                {...forwardingPage.pagination}
+                itemLabel="chats"
+              />
               {(chatsQuery.data ?? []).some(
                 (c) =>
                   c.id !== id &&

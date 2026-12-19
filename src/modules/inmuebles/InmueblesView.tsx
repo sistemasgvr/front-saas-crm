@@ -29,6 +29,9 @@ import {
   type InmuebleRow,
 } from "./types";
 import { usePermisos } from "@/src/context/PermisosContext";
+import Button from "@/src/components/ui/button/Button";
+import { Icon } from "@/src/components/ui/Icon";
+import ImportarInmueblesModal from "./ImportarInmueblesModal";
 
 const FIELDS: DynamicFilterFieldDef[] = [
   { key: "q", label: "Buscar", type: "text", placeholder: "Código, título, zona…" },
@@ -110,6 +113,7 @@ function InmuebleMobileCard({ row }: { row: InmuebleRow }) {
 export default function InmueblesView() {
   const puede = usePermisos();
   const puedeEditar = puede("inmuebles.crear");
+  const [importando, setImportando] = useState(false);
   const [values, setValues] = useState<DynamicFilterValues>({});
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = usePageSize();
@@ -157,7 +161,23 @@ export default function InmueblesView() {
             setPage(1);
           }}
         />
+        {puedeEditar ? (
+          <Button
+            variant="outline"
+            size="sm"
+            startIcon={<Icon name="mdi:file-upload-outline" size={18} />}
+            onClick={() => setImportando(true)}
+          >
+            Importar
+          </Button>
+        ) : null}
       </PageHeader>
+      {puedeEditar ? (
+        <ImportarInmueblesModal
+          open={importando}
+          onClose={() => setImportando(false)}
+        />
+      ) : null}
 
       {isLoading ? (
         <TablePageSkeleton cols={5} />
