@@ -5,18 +5,17 @@ import dynamic from "next/dynamic";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import type {
-  DateSelectArg,
-  DatesSetArg,
-  EventClickArg,
-  EventContentArg,
+  DateSelectInfo,
+  DatesSetInfo,
+  EventClickInfo,
+  EventDisplayInfo,
   EventInput,
-} from "@fullcalendar/core";
-import esLocale from "@fullcalendar/core/locales/es";
-import dayGridPlugin from "@fullcalendar/daygrid";
-import timeGridPlugin from "@fullcalendar/timegrid";
-import listPlugin from "@fullcalendar/list";
-import interactionPlugin from "@fullcalendar/interaction";
-import luxonPlugin from "@fullcalendar/luxon3";
+} from "@fullcalendar/react";
+import esLocale from "@fullcalendar/react/locales/es";
+import dayGridPlugin from "@fullcalendar/react/daygrid";
+import timeGridPlugin from "@fullcalendar/react/timegrid";
+import listPlugin from "@fullcalendar/react/list";
+import interactionPlugin from "@fullcalendar/react/interaction";
 import { DateTime } from "luxon";
 import Select from "@/src/components/form/Select";
 import Button from "@/src/components/ui/button/Button";
@@ -44,12 +43,21 @@ import AgendaItemDetalleModal from "./AgendaItemDetalleModal";
 import CrearActividadAgendaModal from "./CrearActividadAgendaModal";
 import { usePermisos } from "@/src/context/PermisosContext";
 
-const FullCalendar = dynamic(() => import("@fullcalendar/react"), {
-  ssr: false,
-});
+// Tema Breezy de FullCalendar v7, copiado al proyecto y ajustado a TailAdmin.
+const EventCalendar = dynamic(
+  () =>
+    import("@/src/components/calendar/breezy/EventCalendar").then(
+      (m) => m.EventCalendar,
+    ),
+  { ssr: false },
+);
 
 const ZONA_AGENDA = "America/Lima";
-
+const TITULO_SEMANA = {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+} as const;
 
 const COLOR_ESTADO: Record<string, string> = {
   PROGRAMADA: "#465fff",
@@ -71,7 +79,7 @@ const ETIQUETA_ESTADO: Record<string, string> = {
   PROGRAMADA: "Programada",
   REALIZADA: "Realizada",
   COMPLETADA: "Completada",
-  NO_SHOW: "No show",
+  NO_SHOW: "No asistió",
   CANCELADA: "Cancelada",
 };
 
@@ -133,8 +141,7 @@ function itemAEvento(item: AgendaItemRow): EventInput {
     start,
     end,
     allDay: false,
-    backgroundColor: COLOR_ESTADO[item.estado] ?? COLOR_ESTADO.PROGRAMADA,
-    borderColor: COLOR_ESTADO[item.estado] ?? COLOR_ESTADO.PROGRAMADA,
+    color: COLOR_ESTADO[item.estado] ?? COLOR_ESTADO.PROGRAMADA,
     extendedProps: {
       item,
       leadId: item.leadId,
@@ -150,13 +157,12 @@ function itemAEvento(item: AgendaItemRow): EventInput {
   };
 }
 
-function EventoContenido({ arg }: { arg: EventContentArg }) {
+function EventoContenido({ arg }: { arg: EventDisplayInfo }) {
   const p = arg.event.extendedProps;
-  const vistaLista = arg.view.type.startsWith("list");
-  const vistaMes = arg.view.type.startsWith("dayGrid");
-  if (vistaLista) {
+  const vista = arg.view.type;
+  if (vista.startsWith("list")) {
     return (
-      <div className="flex min-w-0 flex-col gap-0.5 py-0.5">
+      <div className="flex min-w-0 flex-col gap-0.5">
         <span className="font-medium text-gray-800 dark:text-white/90">
           {String(p.tipo)} · {String(p.titulo ?? arg.event.title)}
         </span>
@@ -170,32 +176,34 @@ function EventoContenido({ arg }: { arg: EventContentArg }) {
       </div>
     );
   }
-  // Mes/semana/día: contenido compacto para no ocultar eventos bajo "+más".
-  if (vistaMes) {
+  // Mes: una línea (punto de estado + título + hora) para no esconder
+  // eventos bajo "+más". El punto usa el color del estado del evento.
+  if (vista.startsWith("dayGrid")) {
     return (
-      <div className="fc-event-main-frame overflow-hidden px-0.5 leading-tight">
-        <div className="fc-event-title truncate text-[10px] font-semibold">
-          {arg.timeText ? `${arg.timeText} ` : ""}
-          {String(p.titulo ?? "")}
-        </div>
-      </div>
+      <>
+        <span
+          aria-hidden
+          className="me-1 size-1.5 shrink-0 rounded-full bg-(--fc-event-color)"
+        />
+        {arg.timeText ? (
+          <span className={arg.timeClass}>{arg.timeText}</span>
+        ) : null}
+        <span className={arg.titleClass}>{String(p.titulo ?? "")}</span>
+      </>
     );
   }
+  // Semana/día: bloque con hora, tipo · título y lead si hay espacio.
   return (
-    <div className="fc-event-main-frame overflow-hidden px-0.5 leading-tight">
-      {arg.timeText ? (
-        <div className="fc-event-time text-[10px] opacity-90">
-          {arg.timeText}
-        </div>
+    <div className="flex min-w-0 flex-col">
+      <span className="truncate font-semibold">
+        {String(p.tipo)} · {String(p.titulo ?? "")}
+      </span>
+      {arg.isShort ? null : (
+        <span className="truncate">{String(p.leadNombre ?? "")}</span>
+      )}
+      {arg.timeText && !arg.isShort ? (
+        <span className="truncate opacity-80">{arg.timeText}</span>
       ) : null}
-      <div className="fc-event-title-container">
-        <div className="fc-event-title truncate text-[11px] font-semibold">
-          {String(p.tipo)} · {String(p.titulo ?? "")}
-        </div>
-        <div className="truncate text-[10px] opacity-90">
-          {String(p.leadNombre ?? "")}
-        </div>
-      </div>
     </div>
   );
 }
@@ -334,7 +342,7 @@ export default function AgendaView({
     return [...base, ...extras];
   }, [asignablesQuery.data, usuarioId]);
 
-  function onDatesSet(arg: DatesSetArg) {
+  function onDatesSet(arg: DatesSetInfo) {
     setVistaActual(arg.view.type);
     // No pisar el rango del deep-link mientras resolvemos la actividad.
     if (tieneDeepLink && !deepLinkAplicado) return;
@@ -346,12 +354,12 @@ export default function AgendaView({
     });
   }
 
-  function onEventClick(arg: EventClickArg) {
+  function onEventClick(arg: EventClickInfo) {
     const item = arg.event.extendedProps.item as AgendaItemRow | undefined;
     if (item) setItemSeleccionado(item);
   }
 
-  function onDateSelect(arg: DateSelectArg) {
+  function onDateSelect(arg: DateSelectInfo) {
     setSlotInicial(arg.start.toISOString());
     setCrearAbierto(true);
     arg.view.calendar.unselect();
@@ -380,7 +388,8 @@ export default function AgendaView({
             variant="primary"
             className="w-full sm:w-auto"
             startIcon={<Icon name="mdi:calendar-plus" size={18} />}
-            data-tour="agenda-create" onClick={() => {
+            data-tour="agenda-create"
+            onClick={() => {
               setSlotInicial(null);
               setCrearAbierto(true);
             }}
@@ -400,8 +409,8 @@ export default function AgendaView({
           Completada
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-500" />{" "}
-          No show
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-500" /> No
+          asistió
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-gray-400" />{" "}
@@ -411,24 +420,26 @@ export default function AgendaView({
 
       {agendaQuery.isError ? <QueryError error={agendaQuery.error} /> : null}
 
-      <div className="relative overflow-hidden rounded-xl border border-gray-200 bg-white p-2 dark:border-gray-800 dark:bg-white/3 sm:p-4">
+      <div className="relative">
         {!calendarioListo || (agendaQuery.isLoading && !agendaQuery.data) ? (
           <CalendarSkeleton />
         ) : (
-          <div className="agenda-calendar relative h-[calc(100dvh-14rem)] min-h-[28rem] text-sm text-gray-800 sm:min-h-[32rem] dark:text-gray-200">
+          <div
+            data-tour="agenda-calendar"
+            className="relative h-[calc(100dvh-14rem)] min-h-[28rem] text-sm sm:min-h-[32rem]"
+          >
             {agendaQuery.isFetching ? (
               <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-0.5 overflow-hidden bg-brand-100 dark:bg-brand-500/20">
                 <div className="h-full w-1/3 animate-pulse bg-brand-500" />
               </div>
             ) : null}
-            <FullCalendar
+            <EventCalendar
               key={esMovil ? "agenda-movil" : "agenda-desktop"}
               plugins={[
                 dayGridPlugin,
                 timeGridPlugin,
                 listPlugin,
                 interactionPlugin,
-                luxonPlugin,
               ]}
               locale={esLocale}
               timeZone={ZONA_AGENDA}
@@ -440,15 +451,11 @@ export default function AgendaView({
               }
               headerToolbar={
                 esMovil
-                  ? {
-                      left: "prev,next",
-                      center: "title",
-                      right: "today",
-                    }
+                  ? { start: "prev,next", center: "title", end: "today" }
                   : {
-                      left: "prev,next today",
+                      start: "prev,next today",
                       center: "title",
-                      right: "dayGridMonth,timeGridWeek,timeGridDay,listWeek",
+                      end: "dayGridMonth,timeGridWeek,timeGridDay,listWeek",
                     }
               }
               footerToolbar={
@@ -470,7 +477,22 @@ export default function AgendaView({
               editable={false}
               selectable
               selectMirror
-              stickyHeaderDates={!esMovil}
+              tableHeaderSticky={!esMovil}
+              // Títulos cortos ("16–22 nov 2026") para que flechas, título y
+              // "Hoy" quepan en una fila, también en móvil.
+              views={{
+                timeGridWeek: { titleFormat: TITULO_SEMANA },
+                dayGridMonth: {
+                  titleFormat: esMovil
+                    ? { month: "short", year: "numeric" }
+                    : { month: "long", year: "numeric" },
+                },
+                listWeek: {
+                  titleFormat: TITULO_SEMANA,
+                  listDayFormat: { weekday: "long" },
+                  listDayAltFormat: { day: "numeric", month: "short" },
+                },
+              }}
               dayMaxEvents={esMovil ? 3 : true}
               moreLinkClick="popover"
               events={events}
@@ -483,12 +505,16 @@ export default function AgendaView({
                 minute: "2-digit",
                 hour12: false,
               }}
-              buttonText={{
-                today: "Hoy",
-                month: "Mes",
-                week: "Semana",
-                day: "Día",
-                list: "Lista",
+              // Textos y ayudas propios: las del locale "es" salen como
+              // "Vista del semana" o "Semana antes".
+              buttons={{
+                prev: { hint: "Anterior" },
+                next: { hint: "Siguiente" },
+                today: { text: "Hoy", hint: "Ir a hoy" },
+                dayGridMonth: { text: "Mes", hint: "Vista de mes" },
+                timeGridWeek: { text: "Semana", hint: "Vista de semana" },
+                timeGridDay: { text: "Día", hint: "Vista de día" },
+                listWeek: { text: "Lista", hint: "Vista de lista" },
               }}
             />
           </div>

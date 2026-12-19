@@ -1,0 +1,101 @@
+/*
+Forked from @fullcalendar/react@7.2.0 themes/breezy, palette indigo
+Command: npx @fullcalendar/react theme-fork breezy --out src/components/calendar/breezy --palette indigo --styling tailwind --color-scheme class --dark-class dark --ts --no-scheduler
+
+Colores ajustados a TailAdmin (brand y escala de grises del CRM).
+*/
+
+:root {
+  /* primary */
+  --fc-breezy-primary: var(--color-brand-500);
+  --fc-breezy-primary-over: var(--color-brand-600);
+  --fc-breezy-primary-foreground: #ffffff;
+
+  /* secondary */
+  --fc-breezy-secondary: var(--fc-breezy-background);
+  --fc-breezy-secondary-over: var(--fc-breezy-faint);
+  --fc-breezy-secondary-border: var(--fc-breezy-strong-border);
+  --fc-breezy-secondary-foreground: var(--fc-breezy-strong-foreground);
+  --fc-breezy-secondary-icon: var(--fc-breezy-faint-foreground);
+  --fc-breezy-secondary-icon-over: var(--fc-breezy-muted-foreground);
+
+  /* calendar content */
+  --fc-breezy-event: var(--color-brand-500);
+  --fc-breezy-event-contrast: #fff;
+  --fc-breezy-background-event: #8b5cf6;
+  --fc-breezy-highlight: rgb(70 95 255 / 0.08);
+  --fc-breezy-now: var(--color-error-500, #f04438);
+
+  /* controls */
+  --fc-breezy-selected: var(--fc-breezy-strong);
+
+  /* popover */
+  --fc-breezy-popover: var(--fc-breezy-background);
+  --fc-breezy-popover-border: var(--fc-breezy-strong-border);
+
+  /* neutral backgrounds */
+  --fc-breezy-background: #ffffff;
+  --fc-breezy-faint: #00000005;
+  --fc-breezy-muted: #0000000D;
+  --fc-breezy-strong: #0000001A;
+  --fc-breezy-stronger: #00000024;
+  --fc-breezy-strongest: #0000002E;
+
+  /* neutral foregrounds */
+  --fc-breezy-foreground: var(--color-gray-700);
+  --fc-breezy-faint-foreground: var(--color-gray-400);
+  --fc-breezy-muted-foreground: var(--color-gray-500);
+  --fc-breezy-strong-foreground: var(--color-gray-800);
+
+  /* neutral borders */
+  --fc-breezy-border: var(--color-gray-200);
+  --fc-breezy-muted-border: var(--color-gray-100);
+  --fc-breezy-strong-border: var(--color-gray-300);
+}
+
+@media not print {
+  .dark {
+    /* primary */
+    --fc-breezy-primary: var(--color-brand-500);
+    --fc-breezy-primary-over: var(--color-brand-400);
+
+    /* secondary */
+    --fc-breezy-secondary: var(--fc-breezy-muted);
+    --fc-breezy-secondary-over: var(--fc-breezy-strong);
+    --fc-breezy-secondary-border: var(--fc-breezy-muted-border);
+    --fc-breezy-secondary-foreground: var(--fc-breezy-strong-foreground);
+    --fc-breezy-secondary-icon: var(--fc-breezy-muted-foreground);
+    --fc-breezy-secondary-icon-over: var(--fc-breezy-foreground);
+
+    /* calendar content */
+    --fc-breezy-event: var(--color-brand-400);
+    --fc-breezy-event-contrast: #fff;
+    --fc-breezy-now: #fb7185;
+
+    /* controls */
+    --fc-breezy-selected: var(--fc-breezy-muted);
+
+    /* popovers */
+    --fc-breezy-popover: var(--color-gray-800);
+    --fc-breezy-popover-border: var(--fc-breezy-border);
+
+    /* neutral backgrounds */
+    --fc-breezy-background: var(--color-gray-900);
+    --fc-breezy-faint: #ffffff08;
+    --fc-breezy-muted: #ffffff12;
+    --fc-breezy-strong: #ffffff1F;
+    --fc-breezy-stronger: #ffffff29;
+    --fc-breezy-strongest: #ffffff33;
+
+    /* neutral foregrounds */
+    --fc-breezy-foreground: var(--color-gray-300);
+    --fc-breezy-muted-foreground: var(--color-gray-400);
+    --fc-breezy-faint-foreground: var(--color-gray-500);
+    --fc-breezy-strong-foreground: rgb(255 255 255 / 0.9);
+
+    /* neutral borders */
+    --fc-breezy-border: var(--color-gray-800);
+    --fc-breezy-muted-border: rgb(255 255 255 / 0.05);
+    --fc-breezy-strong-border: var(--color-gray-700);
+  }
+}

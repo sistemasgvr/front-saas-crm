@@ -315,7 +315,7 @@ export const guides: Guide[] = [
       step(
         "Moverte por el calendario",
         "Usa anterior, siguiente y hoy para cambiar de fecha. Según el tamaño de pantalla tendrás diferentes vistas; en móvil se prioriza la lectura compacta.",
-        ".agenda-calendar",
+        '[data-tour="agenda-calendar"]',
       ),
       {
         ...step(
@@ -347,7 +347,7 @@ export const guides: Guide[] = [
       ),
       step(
         "Registrar el resultado",
-        "Después de atender, completa o registra el resultado que ofrece el formulario. No show y cancelada describen situaciones distintas y ayudan a planificar el siguiente contacto.",
+        "Después de atender, completa o registra el resultado que ofrece el formulario. No asistió y Cancelada describen situaciones distintas y ayudan a planificar el siguiente contacto.",
       ),
       step(
         "Continuidad del seguimiento",
@@ -1267,6 +1267,11 @@ export function guideRecordLabel(guide: Guide) {
 /** Mantiene la intención al elegir un registro y la descarta al salir del módulo. */
 export function guideSelectionState(guide: Guide, pathname: string) {
   if (guideMatches(guide, pathname)) return "ready";
-  if (pathname === "/ayuda" || pathname === guide.path || pathname.startsWith(`${guide.path}/`)) return "choose";
+  if (
+    pathname === "/ayuda" ||
+    pathname === guide.path ||
+    pathname.startsWith(`${guide.path}/`)
+  )
+    return "choose";
   return "leave";
 }

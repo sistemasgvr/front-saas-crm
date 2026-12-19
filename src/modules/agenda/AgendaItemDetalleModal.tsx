@@ -33,7 +33,7 @@ const ETIQUETA_ESTADO: Record<string, string> = {
   PROGRAMADA: "Programada",
   REALIZADA: "Realizada",
   COMPLETADA: "Completada",
-  NO_SHOW: "No show",
+  NO_SHOW: "No asistió",
   CANCELADA: "Cancelada",
 };
 
@@ -201,7 +201,7 @@ export default function AgendaItemDetalleModal({
                         })
                       }
                     >
-                      No show
+                      No asistió
                     </Button>
                   ) : null}
                   <Button

@@ -174,7 +174,7 @@ export default function PipelineTimeline({
                       : fila.visita.estado === "REALIZADA"
                         ? "Realizada"
                         : fila.visita.estado === "NO_SHOW"
-                          ? "No show"
+                          ? "No asistió"
                           : fila.visita.estado === "CANCELADA"
                             ? "Cancelada"
                             : fila.visita.estado}

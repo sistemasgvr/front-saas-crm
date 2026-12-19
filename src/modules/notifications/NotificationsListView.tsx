@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/src/compon
 import { Icon } from "@/src/components/ui/Icon";
 import ActionButton from "@/src/components/ui/ActionButton";
 import Pagination from "@/src/components/ui/Pagination";
+import PageHeader from "@/src/components/ui/PageHeader";
 import { usePageSize } from "@/src/components/ui/use-page-size";
 import { QueryError } from "@/src/components/ui/PageLoader";
 import { TableRowsSkeleton } from "@/src/components/ui/skeletons";
@@ -64,9 +65,11 @@ export default function NotificationsListView() {
   }
 
   return (
-    <div>
-      <div data-tour="notifications-page" className="mb-6 flex items-center justify-between">
-        <h1 className="text-heading-five font-semibold text-gray-800 dark:text-white/90">Notificaciones</h1>
+    <div data-tour="notifications-page">
+      <PageHeader
+        title="Notificaciones"
+        description="Avisos de leads, mensajes y actividades de tu equipo."
+      >
         <ActionButton
           action={async () => {
             await markAllNotificationsReadAction();
@@ -80,7 +83,7 @@ export default function NotificationsListView() {
         >
           Marcar todas como leídas
         </ActionButton>
-      </div>
+      </PageHeader>
 
       {isLoading ? (
         <TableRowsSkeleton rows={8} cols={3} />

@@ -264,7 +264,7 @@ export function DetailPageSkeleton() {
 /** Calendario agenda. */
 export function CalendarSkeleton() {
   return (
-    <div className="min-h-[28rem] p-2 sm:min-h-[32rem] sm:p-3" role="status" aria-label="Cargando agenda">
+    <div className="min-h-[28rem] rounded-lg border border-gray-200 p-2 sm:min-h-[32rem] sm:p-3 dark:border-gray-800" role="status" aria-label="Cargando agenda">
       <div className="mb-4 flex items-center justify-between gap-2">
         <div className="flex gap-2">
           <Skeleton className="h-8 w-8 rounded-lg" />
