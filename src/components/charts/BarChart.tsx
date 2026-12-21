@@ -86,7 +86,33 @@ export default function BarChart({
         barHeight: horizontal ? (categories.length <= 3 ? "48%" : "68%") : undefined,
       },
     },
-    dataLabels: showValues
+    // Horizontal: ApexCharts pega la etiqueta al inicio del eje si la barra es más corta
+    // que el texto; por eso el valor va como anotación al final de cada barra.
+    annotations:
+      showValues && horizontal
+        ? {
+            points: data.map((valor, i) => ({
+              x: valor,
+              // En barras horizontales `y` es la categoría; los tipos de Apex solo admiten number.
+              y: etiquetas[i] as unknown as number,
+              marker: { size: 0, strokeWidth: 0, fillColor: "transparent", strokeColor: "transparent" },
+              label: {
+                text: formatValue(valor),
+                borderWidth: 0,
+                textAnchor: "start",
+                offsetX: 6,
+                offsetY: 9,
+                style: {
+                  background: "transparent",
+                  color: "#475467",
+                  fontSize: "11px",
+                  fontWeight: 500,
+                },
+              },
+            })),
+          }
+        : undefined,
+    dataLabels: showValues && !horizontal
       ? {
           enabled: true,
           formatter: (val) => formatValue(Number(val)),
