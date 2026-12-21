@@ -15,6 +15,7 @@ import MetricCard from "@/src/components/common/MetricCard";
 import Badge from "@/src/components/ui/badge/Badge";
 import Button from "@/src/components/ui/button/Button";
 import EmptyState from "@/src/components/ui/EmptyState";
+import HelpTooltip from "@/src/components/ui/HelpTooltip";
 import { Icon } from "@/src/components/ui/Icon";
 import DynamicFilters from "@/src/components/ui/filters/DynamicFilters";
 import type {
@@ -52,10 +53,15 @@ import type {
   ReferenciaNombrada,
 } from "@/src/modules/leads/types";
 import {
+  BADGE_NIVEL,
+  COLOR_NIVEL,
   formatearDia,
   formatearDuracion,
   formatearFechaHora,
   formatearTasa,
+  nivelMediana,
+  nivelTasa,
+  type NivelAtencion,
 } from "./formato";
 import { getAtencion, getAtencionXlsx } from "./queries";
 import type {
@@ -70,6 +76,25 @@ const AYUDA =
   "No cuentan el bot, los mensajes del sistema ni las difusiones (el mismo mensaje a 10 chats o más en 10 minutos), salvo que el cliente haya escrito en las 24 h previas. " +
   "El tiempo de respuesta del asesor corre desde que se le asignó el lead; si no hubo asignación antes de responder, desde el ingreso. " +
   "Las respuestas desde el celular se atribuyen al asesor asignado al lead. Se usa la mediana porque las noches y los fines de semana inflan el promedio.";
+
+const AYUDA_METRICAS = {
+  mediana:
+    "Tiempo típico que tarda un asesor en dar la primera respuesta humana. La mitad de los leads se respondió en menos tiempo y la otra mitad en más.",
+  en15:
+    "Porcentaje de leads que recibieron la primera respuesta humana en 15 minutos o menos, sobre los leads con dato.",
+  en1h:
+    "Porcentaje de leads que recibieron la primera respuesta humana en una hora o menos, sobre los leads con dato.",
+  sinRespuesta:
+    "Cantidad de leads del rango que todavía no reciben ninguna respuesta de un asesor.",
+  medianaAsesor:
+    "Tiempo típico de primera respuesta de cada asesor, del más lento al más rápido. Verde es hasta 15 minutos, ámbar hasta una hora y rojo más de una hora. Solo aparecen los asesores con al menos un lead respondido.",
+  en15Asesor:
+    "Porcentaje de leads de cada asesor que recibieron la primera respuesta en 15 minutos o menos, del más bajo al más alto. Verde es desde 80 por ciento, ámbar desde 50 por ciento y rojo por debajo.",
+  porAsesor:
+    "Resumen por asesor: leads asignados, cuántos respondió, cuántos siguen sin respuesta, su tiempo típico y qué porcentaje respondió en 15 minutos y en una hora. Los porcentajes se calculan sobre los leads con dato. Verde es bueno, ámbar es regular y rojo es malo.",
+  detalle:
+    "Cada fila es un lead: cuándo ingresó, cuándo se asignó, cuándo recibió la primera respuesta humana, cuánto tardó, desde dónde se respondió y qué asesor lo atiende.",
+} as const;
 
 const ESTADOS: Record<
   EstadoAtencion,
@@ -133,37 +158,118 @@ function Lead({ fila }: { fila: FilaAtencion }) {
   );
 }
 
-function Panel({ title, children }: { title: string; children: ReactNode }) {
+function Panel({
+  title,
+  help,
+  children,
+}: {
+  title: string;
+  help?: string;
+  children: ReactNode;
+}) {
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-white/3">
-      <h2 className="mb-2 text-sm font-semibold text-gray-800 dark:text-white/90">
-        {title}
-      </h2>
+      <div className="mb-2 flex items-center gap-1">
+        <h2 className="text-sm font-semibold text-gray-800 dark:text-white/90">
+          {title}
+        </h2>
+        {help && <HelpTooltip content={help} iconSize={14} />}
+      </div>
       {children}
     </div>
   );
 }
 
-function TablaAsesores({ asesores }: { asesores: MetricasAsesor[] }) {
+/** Valor con el color del semáforo; sin dato queda en texto normal. */
+function ValorNivel({
+  nivel,
+  children,
+}: {
+  nivel: NivelAtencion | null;
+  children: ReactNode;
+}) {
+  if (!nivel) return <span>{children}</span>;
+  return <Badge color={BADGE_NIVEL[nivel]}>{children}</Badge>;
+}
+
+/** Los que más leads tienen sin responder, arriba. */
+function ordenarAsesores(asesores: MetricasAsesor[]) {
+  return [...asesores].sort(
+    (a, b) => b.sinRespuesta - a.sinRespuesta || b.leads - a.leads,
+  );
+}
+
+function NombreAsesor({
+  asesor,
+  onSeleccionar,
+}: {
+  asesor: MetricasAsesor;
+  onSeleccionar: (asesor: string) => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => onSeleccionar(asesor.usuarioId ?? "sin_asignar")}
+      title={`Ver solo los leads de ${asesor.nombre}`}
+      className="text-start text-sm font-medium text-gray-800 hover:text-brand-500 dark:text-white/90 dark:hover:text-brand-400"
+    >
+      {asesor.nombre}
+    </button>
+  );
+}
+
+function TablaAsesores({
+  asesores,
+  onSeleccionar,
+}: {
+  asesores: MetricasAsesor[];
+  onSeleccionar: (asesor: string) => void;
+}) {
+  const ordenados = ordenarAsesores(asesores);
   const columnas = (a: MetricasAsesor) => [
     { label: "Leads", value: a.leads.toLocaleString("es-PE") },
     { label: "Respondidos", value: a.respondidos.toLocaleString("es-PE") },
-    { label: "Sin respuesta", value: a.sinRespuesta.toLocaleString("es-PE") },
-    { label: "Mediana", value: formatearDuracion(a.medianaMinutosRespuesta) },
-    { label: "En 15 min", value: formatearTasa(a.tasaEn15Min) },
-    { label: "En 1 hora", value: formatearTasa(a.tasaEn1Hora) },
+    {
+      label: "Sin respuesta",
+      value:
+        a.sinRespuesta > 0 ? (
+          <Badge color="warning">{a.sinRespuesta.toLocaleString("es-PE")}</Badge>
+        ) : (
+          "0"
+        ),
+    },
+    {
+      label: "Mediana",
+      value: (
+        <ValorNivel nivel={nivelMediana(a.medianaMinutosRespuesta)}>
+          {formatearDuracion(a.medianaMinutosRespuesta)}
+        </ValorNivel>
+      ),
+    },
+    {
+      label: "En 15 min",
+      value: (
+        <ValorNivel nivel={nivelTasa(a.tasaEn15Min)}>
+          {formatearTasa(a.tasaEn15Min)}
+        </ValorNivel>
+      ),
+    },
+    {
+      label: "En 1 hora",
+      value: (
+        <ValorNivel nivel={nivelTasa(a.tasaEn1Hora)}>
+          {formatearTasa(a.tasaEn1Hora)}
+        </ValorNivel>
+      ),
+    },
   ];
   return (
     <>
       <div className={mobileCardsClass}>
-        {asesores.map((a) => (
+        {ordenados.map((a) => (
           <MobileCard
             key={a.usuarioId ?? "sin_asignar"}
-            header={
-              <span className="text-sm font-medium text-gray-800 dark:text-white/90">
-                {a.nombre}
-              </span>
-            }
+            header={<NombreAsesor asesor={a} onSeleccionar={onSeleccionar} />}
             fields={columnas(a)}
           />
         ))}
@@ -175,7 +281,7 @@ function TablaAsesores({ asesores }: { asesores: MetricasAsesor[] }) {
               <TableCell isHeader className={sectionThClass}>
                 Asesor
               </TableCell>
-              {columnas(asesores[0]).map((c) => (
+              {columnas(ordenados[0]).map((c) => (
                 <TableCell key={c.label} isHeader className={sectionThClassEnd}>
                   {c.label}
                 </TableCell>
@@ -183,12 +289,10 @@ function TablaAsesores({ asesores }: { asesores: MetricasAsesor[] }) {
             </TableRow>
           </TableHeader>
           <TableBody className={sectionTbodyClass}>
-            {asesores.map((a) => (
+            {ordenados.map((a) => (
               <TableRow key={a.usuarioId ?? "sin_asignar"}>
                 <TableCell className={sectionTdPrimaryClass}>
-                  <span className="text-sm font-medium text-gray-800 dark:text-white/90">
-                    {a.nombre}
-                  </span>
+                  <NombreAsesor asesor={a} onSeleccionar={onSeleccionar} />
                 </TableCell>
                 {columnas(a).map((c) => (
                   <TableCell
@@ -324,7 +428,23 @@ export default function AtencionView({ pestanas }: { pestanas?: ReactNode }) {
   const resumen = data?.resumen;
   const filas = data?.leads.data ?? [];
   const asesores = data?.porAsesor ?? [];
-  const conTiempos = asesores.filter((a) => a.medianaMinutosRespuesta !== null);
+  // Del peor al mejor, para que lo que hay que atender quede arriba.
+  const conTiempos = asesores
+    .filter((a) => a.medianaMinutosRespuesta !== null)
+    .sort(
+      (a, b) =>
+        (b.medianaMinutosRespuesta ?? 0) - (a.medianaMinutosRespuesta ?? 0),
+    );
+  const porTasa15 = [...asesores].sort(
+    (a, b) => (a.tasaEn15Min ?? 0) - (b.tasaEn15Min ?? 0),
+  );
+  const colorDe = (nivel: NivelAtencion | null) =>
+    nivel ? COLOR_NIVEL[nivel] : "#98a2b3";
+
+  function verAsesor(asesor: string) {
+    setValues((prev) => ({ ...prev, asesor }));
+    setPage(1);
+  }
 
   const vacio = (
     <EmptyState
@@ -390,21 +510,25 @@ export default function AtencionView({ pestanas }: { pestanas?: ReactNode }) {
           <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:gap-3">
             <MetricCard
               label="Mediana"
+              help={AYUDA_METRICAS.mediana}
               value={formatearDuracion(resumen.medianaMinutosRespuesta)}
               icon="mdi:timer-outline"
             />
             <MetricCard
               label="En 15 min"
+              help={AYUDA_METRICAS.en15}
               value={formatearTasa(resumen.tasaEn15Min)}
               icon="mdi:lightning-bolt-outline"
             />
             <MetricCard
               label="En 1 hora"
+              help={AYUDA_METRICAS.en1h}
               value={formatearTasa(resumen.tasaEn1Hora)}
               icon="mdi:clock-check-outline"
             />
             <MetricCard
               label="Sin respuesta"
+              help={AYUDA_METRICAS.sinRespuesta}
               value={resumen.sinRespuesta}
               icon="mdi:message-alert-outline"
             />
@@ -413,7 +537,10 @@ export default function AtencionView({ pestanas }: { pestanas?: ReactNode }) {
           {equipo && (
             <>
               <div className="mb-4 grid grid-cols-1 gap-3 lg:grid-cols-2">
-                <Panel title="Mediana de respuesta por asesor">
+                <Panel
+                  title="Mediana de respuesta por asesor"
+                  help={AYUDA_METRICAS.medianaAsesor}
+                >
                   {conTiempos.length === 0 ? (
                     <p className="text-sm text-gray-500 dark:text-gray-400">
                       Sin respuestas en el rango seleccionado.
@@ -426,23 +553,35 @@ export default function AtencionView({ pestanas }: { pestanas?: ReactNode }) {
                       )}
                       seriesName="Mediana"
                       formatValue={formatearDuracion}
+                      barColors={conTiempos.map((a) =>
+                        colorDe(nivelMediana(a.medianaMinutosRespuesta)),
+                      )}
+                      showValues
                       horizontal
                     />
                   )}
                 </Panel>
-                <Panel title="Respondidos en 15 minutos por asesor">
+                <Panel
+                  title="Respondidos en 15 minutos por asesor"
+                  help={AYUDA_METRICAS.en15Asesor}
+                >
                   {asesores.length === 0 ? (
                     <p className="text-sm text-gray-500 dark:text-gray-400">
                       Sin leads en el rango seleccionado.
                     </p>
                   ) : (
                     <BarChart
-                      categories={asesores.map((a) => a.nombre)}
-                      data={asesores.map((a) =>
+                      categories={porTasa15.map((a) => a.nombre)}
+                      data={porTasa15.map((a) =>
                         Math.round((a.tasaEn15Min ?? 0) * 100),
                       )}
                       seriesName="En 15 min"
                       formatValue={(v) => `${Math.round(v)}%`}
+                      max={100}
+                      barColors={porTasa15.map((a) =>
+                        colorDe(nivelTasa(a.tasaEn15Min)),
+                      )}
+                      showValues
                       horizontal
                     />
                   )}
@@ -452,12 +591,16 @@ export default function AtencionView({ pestanas }: { pestanas?: ReactNode }) {
               <div className="mb-4">
                 <TableSectionCard
                   title="Por asesor"
-                  desc="Los tiempos son medianas; los porcentajes, sobre los leads con dato."
+                  desc="Haz clic en un asesor para ver solo sus leads."
+                  help={AYUDA_METRICAS.porAsesor}
                 >
                   {asesores.length === 0 ? (
                     vacio
                   ) : (
-                    <TablaAsesores asesores={asesores} />
+                    <TablaAsesores
+                      asesores={asesores}
+                      onSeleccionar={verAsesor}
+                    />
                   )}
                 </TableSectionCard>
               </div>
@@ -467,6 +610,7 @@ export default function AtencionView({ pestanas }: { pestanas?: ReactNode }) {
           <TableSectionCard
             title="Detalle por lead"
             desc="Ingreso, asignación y primera respuesta humana de cada lead."
+            help={AYUDA_METRICAS.detalle}
             footer={
               <Pagination
                 page={data.leads.page}

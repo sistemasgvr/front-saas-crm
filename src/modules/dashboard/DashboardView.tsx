@@ -41,6 +41,7 @@ import type {
   ReferenciaNombrada,
 } from "@/src/modules/leads/types";
 import MetricCard from "@/src/components/common/MetricCard";
+import HelpTooltip from "@/src/components/ui/HelpTooltip";
 import {
   getDashboardAdsKpis,
   getDashboardAdsSeries,
@@ -100,6 +101,60 @@ function formatearHoras(horas: number | null) {
   if (horas < 24) return `${horas.toFixed(1)} h`;
   const dias = horas / 24;
   return `${dias.toFixed(1)} d`;
+}
+
+const AYUDA = {
+  total:
+    "Cantidad de leads que cumplen los filtros elegidos. Si no eliges fechas, cuenta todos los leads registrados.",
+  hoy: "Leads que ingresaron hoy, en hora de Lima, con los demás filtros aplicados.",
+  semana:
+    "Leads que ingresaron desde el lunes de esta semana, con los demás filtros aplicados.",
+  mes: "Leads que ingresaron en el mes en curso, con los demás filtros aplicados.",
+  leadsPeriodo:
+    "Leads que ingresaron en el rango de fechas elegido. Si no eliges fechas, se usa el mes en curso.",
+  tasaContacto:
+    "Porcentaje de leads del periodo que llegaron al menos a la etapa Contactado, aunque luego hayan avanzado o se hayan cerrado.",
+  conversionGanado:
+    "Porcentaje de leads del periodo que hoy están en Cerrado ganado.",
+  cerradosGanados:
+    "Cantidad de leads del periodo que hoy están en Cerrado ganado.",
+  leadsPorEtapa: "Cuántos leads del periodo están hoy en cada etapa del embudo.",
+  tiempoEtapa:
+    "Tiempo promedio que los leads pasan en cada etapa antes de moverse a la siguiente. Al lado va la cantidad de leads que hoy están en esa etapa.",
+  porTipo:
+    "Resumen del embudo separado por tipo de lead: cantidad, tasa de contacto y conversión a ganado.",
+  inversion:
+    "Monto gastado en Meta Ads en el periodo, según lo sincronizado desde la cuenta publicitaria.",
+  ctr: "Porcentaje de personas que hicieron clic en el anuncio después de verlo. Se calcula como clics entre impresiones.",
+  cpc: "Costo promedio de cada clic. Se calcula como inversión entre clics.",
+  cpl: "Costo promedio de cada lead. Se calcula como inversión entre los leads que llegaron al CRM en el periodo.",
+  leadsPorDia: "Cantidad de leads que ingresaron cada día del rango.",
+  inversionPorDia:
+    "Monto gastado en Meta Ads cada día del rango. Si hay varias cuentas, se muestra una línea por cuenta y el total.",
+  leadsPorCampana: "Cantidad de leads que llegaron desde cada campaña de Meta.",
+  leadsPorAnuncio: "Cantidad de leads que llegaron desde cada anuncio de Meta.",
+  topInmuebles:
+    "Inmuebles con más leads interesados en el rango, ordenados de mayor a menor.",
+} as const;
+
+/** Título de panel con su ayuda al lado. */
+function TituloConAyuda({
+  as: Tag = "h2",
+  children,
+  help,
+}: {
+  as?: "h2" | "h3";
+  children: ReactNode;
+  help: string;
+}) {
+  return (
+    <div className="mb-2 flex items-center gap-1">
+      <Tag className="text-sm font-semibold text-gray-800 dark:text-white/90">
+        {children}
+      </Tag>
+      <HelpTooltip content={help} iconSize={14} />
+    </div>
+  );
 }
 
 export default function DashboardView({
@@ -396,21 +451,25 @@ export default function DashboardView({
           <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:gap-3">
             <MetricCard
               label="Total"
+              help={AYUDA.total}
               value={kpisQuery.data.total}
               icon="mdi:account-group"
             />
             <MetricCard
               label="Hoy"
+              help={AYUDA.hoy}
               value={kpisQuery.data.hoy}
               icon="mdi:calendar-today"
             />
             <MetricCard
               label="Esta semana"
+              help={AYUDA.semana}
               value={kpisQuery.data.semana}
               icon="mdi:calendar-week"
             />
             <MetricCard
               label="Este mes"
+              help={AYUDA.mes}
               value={kpisQuery.data.mes}
               icon="mdi:calendar-month"
             />
@@ -431,21 +490,25 @@ export default function DashboardView({
             <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:gap-3">
               <MetricCard
                 label="Leads en periodo"
+                help={AYUDA.leadsPeriodo}
                 value={embudoData.total}
                 icon="mdi:filter-variant"
               />
               <MetricCard
                 label="Tasa de contacto"
+                help={AYUDA.tasaContacto}
                 value={formatearPorcentaje(embudoData.tasaContacto)}
                 icon="mdi:phone-check-outline"
               />
               <MetricCard
                 label="Conversión ganado"
+                help={AYUDA.conversionGanado}
                 value={formatearPorcentaje(embudoData.conversionGanado)}
                 icon="mdi:trophy-outline"
               />
               <MetricCard
                 label="Cerrados ganados"
+                help={AYUDA.cerradosGanados}
                 value={embudoData.cerradosGanados}
                 icon="mdi:check-decagram-outline"
               />
@@ -453,9 +516,9 @@ export default function DashboardView({
 
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
               <div className="rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-white/3">
-                <h3 className="mb-2 text-sm font-semibold text-gray-800 dark:text-white/90">
+                <TituloConAyuda as="h3" help={AYUDA.leadsPorEtapa}>
                   Leads por etapa
-                </h3>
+                </TituloConAyuda>
                 {!embudoConDatos ? (
                   <p className="text-sm text-gray-500 dark:text-gray-400">
                     Sin leads en el rango seleccionado.
@@ -471,9 +534,9 @@ export default function DashboardView({
               </div>
 
               <div className="rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-white/3">
-                <h3 className="mb-2 text-sm font-semibold text-gray-800 dark:text-white/90">
+                <TituloConAyuda as="h3" help={AYUDA.tiempoEtapa}>
                   Tiempo promedio en etapa
-                </h3>
+                </TituloConAyuda>
                 {!embudoConDatos ? (
                   <p className="text-sm text-gray-500 dark:text-gray-400">
                     Sin datos de historial en el rango.
@@ -510,9 +573,12 @@ export default function DashboardView({
                     key={t.tipoLead ?? "null"}
                     className="rounded-xl border border-gray-200 bg-white px-3.5 py-3 dark:border-gray-800 dark:bg-white/3"
                   >
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                      {t.etiquetaTipo}
-                    </p>
+                    <div className="flex items-center gap-0.5">
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                        {t.etiquetaTipo}
+                      </p>
+                      <HelpTooltip content={AYUDA.porTipo} iconSize={14} />
+                    </div>
                     <p className="text-sm font-semibold text-gray-800 dark:text-white/90">
                       {t.total.toLocaleString("es-PE")} leads
                     </p>
@@ -549,6 +615,7 @@ export default function DashboardView({
           <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:gap-3">
             <MetricCard
               label="Inversión"
+              help={AYUDA.inversion}
               value={formatearMonto(
                 adsKpisQuery.data.spend,
                 adsKpisQuery.data.moneda,
@@ -557,6 +624,7 @@ export default function DashboardView({
             />
             <MetricCard
               label="CTR"
+              help={AYUDA.ctr}
               value={
                 adsKpisQuery.data.ctr !== null
                   ? `${adsKpisQuery.data.ctr.toFixed(2)}%`
@@ -566,6 +634,7 @@ export default function DashboardView({
             />
             <MetricCard
               label="CPC"
+              help={AYUDA.cpc}
               value={formatearMonto(
                 adsKpisQuery.data.cpc,
                 adsKpisQuery.data.moneda,
@@ -574,6 +643,7 @@ export default function DashboardView({
             />
             <MetricCard
               label="CPL"
+              help={AYUDA.cpl}
               value={formatearMonto(
                 adsKpisQuery.data.cpl,
                 adsKpisQuery.data.moneda,
@@ -601,9 +671,9 @@ export default function DashboardView({
         seriesData && (
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             <div className="rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-white/3 lg:col-span-2">
-              <h2 className="mb-2 text-sm font-semibold text-gray-800 dark:text-white/90">
+              <TituloConAyuda help={AYUDA.leadsPorDia}>
                 Leads por día
-              </h2>
+              </TituloConAyuda>
               {seriesData.porDia.every((p) => p.total === 0) ? (
                 <p className="text-sm text-gray-500 dark:text-gray-400">
                   Sin leads en el rango seleccionado.
@@ -620,11 +690,11 @@ export default function DashboardView({
 
             {adsSeriesData && adsSeriesData.porDia.length > 0 && (
               <div className="rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-white/3 lg:col-span-2">
-                <h2 className="mb-2 text-sm font-semibold text-gray-800 dark:text-white/90">
+                <TituloConAyuda help={AYUDA.inversionPorDia}>
                   {adsSeriesData.porCuenta && adsSeriesData.porCuenta.length > 1
                     ? "Inversión por día (por cuenta)"
                     : "Inversión por día"}
-                </h2>
+                </TituloConAyuda>
                 {adsSeriesData.porDia.every((p) => p.spend === 0) ? (
                   <p className="text-sm text-gray-500 dark:text-gray-400">
                     Sin inversión sincronizada en el rango seleccionado.
@@ -661,9 +731,9 @@ export default function DashboardView({
             )}
 
             <div className="rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-white/3">
-              <h2 className="mb-2 text-sm font-semibold text-gray-800 dark:text-white/90">
+              <TituloConAyuda help={AYUDA.leadsPorCampana}>
                 Leads por campaña
-              </h2>
+              </TituloConAyuda>
               {seriesData.porCampana.length === 0 ? (
                 <p className="text-sm text-gray-500 dark:text-gray-400">
                   Sin datos en el rango seleccionado.
@@ -678,9 +748,9 @@ export default function DashboardView({
             </div>
 
             <div className="rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-white/3">
-              <h2 className="mb-2 text-sm font-semibold text-gray-800 dark:text-white/90">
+              <TituloConAyuda help={AYUDA.leadsPorAnuncio}>
                 Leads por anuncio
-              </h2>
+              </TituloConAyuda>
               {seriesData.porAnuncio.length === 0 ? (
                 <p className="text-sm text-gray-500 dark:text-gray-400">
                   Sin datos en el rango seleccionado.
@@ -696,9 +766,9 @@ export default function DashboardView({
 
             {inmueblesHabilitado && (
               <div className="rounded-xl border border-gray-200 bg-white p-3.5 dark:border-gray-800 dark:bg-white/3 lg:col-span-2">
-                <h2 className="mb-2 text-sm font-semibold text-gray-800 dark:text-white/90">
+                <TituloConAyuda help={AYUDA.topInmuebles}>
                   Top inmuebles por interés
-                </h2>
+                </TituloConAyuda>
                 {topInmuebles.length === 0 ? (
                   <p className="text-sm text-gray-500 dark:text-gray-400">
                     Sin leads vinculados a inmuebles en el rango.

@@ -38,3 +38,35 @@ export function formatearDia(yyyyMmDd: string): string {
   const [a, m, d] = yyyyMmDd.slice(0, 10).split("-");
   return `${d}/${m}/${a}`;
 }
+
+/** Semáforo de atención: bien, regular o mal. */
+export type NivelAtencion = "bien" | "regular" | "mal";
+
+/** Mediana de primera respuesta: hasta 15 min bien, hasta 1 h regular, más es mal. */
+export function nivelMediana(minutos: number | null | undefined): NivelAtencion | null {
+  if (minutos === null || minutos === undefined) return null;
+  if (minutos <= 15) return "bien";
+  if (minutos <= 60) return "regular";
+  return "mal";
+}
+
+/** Porcentaje (0 a 1) de respondidos a tiempo: desde 80% bien, desde 50% regular. */
+export function nivelTasa(tasa: number | null | undefined): NivelAtencion | null {
+  if (tasa === null || tasa === undefined) return null;
+  if (tasa >= 0.8) return "bien";
+  if (tasa >= 0.5) return "regular";
+  return "mal";
+}
+
+/** Colores de TailAdmin (success, warning, error) para los gráficos. */
+export const COLOR_NIVEL: Record<NivelAtencion, string> = {
+  bien: "#12b76a",
+  regular: "#f79009",
+  mal: "#f04438",
+};
+
+export const BADGE_NIVEL: Record<NivelAtencion, "success" | "warning" | "error"> = {
+  bien: "success",
+  regular: "warning",
+  mal: "error",
+};

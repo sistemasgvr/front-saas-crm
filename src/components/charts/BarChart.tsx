@@ -14,6 +14,12 @@ interface BarChartProps {
   horizontal?: boolean;
   /** Formato de los valores en ejes y tooltip (por defecto, entero es-PE). */
   formatValue?: (valor: number) => string;
+  /** Un color por barra, en el mismo orden que `data`. */
+  barColors?: string[];
+  /** Muestra el valor al final de cada barra. */
+  showValues?: boolean;
+  /** Tope fijo del eje de valores, p. ej. 100 para porcentajes. */
+  max?: number;
 }
 
 function truncarEtiqueta(texto: string, max: number): string {
@@ -43,6 +49,9 @@ export default function BarChart({
   height,
   horizontal: horizontalProp,
   formatValue = formatearEntero,
+  barColors,
+  showValues = false,
+  max,
 }: BarChartProps) {
   const horizontal = debeSerHorizontal(categories, horizontalProp);
   const maxLabel = horizontal ? 36 : 14;
@@ -52,10 +61,12 @@ export default function BarChart({
     height ??
     (horizontal ? Math.min(420, Math.max(200, categories.length * 42 + 48)) : 240);
 
+  const maxValor = data.length > 0 ? Math.max(...data) : 0;
+
   const columnWidth = data.length <= 2 ? "28%" : data.length <= 4 ? "40%" : "55%";
 
   const options: ApexOptions = {
-    colors: ["#465fff"],
+    colors: barColors && barColors.length > 0 ? barColors : ["#465fff"],
     chart: {
       fontFamily: "Outfit, sans-serif",
       type: "bar",
@@ -70,10 +81,21 @@ export default function BarChart({
         columnWidth,
         borderRadius: 4,
         borderRadiusApplication: "end",
+        distributed: Boolean(barColors && barColors.length > 0),
+        dataLabels: { position: "top" },
         barHeight: horizontal ? (categories.length <= 3 ? "48%" : "68%") : undefined,
       },
     },
-    dataLabels: { enabled: false },
+    dataLabels: showValues
+      ? {
+          enabled: true,
+          formatter: (val) => formatValue(Number(val)),
+          textAnchor: horizontal ? "start" : "middle",
+          offsetX: horizontal ? 6 : 0,
+          offsetY: horizontal ? 0 : -18,
+          style: { fontSize: "11px", fontWeight: 500, colors: ["#475467"] },
+        }
+      : { enabled: false },
     stroke: { show: true, width: 2, colors: ["transparent"] },
     xaxis: horizontal
       ? {
@@ -101,6 +123,8 @@ export default function BarChart({
         },
     yaxis: horizontal
       ? {
+          // En barras horizontales el rango de valores va aquí; se deja aire para el valor de la barra más larga.
+          max: max ?? (showValues && maxValor > 0 ? maxValor * 1.25 : undefined),
           labels: {
             maxWidth: 160,
             style: { fontSize: "11px", colors: ["#6B7280"] },
@@ -117,7 +141,7 @@ export default function BarChart({
     legend: { show: false },
     grid: {
       padding: horizontal
-        ? { left: 8, right: 12, top: 8, bottom: 4 }
+        ? { left: 8, right: showValues ? 64 : 12, top: 8, bottom: 4 }
         : { left: 8, right: 8, top: 12, bottom: 8 },
       yaxis: { lines: { show: true } },
       xaxis: { lines: { show: false } },
